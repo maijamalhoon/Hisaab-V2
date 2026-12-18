@@ -6,6 +6,7 @@ import { webcrypto } from 'node:crypto';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const designSystemScript = await readFile(new URL('../design-system/tokens.js', import.meta.url), 'utf8');
+const backupScript = await readFile(new URL('../data/backup.js', import.meta.url), 'utf8');
 const appScript = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 function element() {
@@ -33,9 +34,10 @@ function element() {
 function launch({ saved = null, fetch = async () => { throw new Error('Unexpected request'); } } = {}) {
   const nodes = { '#app': element(), '.fab': element(), '#layer': element() };
   const values = new Map(saved === null ? [] : [['hisaab-final.v1', saved]]);
+  const faults = { writes: false };
   const storage = {
     getItem(key) { return values.get(key) || null; },
-    setItem(key, value) { values.set(key, value); },
+    setItem(key, value) { if (faults.writes) throw new Error('Storage full'); values.set(key, value); },
     removeItem(key) { values.delete(key); }
   };
   const document = {
@@ -55,8 +57,9 @@ function launch({ saved = null, fetch = async () => { throw new Error('Unexpecte
     URLSearchParams, console
   };
   vm.runInNewContext(designSystemScript, context);
-  vm.runInNewContext(`${appScript}\nglobalThis.testApp={S,A,cacheCloudSession,syncCloud,setConflict:value=>{CLOUD_CONFLICT=value},cloudState:()=>({revision:CLOUD_REV,linked:CLOUD_LINKED})};`, context);
-  return { app: context.testApp, nodes, storage };
+  vm.runInNewContext(backupScript, context);
+  vm.runInNewContext(`${appScript}\nglobalThis.testApp={S,A,load,save,replaceDeviceCopy,hasLocalData,applyCloudPayload,balOf,abal,tots,openDebts,setTransfer:id=>{XF={id}},setSpending:id=>{SP={id}},cacheCloudSession,syncCloud,setConflict:value=>{CLOUD_CONFLICT=value},cloudState:()=>({revision:CLOUD_REV,linked:CLOUD_LINKED})};`, context);
+  return { app: context.testApp, nodes, storage, faults };
 }
 
 test('frontend loads the extracted design system assets', async () => {
@@ -88,6 +91,29 @@ test('existing saved Hisaab data skips onboarding', () => {
   assert.doesNotMatch(nodes['#app'].innerHTML, /Explore sample data/);
 });
 
+test('malformed or partially invalid saved data is kept intact behind recovery', () => {
+  const invalidEntry = JSON.stringify({ people: [{ id: 'p', name: 'Kept' }], tx: [{ id: 't', pid: 'missing', k: 'lent', a: 100, d: '2026-01-01' }] });
+  for (const saved of ['{broken', invalidEntry, '{"people":[]}']) {
+    const { app, nodes, storage } = launch({ saved });
+    assert.equal(storage.getItem('hisaab-final.v1'), saved);
+    assert.match(nodes['#app'].innerHTML, /Your records need a check/);
+    assert.throws(() => app.save(), /needs recovery/);
+    assert.equal(storage.getItem('hisaab-final.v1'), saved);
+  }
+});
+
+test('a failed local save rolls back records and stops the success path', () => {
+  const { app, storage, faults } = launch();
+  const original = storage.getItem('hisaab-final.v1');
+  faults.writes = true;
+  assert.throws(() => app.A.freshStart(), /not saved/);
+  assert.equal(storage.getItem('hisaab-final.v1'), original);
+  assert.equal(app.S.onboarded, false);
+  faults.writes = false;
+  app.A.freshStart();
+  assert.equal(JSON.parse(storage.getItem('hisaab-final.v1')).onboarded, true);
+});
+
 test('welcome choices create either a clean start or optional sample data', () => {
   const fresh = launch();
   fresh.app.A.freshStart();
@@ -98,6 +124,69 @@ test('welcome choices create either a clean start or optional sample data', () =
   sample.app.A.demoFirst();
   assert.equal(sample.app.S.people.length, 6);
   assert.equal(sample.app.S.onboarded, true);
+});
+
+test('demo edits never persist and leaving demo restores the real device state', async () => {
+  const saved = await readFile(new URL('./fixtures/representative.json', import.meta.url), 'utf8');
+  const { app, storage } = launch({ saved });
+  app.A.demo();
+  assert.equal(app.S.people.length, 6);
+  app.S.people[0].name = 'Changed sample';
+  app.save();
+  assert.equal(storage.getItem('hisaab-final.v1'), saved);
+  app.A.leaveDemo();
+  assert.deepEqual(JSON.parse(JSON.stringify(app.S)), JSON.parse(saved));
+});
+
+test('restore validates first, preserves the previous bytes, and pauses cloud sync', async () => {
+  const saved = await readFile(new URL('./fixtures/representative.json', import.meta.url), 'utf8');
+  const { app, storage, faults } = launch({ saved });
+  assert.throws(() => app.replaceDeviceCopy('{broken', 'test'));
+  assert.equal(storage.getItem('hisaab-final.v1'), saved);
+  assert.equal(storage.getItem('hisaab-recovery.v1'), null);
+  const replacement = JSON.stringify({ people: [], tx: [], accts: [], xf: [], sp: [] });
+  faults.writes = true;
+  assert.throws(() => app.replaceDeviceCopy(replacement, 'test'));
+  assert.equal(storage.getItem('hisaab-final.v1'), saved);
+  faults.writes = false;
+  app.replaceDeviceCopy(replacement, 'Before test restore');
+  assert.equal(JSON.parse(storage.getItem('hisaab-recovery.v1'))[0].raw, saved);
+  assert.equal(JSON.parse(storage.getItem('hisaab-cloud.v1')).linked, false);
+  assert.equal(app.S.tx.length, 0);
+});
+
+test('forgotten PIN help never erases financial records', async () => {
+  const saved = await readFile(new URL('./fixtures/representative.json', import.meta.url), 'utf8');
+  const { app, storage } = launch({ saved });
+  app.A.lkf({ dataset: { armed: '1' } });
+  assert.equal(storage.getItem('hisaab-final.v1'), saved);
+  assert.equal(app.S.tx.length, 5);
+});
+
+test('finance totals reconcile after restore and delete/undo across each record kind', async () => {
+  const saved = await readFile(new URL('./fixtures/representative.json', import.meta.url), 'utf8');
+  const { app, storage } = launch({ saved });
+  const plain = value => JSON.parse(JSON.stringify(value));
+  const original = () => {
+    assert.deepEqual(plain(app.balOf()), { p1: 61284, p2: -40000 });
+    assert.deepEqual(plain(app.abal()), { cash: 952605, bank: 2015000 });
+    assert.deepEqual(plain(app.tots(app.balOf())), { g: 61284, o: 40000 });
+    assert.equal(app.openDebts(app.S.people[0], 61284)[0].left, 61284);
+  };
+  original();
+  app.A.delt({ dataset: { id: 't1', armed: '1' } });
+  assert.equal(app.balOf().p1, -38766);
+  app.A.undo();
+  original();
+  app.setTransfer('x1'); app.A.delx();
+  assert.deepEqual(plain(app.abal()), { cash: 927605, bank: 2040000 });
+  app.A.undo(); original();
+  app.setSpending('s1'); app.A.delsp();
+  assert.equal(app.abal().cash, 964950);
+  app.A.undo(); original();
+  const restored = launch({ saved: storage.getItem('hisaab-final.v1') });
+  assert.deepEqual(plain(restored.app.balOf()), plain(app.balOf()));
+  assert.deepEqual(plain(restored.app.abal()), plain(app.abal()));
 });
 
 test('first cloud sync uploads local data with revision zero and enables sync', async () => {
@@ -140,6 +229,20 @@ test('sync restores an existing cloud copy when the device has no user data', as
   assert.equal(app.S.people[0].name, 'Cloud friend');
   assert.deepEqual(JSON.parse(JSON.stringify(app.cloudState())), { revision: 7, linked: true });
   assert.match(nodes['#app'].innerHTML, /Cloud friend/);
+});
+
+test('cloud sync asks before replacing an accounts-only device', async () => {
+  const saved = JSON.stringify({ people: [], tx: [], accts: [{ id: 'bank', name: 'Savings', type: 'bank', open: 1234500 }] });
+  const payload = { people: [], tx: [], accts: [{ id: 'cash', name: 'Cash', type: 'cash', open: 0 }], xf: [], sp: [] };
+  const { app, storage } = launch({ saved, fetch: async () => ({
+    ok: true, status: 200, json: async () => ({ payload, revision: 2 })
+  }) });
+  app.cacheCloudSession({ access_token: 'test', refresh_token: 'test', expires_in: 3600, user: { id: 'user-1' } });
+  await app.syncCloud();
+  assert.equal(app.S.accts[0].name, 'Savings');
+  assert.equal(app.S.accts[0].open, 1234500);
+  assert.equal(JSON.parse(storage.getItem('hisaab-final.v1')).accts[0].open, 1234500);
+  assert.equal(app.cloudState().linked, false);
 });
 
 test('conflict choices keep the selected copy and advance its revision', async () => {

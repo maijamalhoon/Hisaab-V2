@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="design-system/components.css"></head>
 <body><main class="app" id="app"></main><button class="fab" data-a="add" aria-label="Add person or entry"></button><div id="layer"></div>
 <script src="design-system/tokens.js"></script>
+<script src="data/backup.js"></script>
 <script>
 /* ---------------------------------------------------------------------------
    Hisaab prototype. Read this first.
@@ -51,16 +52,35 @@ const money=p=>'Rs '+(Math.abs(p)/100).toLocaleString('en-IN',{minimumFractionDi
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date()),addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const dfmt=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}),dn=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
 // S is the whole app state. Everything on screen is derived from it.
-let S={people:[],tx:[],accts:[],xf:[],sp:[],la:'',theme:'auto',v:2,bk:'',pin:'',ps:'',onboarded:false},XF=null,AC=null,SP=null,SM='',F='all',sel=null,EN=null,K='',shown={g:0,o:0},lastAng=0,UD=null,LF=null,Q='';
+const initialState=()=>({people:[],tx:[],accts:[],xf:[],sp:[],la:'',theme:'auto',v:2,bk:'',pin:'',ps:'',onboarded:false});
+let S=initialState(),DEMO_MODE=false,DEMO_ORIGINAL=null,XF=null,AC=null,SP=null,SM='',F='all',sel=null,EN=null,K='',shown={g:0,o:0},lastAng=0,UD=null,LF=null,Q='';
 const CLOUD_AUTH_KEY='hisaab-auth.v1',CLOUD_PREF_KEY='hisaab-cloud.v1';
 function storedJson(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){console.warn('Could not read saved cloud session data:',e);return null}}
 let CLOUD_SESSION=storedJson(CLOUD_AUTH_KEY),CLOUD_PREF=storedJson(CLOUD_PREF_KEY),CLOUD_REV=CLOUD_PREF&&CLOUD_PREF.userId===CLOUD_SESSION?.user?.id&&Number.isSafeInteger(CLOUD_PREF.revision)?CLOUD_PREF.revision:0,CLOUD_LINKED=!!(CLOUD_PREF&&CLOUD_PREF.userId===CLOUD_SESSION?.user?.id&&CLOUD_PREF.linked),CLOUD_BUSY=false,CLOUD_TIMER=null,CLOUD_CONFLICT=null,CLOUD_CONFIGURED=false,CLOUD_CONFIG_ERROR='',CLOUD_SAVE_VERSION=0;
 function demo(){const mk=(n,r,seed)=>({id:uid(),name:n,rel:r,seed}),a=mk('Ali Raza','Friend',11),s=mk('Sara Khan','Neighbour',29),i=mk('Imran','Colleague',47),h=mk('Hira','Cousin',63),b=mk('Bilal Bhai','Shop',85),z=mk('Zoya','Friend',101),t=(p,k,a,d,due='',n='')=>({id:uid(),pid:p.id,k,a:a*100,d:addD(d),n,due:due===''?'':addD(due)});
 S.people=[a,s,i,h,b,z];S.tx=[t(a,'lent',5000,-12,-2,'Phone repair'),t(s,'borrowed',3000,-6,6,'Groceries'),t(i,'lent',12500,-20,0,'Bike'),t(i,'received',4000,-8),t(h,'lent',1500,-3),t(b,'borrowed',8200,-15,20,'Tyres'),t(z,'lent',2000,-30),t(z,'received',2000,-4)];const c={id:uid(),name:'Cash',type:'cash',open:3000000},k={id:uid(),name:'HBL',type:'bank',open:12000000},w={id:uid(),name:'Easypaisa',type:'wallet',open:1500000};S.accts=[c,k,w];S.xf=[{id:uid(),f:k.id,t:c.id,a:2000000,d:addD(-10),n:'Cash withdrawal'}];S.tx.forEach((x,j)=>x.ac=[c,k,w][j%3].id);S.la=c.id;const sp=(q,a,d,n,z)=>({id:uid(),c:q,a:a*100,d:addD(d),n,ac:z});S.sp=[sp('food',1800,-1,'Dinner',c.id),sp('shopping',6500,-3,'Shoes',k.id),sp('home',4200,-5,'Gas cylinder',c.id),sp('health',2300,-6,'Medicine',w.id),sp('transport',1500,-2,'Fuel',c.id),sp('bills',9800,-8,'Electricity',k.id),sp('food',2600,-35,'Groceries',c.id),sp('bills',9100,-38,'Electricity',k.id),sp('shopping',4800,-66,'Clothes',k.id),sp('food',3100,-72,'Dinner',c.id),sp('home',7400,-98,'Repairs',c.id)]}
-// load(): parse and validate stored JSON. Drops orphaned rows and clamps lengths. Backend swap: change the read, keep the validation.
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.people)&&Array.isArray(r.tx)){const ids=new Set();S.people=r.people.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&!ids.has(p.id)&&ids.add(p.id)).map(p=>({id:p.id,name:p.name.slice(0,40),rel:String(p.rel||'').slice(0,30),seed:Number.isFinite(p.seed)?p.seed:1}));S.accts=(Array.isArray(r.accts)?r.accts:[]).filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string').map(a=>({id:a.id,name:a.name.slice(0,30),type:AT[a.type]?a.type:'other',open:Number.isSafeInteger(a.open)&&a.open>=0?a.open:0}));const ai=new Set(S.accts.map(a=>a.id));S.la=ai.has(r.la)?r.la:'';S.xf=(Array.isArray(r.xf)?r.xf:[]).filter(x=>x&&ai.has(x.f)&&ai.has(x.t)&&x.f!==x.t&&Number.isSafeInteger(x.a)&&x.a>0).map(x=>({id:String(x.id),f:x.f,t:x.t,a:x.a,d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:today(),n:String(x.n||'').slice(0,100)}));S.sp=(Array.isArray(r.sp)?r.sp:[]).filter(x=>x&&CAT[x.c]&&Number.isSafeInteger(x.a)&&x.a>0).map(x=>({id:String(x.id),c:x.c,a:x.a,d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:today(),n:String(x.n||'').slice(0,100),ac:ai.has(x.ac)?x.ac:''}));S.tx=r.tx.filter(t=>t&&ids.has(t.pid)&&KIND[t.k]&&Number.isSafeInteger(t.a)&&t.a>0).map(t=>({id:String(t.id),pid:t.pid,k:t.k,a:t.a,d:/^\d{4}-\d\d-\d\d$/.test(t.d)?t.d:today(),n:String(t.n||'').slice(0,100),due:/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'',ac:ai.has(t.ac)?t.ac:''}));S.theme=['auto','light','dark'].includes(r.theme)?r.theme:'auto';S.bk=/^\d{4}-\d\d-\d\d$/.test(r.bk)?r.bk:'';S.pin=/^[0-9a-f]{64}$/.test(r.pin)?r.pin:'';S.ps=typeof r.ps==='string'?r.ps.slice(0,40):'';S.onboarded=typeof r.onboarded==='boolean'?r.onboarded:true;return true}}catch(e){}return false}
-// save(): called after every change. Backend swap: replace with one request per change.
-const save=()=>{ensure();try{localStorage.setItem(KEY,JSON.stringify(S));CLOUD_SAVE_VERSION++;if(!CLOUD_BUSY)scheduleCloudSave()}catch(e){toast('Could not save. Download a backup now')}};
+// Loading must never rewrite or silently repair the original copy.
+let LOAD_ERROR='',LOAD_RAW=null,LAST_SAVED=null;
+function load(){
+try{const raw=localStorage.getItem(KEY);if(raw===null)return false;
+const next=window.HisaabBackup.parse(raw,initialState());Object.assign(S,next);LAST_SAVED=raw;LOAD_ERROR='';LOAD_RAW=null;return true
+}catch(e){LOAD_ERROR=e.message;try{LOAD_RAW=localStorage.getItem(KEY)}catch{LOAD_RAW=null}return false}
+}
+// Failure throws before callers can close a draft or display success.
+const save=()=>{
+if(LOAD_ERROR)throw Object.assign(new Error('Your saved copy needs recovery before changes can be made.'),{code:'DATA_RECOVERY_REQUIRED'});
+ensure();if(DEMO_MODE)return true;
+try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);LAST_SAVED=raw;CLOUD_SAVE_VERSION++;if(!CLOUD_BUSY)scheduleCloudSave();return true}
+catch(e){if(LAST_SAVED)Object.assign(S,window.HisaabBackup.parse(LAST_SAVED,initialState()));UD=null;
+throw Object.assign(new Error('This change was not saved. Keep this form open, free some device storage, then try again.'),{code:'LOCAL_SAVE_FAILED',cause:e})}
+};
+function reportActionError(e){
+if(!['LOCAL_SAVE_FAILED','DATA_RECOVERY_REQUIRED'].includes(e.code))throw e;
+applyTheme();const panel=$('.pn');
+if(panel){let message=panel.querySelector('[data-save-error]');if(!message){message=document.createElement('p');message.dataset.saveError='';message.setAttribute('role','alert');message.tabIndex=-1;panel.append(message)}message.textContent=e.message;message.focus()}
+else toast(e.message)
+}
+function recoveryHtml(){return `<section class="empty"><h1>Your records need a check</h1><p>${esc(LOAD_ERROR)}</p><p>Your original copy has been kept. Download it before trying a restore.</p>${LOAD_RAW!==null?'<button class="pill" data-a="exportOriginal">Download original copy</button>':''}<button class="pill s" data-a="importJ">Restore a backup</button><button class="pill s" data-a="retryLoad">Try reading again</button></section>`}
 function persistCloudPrefs(){CLOUD_PREF={userId:CLOUD_SESSION?.user?.id||'',revision:CLOUD_REV,linked:CLOUD_LINKED};try{localStorage.setItem(CLOUD_PREF_KEY,JSON.stringify(CLOUD_PREF))}catch(e){toast('Could not save cloud sync settings on this device.')}}
 function cacheCloudSession(session){
 if(!session||typeof session.access_token!=='string'||typeof session.refresh_token!=='string')throw new Error('Supabase did not return a valid sign-in session.');
@@ -90,12 +110,14 @@ return data
 }
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const samePayload=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
-const hasLocalData=()=>S.people.length>0||S.tx.length>0||S.sp.length>0||S.xf.length>0;
+const hasLocalData=()=>S.people.length>0||S.tx.length>0||S.sp.length>0||S.xf.length>0||S.accts.some(a=>a.open!==0||a.name!=='Cash'||a.type!=='cash')||S.accts.length>1;
 function scheduleCloudSave(){
-if(!CLOUD_LINKED||!CLOUD_SESSION||CLOUD_BUSY||navigator.onLine===false)return;
+if(DEMO_MODE||LOAD_ERROR||!CLOUD_LINKED||!CLOUD_SESSION||CLOUD_BUSY||navigator.onLine===false)return;
 clearTimeout(CLOUD_TIMER);CLOUD_TIMER=setTimeout(async()=>{const version=CLOUD_SAVE_VERSION;try{CLOUD_BUSY=true;const result=await cloudApi('/api/data',{method:'PUT',body:{payload:S,expectedRevision:CLOUD_REV}});CLOUD_REV=result.revision;persistCloudPrefs()}catch(e){if(e.message.includes('changed on another device'))CLOUD_LINKED=false;toast('Cloud sync paused: '+e.message);persistCloudPrefs()}finally{CLOUD_BUSY=false;if(CLOUD_LINKED&&CLOUD_SAVE_VERSION!==version)scheduleCloudSave()}},900)
 }
 async function syncCloud(){
+if(DEMO_MODE)return toast('Leave sample mode before connecting cloud sync.');
+if(LOAD_ERROR)return toast('Recover the saved device copy before syncing.');
 clearTimeout(CLOUD_TIMER);CLOUD_TIMER=null;
 try{
 CLOUD_BUSY=true;
@@ -106,18 +128,44 @@ if(!hasLocalData()){applyCloudPayload(remote.payload);CLOUD_REV=remote.revision;
 CLOUD_CONFLICT=remote;sheet(`<h2>Choose your Hisaab copy</h2><p class="cloud-copy">This device and your cloud account both have data. Choose which copy to keep; the other copy will be replaced.</p><div class="cloud-state"><b>Cloud copy</b><small>Updated ${esc(new Date(remote.updated_at||Date.now()).toLocaleString())}</small></div><div class="cloud-actions"><button class="pill" data-a="cloudUseRemote">Use cloud copy</button><button class="pill s" data-a="cloudKeepLocal">Keep this device</button></div><button class="pill s" data-a="close">Not now</button>`)
 }catch(e){toast(e.message)}finally{CLOUD_BUSY=false}
 }
+const RECOVERY_KEY='hisaab-recovery.v1';
+function keepRecoveryCopy(raw,reason){
+if(raw===null)return;
+let copies;try{copies=JSON.parse(localStorage.getItem(RECOVERY_KEY)||'[]')}catch{throw new Error('Previous recovery copies could not be read. Export them before replacing data.')}
+if(!Array.isArray(copies))throw new Error('Previous recovery copies need attention before data can be replaced.');
+if(copies.some(copy=>copy.raw===raw))return;
+copies.push({id:uid(),date:new Date().toISOString(),reason,raw});
+try{localStorage.setItem(RECOVERY_KEY,JSON.stringify(copies))}catch{throw new Error('There is not enough device storage to preserve the previous copy. Download a backup and free storage before replacing data.')}
+}
+function pauseCloudForReplacement(){
+clearTimeout(CLOUD_TIMER);CLOUD_TIMER=null;
+const next={userId:CLOUD_SESSION?.user?.id||'',revision:CLOUD_REV,linked:false};
+localStorage.setItem(CLOUD_PREF_KEY,JSON.stringify(next));CLOUD_PREF=next;CLOUD_LINKED=false
+}
+function replaceDeviceCopy(raw,reason){
+if(DEMO_MODE)throw new Error('Leave sample mode before restoring real records.');
+const next=window.HisaabBackup.parse(raw,initialState());
+keepRecoveryCopy(localStorage.getItem(KEY),reason);pauseCloudForReplacement();
+const nextRaw=JSON.stringify(next);localStorage.setItem(KEY,nextRaw);
+Object.keys(S).forEach(key=>delete S[key]);Object.assign(S,next);LAST_SAVED=nextRaw;LOAD_ERROR='';LOAD_RAW=null;UD=null;CLOUD_SAVE_VERSION++;
+return next
+}
 function applyCloudPayload(payload){
-if(!payload||!Array.isArray(payload.people)||!Array.isArray(payload.tx)||!Array.isArray(payload.accts)||!Array.isArray(payload.xf)||!Array.isArray(payload.sp))throw new Error('The cloud copy is not a valid Hisaab backup.');
-const old=localStorage.getItem(KEY),keep=JSON.stringify(S);CLOUD_BUSY=true;
-try{localStorage.setItem(KEY,JSON.stringify(payload));if(!load())throw new Error('Could not read the cloud backup.');S.onboarded=true;save()}
-catch(e){old===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,old);Object.assign(S,JSON.parse(keep));throw e}
-finally{CLOUD_BUSY=false}
+replaceDeviceCopy(JSON.stringify({...payload,onboarded:true}),'Before using cloud copy')
+}
+function startDemo(){if(CLOUD_BUSY)return toast('Wait for the current sync to finish before opening samples.');clearTimeout(CLOUD_TIMER);CLOUD_TIMER=null;if(!DEMO_MODE){DEMO_ORIGINAL=JSON.stringify(S);DEMO_MODE=true}S.onboarded=true;demo();close();closePerson();render();enter();toast('Sample mode. Your records are unchanged.')}
+function leaveDemo(){if(!DEMO_MODE)return;Object.keys(S).forEach(key=>delete S[key]);Object.assign(S,JSON.parse(DEMO_ORIGINAL));DEMO_MODE=false;DEMO_ORIGINAL=null;close();closePerson();applyTheme();render();scheduleCloudSave()}
+function previousCopies(){
+let copies;try{copies=JSON.parse(localStorage.getItem(RECOVERY_KEY)||'[]')}catch{return toast('Recovery copies could not be read. The saved content has been kept.')}
+if(!Array.isArray(copies))return toast('Recovery copies could not be read. The saved content has been kept.');
+sheet(`<h2>Previous device copies</h2><p>Download a copy before restoring it. These copies stay on this device.</p>${copies.length?copies.map(copy=>`<button class="pill s" data-a="exportRecovery" data-id="${esc(copy.id)}">${esc(new Date(copy.date).toLocaleString())} · ${esc(copy.reason)}</button>`).join(''):'<p>No replacements have been made.</p>'}<button class="pill s" data-a="close">Close</button>`)
 }
 async function keepLocalCloudCopy(){
-if(!CLOUD_CONFLICT)return;
+if(!CLOUD_CONFLICT||DEMO_MODE)return;
 clearTimeout(CLOUD_TIMER);CLOUD_TIMER=null;
 try{
 CLOUD_BUSY=true;
+keepRecoveryCopy(JSON.stringify(CLOUD_CONFLICT.payload),'Cloud copy before replacement');
 const result=await cloudApi('/api/data',{method:'PUT',body:{payload:S,expectedRevision:CLOUD_CONFLICT.revision}});
 CLOUD_REV=result.revision;CLOUD_LINKED=true;CLOUD_CONFLICT=null;persistCloudPrefs();close();toast('Cloud backup is on')
 }catch(e){toast(e.message)}finally{CLOUD_BUSY=false}
@@ -132,6 +180,7 @@ return
 sheet(`<h2>Cloud sync</h2><p class="cloud-copy">Create an account or sign in to back up your personal Hisaab data and sync it across your devices. You can keep using Hisaab offline.</p><input id="ce" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address"><input id="cp" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password"><div class="cloud-actions"><button class="pill" data-a="cloudSignin">Sign in</button><button class="pill s" data-a="cloudSignup">Create account</button><button class="pill s" style="grid-column:1/-1" data-a="cloudReset">Reset password</button></div><small class="cloud-copy">Your personal records are sent to your Supabase project only after you connect and sync.</small>`)
 }
 async function openCloud(){
+if(DEMO_MODE)return toast('Leave sample mode before connecting cloud sync.');
 try{const response=await fetch('/api/config',{cache:'no-store'}),data=await response.json();if(!response.ok)throw new Error(data.error||'Could not check Supabase setup.');CLOUD_CONFIGURED=data.configured===true;CLOUD_CONFIG_ERROR=CLOUD_CONFIGURED?'':'Supabase environment variables are not configured.'}
 catch(e){CLOUD_CONFIGURED=false;CLOUD_CONFIG_ERROR='Cloud setup is unavailable. Use Vercel CLI locally or deploy this project to Vercel.'}
 cloudSheet()
@@ -229,10 +278,10 @@ ${S.people.length>6?`<input class="find" id="q" type="search" placeholder="Searc
 :`<section class="empty"><div class="trio">${[3,19,44].map((s,i)=>`<span class="avb" style="--hd:${i*.4}s">${av(s,76,'happy')}</span>`).join('')}</div><h2>Who owes whom?</h2><small>Add your first person</small><button class="pill empty-cta" data-a="add">${ic('plus',18)}Add a person</button></section>`}`}
 // render(): rebuild the home screen from S. Only filters (F) and search (Q) live outside S.
 function welcome(){return`<header class="top brand"><span class="brandmark" aria-hidden="true">H</span><div><h1>Hisaab</h1><small>Money, made clear.</small></div></header>
-<section class="welcome-hero"><div class="welcome-art" aria-hidden="true"><div class="welcome-faces">${av(11,58,'ok')}${av(29,58,'worried')}</div><div class="welcome-seesaw"></div><div class="welcome-preview"><span>You'll get<b>Rs 5,000</b></span><span>You owe<b>Rs 3,000</b></span></div></div><div class="welcome-copy"><h2>Money between people, made easy.</h2><p>Keep shared IOUs and everyday spending in one cheerful place.</p></div></section>
+<section class="welcome-hero"><div class="welcome-art" aria-hidden="true"><div class="welcome-faces">${av(11,58,'ok')}${av(29,58,'worried')}</div><div class="welcome-seesaw"></div><div class="welcome-preview"><span>You'll get<b>Rs 5,000</b></span><span>You owe<b>Rs 3,000</b></span></div></div><div class="welcome-copy"><h2>Money between people, made easy.</h2><p>Keep personal IOUs and everyday spending in one cheerful place.</p></div></section>
 <div class="welcome-features"><div class="welcome-feature"><span class="welcome-icon">${ic('people',20)}</span><span>Know who owes who</span></div><div class="welcome-feature"><span class="welcome-icon">${ic('up',20)}</span><span>See spending clearly</span></div></div>
 <div class="welcome-actions"><button class="pill" data-a="freshStart">${ic('plus',20)}Start fresh</button><button class="pill s" data-a="demoFirst">${ic('dice',20)}Explore sample data</button><small class="welcome-note">Sample data is optional. Your records stay on this device.</small></div>`}
-function render(){if(location.hash==='#system'){document.body.style.overflow='';return sys()}const app=$('#app');app.classList.remove('wide');app.classList.toggle('welcome-screen',!S.onboarded);const fb=$('.fab');if(!S.onboarded){fb.style.display='none';app.innerHTML=welcome();return}fb.classList.toggle('pulse',!S.people.length);fb.style.display='';app.innerHTML=home();const m=balOf(),T=tots(m);count($('#gt'),T.g,'g');count($('#ot'),T.o,'o');if(sel&&$('.pg'))pageBody()}
+function render(){if(LOAD_ERROR){$('.fab').style.display='none';$('#app').innerHTML=recoveryHtml();return}if(location.hash==='#system'){document.body.style.overflow='';return sys()}const app=$('#app');app.classList.remove('wide');app.classList.toggle('welcome-screen',!S.onboarded);const fb=$('.fab');if(!S.onboarded){fb.style.display='none';app.innerHTML=welcome();return}fb.classList.toggle('pulse',!S.people.length);fb.style.display='';app.innerHTML=(DEMO_MODE?'<aside class="sample-notice">Sample mode · your records are unchanged <button class="pill s" data-a="leaveDemo">Leave sample mode</button></aside>':'')+home();const m=balOf(),T=tots(m);count($('#gt'),T.g,'g');count($('#ot'),T.o,'o');if(sel&&$('.pg'))pageBody()}
 function openPerson(id){pushH();sel=id;const pg=document.createElement('div');pg.className='pg';pg.tabIndex=-1;pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');$('#layer').append(pg);document.body.style.overflow='hidden';pageBody();sync();const b=pg.querySelector('[data-a=back]');b&&b.focus({preventScroll:true})}
 function closePerson(){const g=$('.pg');if(!g)return;popH();const id=sel;g.classList.add('out');sel=null;document.body.style.overflow='';sync();
 setTimeout(()=>{g.remove();const r=id&&$('#list [data-id="'+id+'"]');r&&r.focus({preventScroll:true})},260)}
@@ -269,7 +318,11 @@ const THEMES={auto:'Theme: match device',light:'Theme: light',dark:'Theme: dark'
 const dl=async(n,t,x)=>{try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:n,data:x});return}}catch(e){}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:t}));a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 // Action map. Each key is a data-a name used in the markup.
 const A={
-gear:()=>sheet(`<h2>Settings</h2><button class="pill s" data-a="cloud">Cloud sync${CLOUD_LINKED?' · on':''}</button><button class="pill s" data-a="accts">Accounts</button><button class="pill s" data-a="lockset">${S.pin?'PIN lock: on · tap to turn off':'Turn on PIN lock'}</button>${IP?'<button class="pill s" data-a="inst">Install Hisaab</button>':''}<button class="pill s" data-a="theme">${THEMES[S.theme]}</button><button class="pill s" data-a="exportJ">Download backup</button><button class="pill s" data-a="exportC">Export ledger CSV</button><button class="pill s" data-a="importJ">Restore backup</button><button class="pill s" data-a="demo">Load demo data</button><button class="pill s" data-a="clear">Clear all data</button>`),
+leaveDemo,previousCopies,
+exportRecovery:a=>{const copies=JSON.parse(localStorage.getItem(RECOVERY_KEY)||'[]'),copy=copies.find(item=>item.id===a.dataset.id);if(copy)return dl('hisaab-recovery-'+copy.date.slice(0,10)+'.json','application/json',copy.raw)},
+exportOriginal:()=>LOAD_RAW!==null&&dl('hisaab-original-'+today()+'.json','application/json',LOAD_RAW),
+retryLoad:()=>{if(load()){applyTheme();render();if(S.pin)showLock('unlock')}else render()},
+gear:()=>sheet(`<h2>Settings</h2><button class="pill s" data-a="cloud">Cloud sync${CLOUD_LINKED?' · on':''}</button><button class="pill s" data-a="accts">Accounts</button><button class="pill s" data-a="lockset">${S.pin?'PIN lock: on · tap to turn off':'Turn on PIN lock'}</button>${IP?'<button class="pill s" data-a="inst">Install Hisaab</button>':''}<button class="pill s" data-a="theme">${THEMES[S.theme]}</button><button class="pill s" data-a="exportJ">Download backup</button><button class="pill s" data-a="exportC">Export ledger CSV</button><button class="pill s" data-a="importJ">Restore backup</button><button class="pill s" data-a="previousCopies">Previous device copies</button><button class="pill s" data-a="demo">Explore sample data</button><button class="pill s" data-a="clear">Clear all data</button>`),
 add:()=>openEntry(),addFor:a=>openEntry({pid:a.dataset.id}),person:a=>openPerson(a.dataset.id),back:closePerson,close,
 filt:a=>{F=a.dataset.k;enter();render()},late:()=>{F='late';enter();render()},
 hopme:a=>{const s=a.querySelector('svg');s.classList.remove('hopnow');void s.offsetWidth;s.classList.add('hopnow')},
@@ -286,19 +339,23 @@ remind:()=>{const p=S.people.find(x=>x.id===sel),b=balOf()[sel]||0,d=dueOf(p,b),
 lang:a=>{$$('[data-a=lang]').forEach(b=>tg(b,b===a));$('#rm').value=window.__msg(a.dataset.l)},
 wa:()=>{window.open('https://wa.me/?text='+encodeURIComponent($('#rm').value),'_blank','noopener')},copy:async()=>{toast(await copy($('#rm').value)?'Copied':'Select the text and copy')},share:()=>navigator.share({text:$('#rm').value}).catch(()=>{}),
 theme:a=>{S.theme={auto:'light',light:'dark',dark:'auto'}[S.theme];applyTheme();save();a.textContent=THEMES[S.theme]},
-exportJ:()=>{S.bk=today();save();dl(`hisaab-backup-${today()}.json`,'application/json',JSON.stringify(S,null,2));toast('Backup downloaded');render()},
+exportJ:async()=>{await dl(`hisaab-backup-${today()}.json`,'application/json',JSON.stringify(S,null,2));toast('Backup download requested')},
 exportC:()=>{const nm=Object.fromEntries(S.people.map(p=>[p.id,p.name])),q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},
 rows=[...S.tx].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(t=>[t.d,q(nm[t.pid]),KIND[t.k].t,(t.a/100).toFixed(2),(KIND[t.k].s*t.a/100).toFixed(2),t.due,q(t.n),q(acName(t.ac))].join(','));
 dl(`hisaab-ledger-${today()}.csv`,'text/csv;charset=utf-8','\ufeffDate,Person,Type,Amount,Balance effect,Due,Note,Account\n'+rows.concat(S.xf.map(x=>[x.d,q(acName(x.f)+' to '+acName(x.t)),'Transfer',(x.a/100).toFixed(2),'0.00','',q(x.n),''].join(','))).concat(S.sp.map(s=>[s.d,q(CAT[s.c].t),'Spent',(s.a/100).toFixed(2),'0.00','',q(s.n),q(acName(s.ac))].join(','))).join('\n'));toast('CSV downloaded')},
-importJ:a=>{if(!a.dataset.armed){a.dataset.armed=1;a.textContent=CLOUD_LINKED?'Tap again to choose a file. It replaces this device and its cloud copy':'Tap again to choose a file. It replaces current data';return}const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
-f.onchange=async()=>{const old=localStorage.getItem(KEY),keep=JSON.stringify(S);try{localStorage.setItem(KEY,await f.files[0].text());if(!load())throw 0;applyTheme();save();close();closePerson();render();enter();toast('Backup restored')}catch(e){old===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,old);Object.assign(S,JSON.parse(keep));toast('Not a valid backup')}};f.click()},
-demo:a=>{if(CLOUD_LINKED&&!a.dataset.armed){a.dataset.armed=1;a.textContent='Tap again to replace device and cloud data';return toast('Loading demo data replaces your synced copy too')}demo();save();close();closePerson();render();enter();toast('Demo data loaded')},
-clear:a=>{if(!a.dataset.armed){a.dataset.armed=1;a.textContent=CLOUD_LINKED?'Tap again: erase device and cloud data':'Tap again to erase everything';return}S.people=[];S.tx=[];S.accts=[];S.xf=[];S.sp=[];S.la='';save();close();closePerson();render();enter()}};
-Object.assign(A,{freshStart:()=>{S.onboarded=true;ensure();save();render();enter()},demoFirst:()=>{S.onboarded=true;demo();save();render();enter();toast('Sample data loaded')},cloud:openCloud,cloudSignin:()=>authenticateCloud('signin'),cloudSignup:()=>authenticateCloud('signup'),cloudReset:resetCloudPassword,cloudPassword:updateCloudPassword,cloudSync:syncCloud,cloudUseRemote:()=>{if(!CLOUD_CONFLICT)return;try{applyCloudPayload(CLOUD_CONFLICT.payload);CLOUD_REV=CLOUD_CONFLICT.revision;CLOUD_LINKED=true;CLOUD_CONFLICT=null;persistCloudPrefs();applyTheme();close();render();toast('Cloud data restored')}catch(e){toast(e.message)}},cloudKeepLocal:keepLocalCloudCopy,cloudSignOut:signOutCloud});
+importJ:()=>{if(DEMO_MODE)return toast('Leave sample mode before restoring real records.');const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+f.onchange=async()=>{if(!f.files?.length)return;try{const raw=await f.files[0].text(),next=window.HisaabBackup.parse(raw,initialState());window.__restoreDraft={raw};sheet(`<h2>Restore this backup?</h2><p>${next.people.length} people · ${next.tx.length} entries · ${next.accts.length} accounts · ${next.sp.length} spending records</p><p>This replaces the device copy. The previous copy will be preserved and cloud sync will pause.</p><button class="pill" data-a="confirmRestore">Restore backup</button><button class="pill s" data-a="cancelRestore">Cancel</button>`)}catch(e){toast(e.message)}};f.click()},
+confirmRestore:()=>{if(!window.__restoreDraft)return;try{replaceDeviceCopy(window.__restoreDraft.raw,'Before restoring backup');window.__restoreDraft=null;applyTheme();close();closePerson();render();enter();toast('Backup restored. Cloud sync is paused.');if(S.pin)showLock('unlock')}catch(e){toast(e.message)}},
+cancelRestore:()=>{window.__restoreDraft=null;close()},
+demo:startDemo,
+clear:()=>sheet(`<h2>Clear this device?</h2><p>A previous copy will be preserved and cloud sync will pause. The cloud copy will stay unchanged.</p><label>Type CLEAR to continue<input id="clear-confirm" autocomplete="off"></label><button class="pill s" data-a="confirmClear">Clear device records</button><button class="pill s" data-a="close">Cancel</button>`),
+confirmClear:()=>{if($('#clear-confirm')?.value!=='CLEAR')return toast('Type CLEAR to confirm.');try{if(DEMO_MODE){Object.assign(S,initialState());S.onboarded=true;ensure()}else replaceDeviceCopy(JSON.stringify(initialState()),'Before clearing device');applyTheme();close();closePerson();render();toast('Device cleared. Cloud records are unchanged.')}catch(e){toast(e.message)}}};
+Object.assign(A,{freshStart:()=>{S.onboarded=true;ensure();save();render();enter()},demoFirst:startDemo,cloud:openCloud,cloudSignin:()=>authenticateCloud('signin'),cloudSignup:()=>authenticateCloud('signup'),cloudReset:resetCloudPassword,cloudPassword:updateCloudPassword,cloudSync:syncCloud,cloudUseRemote:()=>{if(!CLOUD_CONFLICT)return;try{applyCloudPayload(CLOUD_CONFLICT.payload);CLOUD_REV=CLOUD_CONFLICT.revision;CLOUD_LINKED=true;CLOUD_CONFLICT=null;persistCloudPrefs();applyTheme();close();render();toast('Cloud data restored');if(S.pin)showLock('unlock')}catch(e){toast(e.message)}},cloudKeepLocal:keepLocalCloudCopy,cloudSignOut:signOutCloud});
+
 // applyTheme(): auto follows the device, light and dark force a theme.
 function applyTheme(){S.theme==='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.dataset.theme=S.theme;document.querySelectorAll('meta[name=theme-color]:not(#tcm)').forEach(x=>x.remove());let m=$('#tcm');if(!m){m=document.createElement('meta');m.id='tcm';m.name='theme-color';document.head.append(m)}m.content=(S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches))?'#120A24':'#F4EFFF'}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){Q=t.value;$('#list').innerHTML=listHtml()}else if(t.id==='am'||t.id==='ao'){const v=san(t.value);if(v!==t.value)t.value=v;if(t.id==='am'){K=v;$('#xs')?paintX():$('#ss')?paintS():paintE()}}else if(t.id==='dd'&&EN){EN.due=/^\d{4}-\d\d-\d\d$/.test(t.value)?t.value:'';EN.dueV=EN.due?'c':'';paintE()}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a,e)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])try{const result=A[a.dataset.a](a,e);if(result&&typeof result.catch==='function')result.catch(reportActionError)}catch(error){reportActionError(error)}});
 document.addEventListener('keydown',e=>{
 if(e.key==='Escape'){$('.sh:not(.out)')?close():$('.pg')&&closePerson()}
 else if(e.key==='Enter'&&e.target.id==='pn'){e.preventDefault();$('#am').focus()}else if(e.key==='Enter'&&e.target.matches('.pn input')){const g=$('.pn .go');g&&g.click()}
@@ -376,15 +433,15 @@ async function lockDone(){const m=LK.m,b=LK.b;LK.b='';if(m==='set1'){LK.f=b;LK.m
 if(m==='set2'){if(b!==LK.f){LK.m='set1';toast('PINs did not match');return paintLock('worried')}S.ps=uid();S.pin=await hsh(b);save();return unlockDone('PIN lock is on')}
 if(await hsh(b)!==S.pin){hap([40,40,40]);paintLock('worried');return shake($('#dots'))}
 if(m==='off'){S.pin='';save();return unlockDone('PIN lock is off')}unlockDone()}
-Object.assign(A,{lk:a=>{if(!LK)return;const k=a.dataset.k;hap(8);if(k==='del')LK.b=LK.b.slice(0,-1);else if(LK.b.length<4)LK.b+=k;$$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<LK.b.length));if(LK.b.length===4)setTimeout(lockDone,120)},
+Object.assign(A,{lk:a=>{if(!LK)return;const k=a.dataset.k;hap(8);if(k==='del')LK.b=LK.b.slice(0,-1);else if(LK.b.length<4)LK.b+=k;$$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<LK.b.length));if(LK.b.length===4)setTimeout(()=>lockDone().catch(reportActionError),120)},
 lkx:()=>{LK=null;$('.lock').remove();$('#layer').inert=false;sync()},lockset:()=>{close();setTimeout(()=>showLock(S.pin?'off':'set1'),260)},inst:()=>{IP&&IP.prompt();IP=null;close()},
-lkf:a=>{if(!a.dataset.armed){a.dataset.armed=1;a.textContent='Tap again: erases all data';return}S.people=[];S.tx=[];S.accts=[];S.xf=[];S.sp=[];S.la='';S.pin='';save();unlockDone();render();enter()}});
+lkf:()=>{toast('Your records have not been erased. Keep this device copy and your backups. PIN recovery needs a verified recovery path before reset is available.')}});
 document.addEventListener('keydown',e=>{if(!LK)return;if(/^\d$/.test(e.key))A.lk({dataset:{k:e.key}});else if(e.key==='Backspace')A.lk({dataset:{k:'del'}})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)HT=Date.now();else if(S.pin&&!LK&&HT&&Date.now()-HT>30000)showLock('unlock')});
-addEventListener('storage',e=>{if(e.key===KEY&&!$('.sh:not(.out)')&&load()){applyTheme();render()}});
+addEventListener('storage',e=>{if(!DEMO_MODE&&e.key===KEY&&!$('.sh:not(.out)')&&load()){applyTheme();render()}});
 addEventListener('online',()=>{if(CLOUD_LINKED)scheduleCloudSave()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 // Drag a sheet's handle down to dismiss it.
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grab'),p=g&&g.closest('.pn');if(!p)return;const y0=e.clientY;let dy=0;p.style.transition='none';const mv=m=>{dy=Math.max(0,m.clientY-y0);p.style.transform='translateY('+dy+'px)'},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(dy>110){p.style.transition='';p.style.transform='';close()}else{p.style.transition='transform .25s var(--ease-spring)';p.style.transform=''}};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
-$('.fab').innerHTML=ic('plus',30);if(!load()){S.onboarded=false;ensure()}save();applyTheme();addEventListener('hashchange',()=>{render();enter();scrollTo(0,0)});enter();render();if(S.pin)showLock('unlock');consumeAuthCallback();
+$('.fab').innerHTML=ic('plus',30);if(!load()&&!LOAD_ERROR){S.onboarded=false;ensure();try{save()}catch(e){LOAD_ERROR=e.message}}applyTheme();addEventListener('hashchange',()=>{render();enter();scrollTo(0,0)});enter();render();if(S.pin&&!LOAD_ERROR)showLock('unlock');if(!LOAD_ERROR)consumeAuthCallback();
 </script></body></html>
