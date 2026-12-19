@@ -3,11 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { webcrypto } from 'node:crypto';
+import { parseBackup } from '../shared/backup.js';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const designSystemScript = await readFile(new URL('../design-system/tokens.js', import.meta.url), 'utf8');
-const backupScript = await readFile(new URL('../data/backup.js', import.meta.url), 'utf8');
-const appScript = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
+const avatarScript = await readFile(new URL('../design-system/avatars.js', import.meta.url), 'utf8');
+const moduleStart = html.indexOf('<script type="module">') + '<script type="module">'.length;
+const appScript = html.slice(moduleStart, html.lastIndexOf('</script>')).replace(/^import .*;$/gm, '');
 
 function element() {
   const classes = new Set();
@@ -54,10 +56,10 @@ function launch({ saved = null, fetch = async () => { throw new Error('Unexpecte
     document, localStorage: storage, navigator: { onLine: true }, location: { hash: '', protocol: 'https:', pathname: '/', search: '' },
     matchMedia() { return { matches: false }; }, addEventListener() {}, setTimeout() { return 1; }, clearTimeout() {},
     requestAnimationFrame() {}, crypto: webcrypto, fetch, window, history: { state: null, replaceState() {} },
-    URLSearchParams, console
+    URLSearchParams, console, parseBackup
   };
   vm.runInNewContext(designSystemScript, context);
-  vm.runInNewContext(backupScript, context);
+  vm.runInNewContext(avatarScript, context);
   vm.runInNewContext(`${appScript}\nglobalThis.testApp={S,A,load,save,replaceDeviceCopy,hasLocalData,applyCloudPayload,balOf,abal,tots,openDebts,setTransfer:id=>{XF={id}},setSpending:id=>{SP={id}},cacheCloudSession,syncCloud,setConflict:value=>{CLOUD_CONFLICT=value},cloudState:()=>({revision:CLOUD_REV,linked:CLOUD_LINKED})};`, context);
   return { app: context.testApp, nodes, storage, faults };
 }

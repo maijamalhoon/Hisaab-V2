@@ -7,7 +7,7 @@ export default function handler(req, res) {
   }
   try {
     getSupabaseConfig();
-    return sendJson(res, 200, { configured: true });
+    return sendJson(res, 200, { configured: true, accountDeletion: !!process.env.SUPABASE_SERVICE_ROLE_KEY });
   } catch {
     return sendJson(res, 200, { configured: false });
   }

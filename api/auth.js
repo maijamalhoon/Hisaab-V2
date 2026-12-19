@@ -2,6 +2,14 @@ import { authRequest, readJson, sendJson, upstreamMessage } from '../lib/supabas
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function redirectPath(path) {
+  const configured = process.env.APP_URL;
+  if (!configured) return path;
+  const url = new URL(configured);
+  if (!['http:', 'https:'].includes(url.protocol)) throw new Error('APP_URL must use HTTP or HTTPS.');
+  return `${path}${path.includes('?') ? '&' : '?'}redirect_to=${encodeURIComponent(url.href)}`;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -18,13 +26,13 @@ export default async function handler(req, res) {
       if (typeof email !== 'string' || !EMAIL.test(email) || typeof password !== 'string' || password.length < 8) {
         return sendJson(res, 400, { error: 'Enter a valid email and a password with at least 8 characters.' });
       }
-      path = action === 'signup' ? 'signup' : 'token?grant_type=password';
+      path = action === 'signup' ? redirectPath('signup') : 'token?grant_type=password';
       payload = { email: email.trim(), password };
     } else if (action === 'resetPassword') {
       if (typeof email !== 'string' || !EMAIL.test(email)) {
         return sendJson(res, 400, { error: 'Enter a valid email address.' });
       }
-      path = 'recover';
+      path = redirectPath('recover');
       payload = { email: email.trim() };
     } else if (action === 'refresh') {
       if (typeof refreshToken !== 'string' || !refreshToken) {

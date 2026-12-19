@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.local/
+.taste-skill/
+index.html
+design-review/
+design-system/
+test/
+supabase/

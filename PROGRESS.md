@@ -4,7 +4,7 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Current status
 
-**Not production-ready yet.** The app has an MVP frontend, Vercel API handlers, Supabase Auth/data integration, and mocked automated tests. Live Supabase, deployment, load, and backup-restore checks are still outstanding.
+**Not production-ready yet.** The mobile-first React/TypeScript redesign, landing/auth screens, local persistence, normalized database and opt-in sync are implemented. Automated and real local Supabase checks pass. Final browser/device acceptance and hosted staging/release gates remain open. No hosted Supabase, GitHub remote or Vercel deployment has been configured.
 
 ## Verified in this work
 
@@ -18,12 +18,12 @@ This file records verified status only. The detailed phase sequence and release 
 
 - No live Supabase project/environment is configured in this workspace.
 - No Git remote or Vercel project is connected here.
-- Live Auth, RLS, migration, sync, backup restoration, browser accessibility, and load testing have not been verified.
-- The existing cloud JSON snapshot has a 1 MB limit and needs a tested migration path before it is treated as a long-term storage model.
+- Hosted Auth/RLS, email delivery, full browser/device accessibility, installation/update/offline acceptance and launch-load checks remain required.
+- Normalized records now have a verified local import/rollback path. The compatibility sync transport still has a 1 MB API limit and is not a proven large-ledger sync model.
 
 ## Next phase
 
-Expand behavior-parity and browser coverage across people, entries, accounts, spending, authentication, and sync before beginning the incremental frontend modularization described in `PRODUCTION_PLAN.md`. Do not start a data migration until a backup/restore path and staging project are available.
+Complete the browser/device checklist in `docs/local-acceptance.md`, then proceed to the hosted staging gates only after the user’s local review. Do not migrate hosted data without staged backup/restore evidence.
 
 ## Redesign phase 0 — verified 18 December 2026
 
@@ -39,3 +39,20 @@ Expand behavior-parity and browser coverage across people, entries, accounts, sp
 - OS metadata files are ignored and removed from tracking; no user data, credentials or test downloads are staged.
 
 The next approved checkpoint is the responsive design specification and interactive sample preview. Broad frontend migration follows its visual review. Live security, PWA and release gates remain open.
+
+## Mobile redesign — verified local checkpoint
+
+- Built the typed frontend in `frontend/`, retaining the original reference app and its baseline Git tag. Screens, shared controls, finance rules and persistence/network adapters are separated. Strict type checking and formatting are configured.
+- Added an interactive landing page and signup/sign-in, confirmation, recovery and password-update states. Updated navigation to **Overview, People, Add, Accounts, Spending** following the user’s correction. Overview summarizes receivables/payables, account balances and spending; People stays focused on people.
+- Preserved seeded characters and the seesaw. Added tap flips/happy expressions, navigation/page feedback, scroll reveals, a repayment celebration with Undo, optional local synthesized sounds and optional haptics. Audio quality and actual-phone vibration are not verified.
+- Added a manifest, generated icons, bundled service worker, draft-aware update prompt and installation guidance. Compressed the licensed variable font from 408,496-byte TTF to 205,224-byte WOFF2. Actual installation, offline reload and update recovery remain unverified.
+- Shared text roles now pass 4.5:1 on background/card/soft surfaces in both themes; purple illustration/chart color remains distinct from text purple.
+- Added durable typed storage using the existing key/format. Startup does not rewrite records. Tests cover invalid bytes, failed writes/draft retry, previous copies, multi-tab protection, demo isolation, exact repayments and CSV safety.
+- Added normalized owner-scoped records with RLS, composite ownership references, exact paisa and full source JSON/order preservation. The legacy table/API remain intact. Local SQL backup is ignored; no user/cloud data was migrated.
+- Actual local Supabase (`hisaab_local`, API 55431/DB 55432) passed **15 Auth/API checks**, **8 normalized-database checks**, and **2 fresh/existing migration checks**. The migration checks use disposable databases with a minimal Auth contract; the integration checks use real local Auth/Postgres. Synthetic test users were cleaned up. Another project’s containers were left alone.
+- Verified opt-in sync copy review, rejected/stale saves, account switching safeguards, restoration pausing sync, session refresh and preservation before replacement in automated behavior tests. The new API also passed actual local owner/privacy/conflict checks.
+- Account deletion reauthenticates the verified owner, revokes sessions, requires UI backup acknowledgement/typed confirmation, and preserves device records. Local API tests confirm a spoofed owner is ignored and wrong credentials cannot delete an account. The privileged key stays server-side.
+- `npm test`: **69/69 passed** (37 legacy/API/design checks, 32 typed app checks). `npm run build` passed, including strict TypeScript and the PWA build. Generated-worker/client-key checks passed for 12 cached assets. New source formatting passed. Dependency audit reported zero known vulnerabilities.
+- Earlier actual browser reviews observed the landing page, light/dark themes, phone/desktop layouts, character reactions, partial/full repayment and Undo, separate Overview/People navigation, and Escape returning focus. Browser access became unavailable before the final pass after later auth/sync/contrast refinements. Do not treat the earlier screenshots or generated-worker tests as final PWA/device acceptance.
+
+Remaining local checks and exact test scope: [docs/local-acceptance.md](./docs/local-acceptance.md). Hosted release gates are unchanged.

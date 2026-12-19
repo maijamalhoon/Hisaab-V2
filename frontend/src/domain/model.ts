@@ -1,0 +1,190 @@
+import { parseBackup } from '../../../shared/backup.js';
+
+export type Kind = 'lent' | 'borrowed' | 'received' | 'paid';
+export type AccountType = 'cash' | 'bank' | 'wallet' | 'other';
+export type Category = 'food' | 'shopping' | 'home' | 'health' | 'transport' | 'bills' | 'other';
+export interface Person {
+  id: string;
+  name: string;
+  rel?: string;
+  seed?: number;
+}
+export interface Account {
+  id: string;
+  name: string;
+  type: AccountType;
+  open: number;
+}
+export interface Entry {
+  id: string;
+  pid: string;
+  k: Kind;
+  a: number;
+  d: string;
+  due?: string;
+  n?: string;
+  ac?: string;
+}
+export interface Transfer {
+  id: string;
+  f: string;
+  t: string;
+  a: number;
+  d: string;
+  n?: string;
+}
+export interface Spending {
+  id: string;
+  c: Category;
+  a: number;
+  d: string;
+  n?: string;
+  ac?: string;
+}
+export interface Snapshot extends Record<string, unknown> {
+  people: Person[];
+  tx: Entry[];
+  accts: Account[];
+  xf: Transfer[];
+  sp: Spending[];
+  la: string;
+  theme: 'auto' | 'light' | 'dark';
+  v: number;
+  bk: string;
+  pin: string;
+  ps: string;
+  onboarded: boolean;
+  feedback?: { sound: boolean; haptics: boolean };
+}
+export const kinds: Record<Kind, { sign: number; label: string; icon: string }> = {
+  lent: { sign: 1, label: 'I lent', icon: 'up' },
+  borrowed: { sign: -1, label: 'I borrowed', icon: 'down' },
+  received: { sign: -1, label: 'Got paid', icon: 'down' },
+  paid: { sign: 1, label: 'I paid back', icon: 'up' },
+};
+export const categories: Record<Category, { label: string; color: string }> = {
+  food: { label: 'Food', color: 'orange' },
+  shopping: { label: 'Shopping', color: 'orchid' },
+  home: { label: 'Home', color: 'sky' },
+  health: { label: 'Health', color: 'owe' },
+  transport: { label: 'Transport', color: 'mango' },
+  bills: { label: 'Bills', color: 'get' },
+  other: { label: 'Other', color: 'mute' },
+};
+export const emptySnapshot = (): Snapshot => ({
+  people: [],
+  tx: [],
+  accts: [],
+  xf: [],
+  sp: [],
+  la: '',
+  theme: 'auto',
+  v: 2,
+  bk: '',
+  pin: '',
+  ps: '',
+  onboarded: false,
+});
+export function decode(raw: string): Snapshot {
+  const data = parseBackup(raw, emptySnapshot()) as Snapshot;
+  // Also reject arithmetic that cannot be represented exactly, without changing the source.
+  for (const person of data.people) personBalance(data, person.id);
+  for (const account of data.accts) accountBalance(data, account.id);
+  totals(data);
+  return data;
+}
+function exact(value: number): number {
+  if (!Number.isSafeInteger(value))
+    throw new Error(
+      'The combined balance exceeds the supported range. Keep an export of this copy.',
+    );
+  return value;
+}
+export const personBalance = (data: Snapshot, id: string): number =>
+  data.tx.filter((t) => t.pid === id).reduce((sum, t) => exact(sum + kinds[t.k].sign * t.a), 0);
+export function accountBalance(data: Snapshot, id: string): number {
+  let balance = data.accts.find((a) => a.id === id)?.open || 0;
+  for (const t of data.tx) if (t.ac === id) balance = exact(balance - kinds[t.k].sign * t.a);
+  for (const t of data.xf) {
+    if (t.f === id) balance = exact(balance - t.a);
+    if (t.t === id) balance = exact(balance + t.a);
+  }
+  for (const s of data.sp) if (s.ac === id) balance = exact(balance - s.a);
+  return balance;
+}
+export function totals(data: Snapshot) {
+  return data.people.reduce(
+    (result, p) => {
+      const b = personBalance(data, p.id);
+      if (b > 0) result.get = exact(result.get + b);
+      else result.owe = exact(result.owe - b);
+      return result;
+    },
+    { get: 0, owe: 0 },
+  );
+}
+export function outstanding(data: Snapshot, id: string) {
+  const b = personBalance(data, id);
+  if (!b) return [];
+  const sign = Math.sign(b),
+    rows = data.tx.filter((t) => t.pid === id);
+  let credit = rows.filter((t) => kinds[t.k].sign !== sign).reduce((sum, t) => sum + t.a, 0);
+  return rows
+    .filter((t) => kinds[t.k].sign === sign)
+    .sort((a, b) => a.d.localeCompare(b.d))
+    .map((t) => {
+      const used = Math.min(credit, t.a);
+      credit -= used;
+      return { entry: t, left: t.a - used };
+    })
+    .filter((row) => row.left > 0 && row.entry.due && ['lent', 'borrowed'].includes(row.entry.k));
+}
+export const dueDate = (data: Snapshot, id: string) =>
+  outstanding(data, id)
+    .map((row) => row.entry.due!)
+    .sort()[0] || '';
+export const monthSpending = (data: Snapshot, month: string) =>
+  data.sp.filter((s) => s.d.slice(0, 7) === month);
+export const spendingTotal = (data: Snapshot, month: string) =>
+  monthSpending(data, month).reduce((sum, s) => exact(sum + s.a), 0);
+export const money = (value: number) =>
+  `${value < 0 ? '−' : ''}Rs ${(Math.abs(value) / 100).toLocaleString('en-IN', { minimumFractionDigits: value % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export function parseAmount(text: string, allowZero = false): number {
+  if (!/^(\d{1,9})(\.\d{1,2})?$/.test(text.trim()))
+    throw new Error('Enter a valid amount, with up to two decimal places.');
+  const [whole, fraction = ''] = text.trim().split('.');
+  const value = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!allowZero && value === 0) throw new Error('Enter an amount greater than zero.');
+  return exact(value);
+}
+export const iso = (date: Date) =>
+  new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+export const today = () => iso(new Date());
+export function shiftMonth(month: string, by: number) {
+  const d = new Date(month + '-01T00:00');
+  d.setMonth(d.getMonth() + by);
+  return iso(d).slice(0, 7);
+}
+export const dateLabel = (date: string) =>
+  new Date(date + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+export function dueLabel(date: string) {
+  if (!date) return '';
+  const days = Math.round(
+    (new Date(date + 'T00:00').getTime() - new Date(today() + 'T00:00').getTime()) / 86400000,
+  );
+  return days < 0 ? `${-days}d overdue` : days === 0 ? 'Due today' : `Due ${dateLabel(date)}`;
+}
+export const hasRecords = (data: Snapshot) =>
+  !!(
+    data.people.length ||
+    data.tx.length ||
+    data.sp.length ||
+    data.xf.length ||
+    data.accts.length > 1 ||
+    data.accts.some((a) => a.open || a.name !== 'Cash' || a.type !== 'cash')
+  );
+export function defaultAccount(data: Snapshot): Snapshot {
+  if (data.accts.length) return data;
+  const id = crypto.randomUUID();
+  return { ...data, accts: [{ id, name: 'Cash', type: 'cash', open: 0 }], la: id };
+}

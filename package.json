@@ -3,9 +3,49 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "test": "node --test"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "npm run test:legacy && npm run test:app",
+    "test:legacy": "node --test test/*.test.js",
+    "test:app": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:local": "node scripts/test-local.mjs",
+    "test:database": "node scripts/test-database.mjs",
+    "icons": "node scripts/icons.mjs",
+    "format": "prettier --write frontend/src scripts vite.config.ts vitest.config.ts tsconfig.json",
+    "format:check": "prettier --check frontend/src scripts vite.config.ts vitest.config.ts tsconfig.json",
+    "test:build": "node scripts/test-build.mjs",
+    "test:migrations": "node scripts/test-migrations.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.8"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "supabase": "3.7.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "14.0.6"
+    }
   }
 }

@@ -25,7 +25,7 @@ Transfers change two accounts without changing their combined total or spending.
 
 ## Safe loading and replacement
 
-`data/backup.js` validates without dropping, truncating, or rewriting records. Unsupported versions, malformed dates, invalid references, duplicate IDs, and invalid amounts require recovery. The original saved bytes remain untouched; the recovery screen can download them. Missing optional legacy collections remain supported.
+`shared/backup.js` validates without dropping, truncating, or rewriting records. Unsupported versions, malformed dates, invalid references, duplicate IDs, and invalid amounts require recovery. The original saved bytes remain untouched; the recovery screen can download them. Missing optional legacy collections remain supported.
 
 Restoring validates before any replacement. The review shows record counts. A previous copy is kept in `hisaab-recovery.v1`, with a reason/date and the exact original JSON string. Settings → Previous device copies downloads individual copies. Copies are not automatically pruned. If preservation fails because storage is full, replacement stops.
 

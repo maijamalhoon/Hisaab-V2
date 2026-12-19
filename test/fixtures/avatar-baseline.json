@@ -1,0 +1,26 @@
+[
+  {
+    "seed": 11,
+    "size": 48,
+    "mood": "ok",
+    "sha256": "f9734027494f749972e789b72b39352a62c6ae687bbe02ed3b63718a40c91b65"
+  },
+  {
+    "seed": 29,
+    "size": 110,
+    "mood": "ok",
+    "sha256": "bc25bb5ab4dd056ead8f930ffa9daa292835890230adc4d33006998e4c459618"
+  },
+  {
+    "seed": 63,
+    "size": 58,
+    "mood": "happy",
+    "sha256": "d0cbfd8ea1e1cd526daa7d11a0bc98095721992b45f32099f9a0f4390974a12b"
+  },
+  {
+    "seed": 47,
+    "size": 150,
+    "mood": "worried",
+    "sha256": "f322390f6f2bd91f53c01f0eb50072f9337c2995cf6cc0bc59fd92ea6fdf669b"
+  }
+]

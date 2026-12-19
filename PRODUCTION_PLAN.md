@@ -4,6 +4,8 @@
 
 Prepare Hisaab for a safe public launch as a mobile-first personal finance app for tracking money owed, accounts, transfers, and spending. Preserve its friendly visual identity, offline-friendly behavior, and existing user data.
 
+The approved redesign also includes a premium interactive landing page, complete email/password authentication screens, optional character sounds/haptics, and an installable PWA. Mobile is the first priority. Overview, People, Accounts and Spending are separate destinations. Keep labels short and preserve the original characters, seesaw and typography. Complete and verify local work before live Supabase integration, GitHub remote setup or Vercel deployment.
+
 This plan does not add shops, shared ledgers, or multi-user collaboration. It does not claim a specific capacity or scale limit until load testing has been run against the intended Supabase and Vercel projects.
 
 ## Architecture decisions
@@ -28,7 +30,7 @@ This plan does not add shops, shared ledgers, or multi-user collaboration. It do
 ### 1. Editable design system and project guidance
 
 - Keep design tokens in `design-system/tokens.js` and static UI/component styling in `design-system/components.css`.
-- Document token, component, accessibility, and motion conventions in `design.md`.
+- Document token, component, accessibility, and motion conventions in `DESIGN.md`.
 - Add repository instructions in `AGENTS.md` and keep verified work and blockers in `PROGRESS.md`.
 - Preserve the current app's visuals and behavior while extracting; avoid unrelated visual redesign during the structural change.
 
@@ -86,6 +88,8 @@ Use a verify-before-continue loop: make one bounded change, run the smallest rel
 
 ## Current known blockers
 
-- No live Supabase project credentials are configured in this workspace, so live Auth, RLS, migration, and sync verification cannot be claimed yet.
-- This workspace is not connected to a Git repository or Vercel project, so CI, preview deployment, and production release cannot be verified here.
-- The current cloud model is a single JSON snapshot with a 1 MB limit; it is a migration input, not a proven long-term scale model.
+- An isolated local Supabase stack is configured and has actual Auth/API/RLS verification. Hosted staging and production verification remain required.
+- Local Git preserves the original prototype. No GitHub remote or Vercel project is connected; hosted CI, deployment, monitoring and release evidence remain absent.
+- The normalized database preserves each source record, order and unknown fields, with typed generated columns, owner-scoped foreign keys and RLS. The compatibility sync transport still sends bounded snapshots with a 1 MB API limit; large-ledger/incremental sync performance remains unproven.
+- Actual PWA installation, offline reload with the server stopped, service-worker update recovery, real-phone sound/haptics and screen-reader acceptance are open. Local browser access became unavailable before that final pass.
+- Hosted email delivery, abuse/rate controls, production backup/restore, privacy/retention review and agreed launch-load testing remain release gates.

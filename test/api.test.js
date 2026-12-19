@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import authHandler from '../api/auth.js';
 import configHandler from '../api/config.js';
 import dataHandler from '../api/data.js';
+import recordsHandler from '../api/records.js';
+import accountHandler from '../api/account.js';
 
 const originalFetch = globalThis.fetch;
 const originalEnv = {
   SUPABASE_URL: process.env.SUPABASE_URL,
   SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY
+  , SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY
 };
 
 function response() {
@@ -162,4 +165,70 @@ test('stale cloud writes return a conflict instead of overwriting newer data', a
   await dataHandler(request('PUT', { token: 'user-jwt', body: { payload: { people: [], tx: [], accts: [], xf: [], sp: [] }, expectedRevision: 1 } }), res);
   assert.equal(res.code, 409);
   assert.match(res.body.error, /changed on another device/);
+});
+
+test('data writes validate ownership references and paisa amounts inside the snapshot', async () => {
+  useSupabaseEnv();
+  let writes = 0;
+  globalThis.fetch = async url => {
+    if (String(url).includes('/auth/v1/user')) return Response.json({ id: 'user-1' });
+    writes++; return Response.json(1);
+  };
+  const payload = { people: [], tx: [{ id: 't1', pid: 'missing', k: 'lent', a: -1, d: '2026-01-01' }], accts: [], xf: [], sp: [] };
+  const res = response();
+  await dataHandler(request('PUT', { token: 'user-jwt', body: { payload, expectedRevision: 0 } }), res);
+  assert.equal(res.code, 400); assert.match(res.body.error, /missing person/); assert.equal(writes, 0);
+});
+
+test('normalized records never accept a client-supplied owner ID', async () => {
+  useSupabaseEnv(); let saved;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes('/auth/v1/user')) return Response.json({ id: 'verified-user' });
+    saved = { url: String(url), body: JSON.parse(options.body), token: options.headers.Authorization };
+    return Response.json(2);
+  };
+  const res = response(), payload = { people: [], tx: [], accts: [], xf: [], sp: [] };
+  await recordsHandler(request('PUT', { token: 'verified-jwt', body: { payload, expectedRevision: 1, user_id: 'another-user' } }), res);
+  assert.equal(res.code, 200); assert.match(saved.url, /rpc\/save_hisaab_records$/);
+  assert.deepEqual(saved.body, { p_payload: payload, p_expected_revision: 1 }); assert.equal(saved.token, 'Bearer verified-jwt');
+});
+
+test('reading a legacy cloud copy does not migrate or replace it', async () => {
+  useSupabaseEnv(); const calls = [], payload = { people: [], tx: [] };
+  globalThis.fetch = async url => {
+    calls.push(String(url));
+    if (String(url).includes('/auth/v1/user')) return Response.json({ id: 'verified-user' });
+    if (String(url).includes('rpc/read_hisaab_records')) return Response.json({ payload: null, revision: 0 });
+    return Response.json([{ payload, revision: 3 }]);
+  };
+  const res = response(); await recordsHandler(request('GET', { token: 'verified-jwt' }), res);
+  assert.equal(res.body.legacy, true); assert.equal(res.body.revision, 0); assert.deepEqual(res.body.payload, payload);
+  assert.ok(calls.at(-1).includes('user_id=eq.verified-user')); assert.ok(!calls.some(url => url.includes('import')));
+});
+
+test('account deletion derives the owner from Auth and requires their password', async () => {
+  useSupabaseEnv(); process.env.SUPABASE_SERVICE_ROLE_KEY = 'server-only-key';
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    if (String(url).endsWith('/user')) return Response.json({ id: 'verified-user', email: 'user@example.test' });
+    if (String(url).includes('grant_type=password')) return Response.json({ access_token: 'reauthenticated', user: { id: 'verified-user' } });
+    if (String(url).includes('logout')) return new Response(null, { status: 204 });
+    return Response.json({});
+  };
+  const res = response(); await accountHandler(request('DELETE', { token: 'user-jwt', body: { password: 'correct-password', confirmation: 'DELETE', user_id: 'victim' } }), res);
+  assert.equal(res.code, 200); assert.match(calls.at(-1).url, /admin\/users\/verified-user$/);
+  assert.equal(calls.at(-1).options.headers.apikey, 'server-only-key');
+  assert.match(calls.at(-2).url, /logout\?scope=global$/);
+});
+
+test('a wrong password never reaches admin account deletion', async () => {
+  useSupabaseEnv(); process.env.SUPABASE_SERVICE_ROLE_KEY = 'server-only-key'; let calledAdmin = false;
+  globalThis.fetch = async url => {
+    if (String(url).endsWith('/user')) return Response.json({ id: 'verified-user', email: 'user@example.test' });
+    if (String(url).includes('/admin/')) calledAdmin = true;
+    return Response.json({ message: 'Invalid credentials' }, { status: 400 });
+  };
+  const res = response(); await accountHandler(request('DELETE', { token: 'user-jwt', body: { password: 'wrong', confirmation: 'DELETE' } }), res);
+  assert.equal(res.code, 403); assert.equal(calledAdmin, false);
 });

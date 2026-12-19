@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Hisaab · Design review</title>
+  <link rel="stylesheet" href="../public/fonts/font.css">
+  <link rel="stylesheet" href="../design-system/components.css">
+  <style id="review-tokens"></style>
+</head>
+<body data-review>
+  <a class="review-skip" href="#main">Skip to content</a>
+  <div class="review-bar" aria-label="Design preview controls">
+    <span><b>Design preview</b><span class="review-bar-note">Sample data · resets on refresh</span></span>
+    <div class="review-controls">
+      <label class="review-state-label"><span class="sr-only">Preview connection state</span><select id="preview-state"><option value="device">On device</option><option value="offline">Offline</option><option value="syncing">Syncing</option><option value="error">Save error</option><option value="conflict">Conflict</option></select></label>
+      <button class="review-tool" data-action="empty" aria-pressed="false">Empty state</button>
+      <button class="review-tool" data-action="theme" aria-label="Switch to dark theme"></button>
+    </div>
+  </div>
+  <aside class="review-sidebar">
+    <a class="review-wordmark" href="#/home">Hisaab<span class="review-brand-dot" aria-hidden="true"></span></a>
+    <nav id="desktop-nav" aria-label="Main navigation"></nav>
+    <div class="review-side-bottom">
+      <a class="review-nav-link" href="#/system" id="system-link"></a>
+      <a class="review-nav-link" href="#/settings" id="settings-link"></a>
+      <p class="review-device-note"></p>
+    </div>
+  </aside>
+  <main class="review-main" id="main" tabindex="-1"></main>
+  <nav class="review-bottom-nav" id="mobile-nav" aria-label="Main navigation"></nav>
+  <button class="review-add ts-button" data-action="add" aria-label="Add a record"></button>
+  <dialog class="review-dialog" id="record-dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="review-toast" id="review-toast" role="status" aria-live="polite" hidden></div>
+  <script src="../design-system/tokens.js"></script>
+  <script src="../design-system/avatars.js"></script>
+  <script src="../design-system/charts.js"></script>
+  <script src="review.js"></script>
+</body>
+</html>

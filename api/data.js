@@ -1,4 +1,5 @@
 import { authRequest, databaseRequest, readJson, sendJson, upstreamMessage } from '../lib/supabase.js';
+import { parseBackup } from '../shared/backup.js';
 
 function bearer(req) {
   const value = req.headers.authorization || req.headers.Authorization || '';
@@ -40,6 +41,8 @@ export default async function handler(req, res) {
     if (Buffer.byteLength(JSON.stringify(body.payload), 'utf8') > 1_000_000) {
       return sendJson(res, 413, { error: 'This backup is too large to sync.' });
     }
+    try { parseBackup(JSON.stringify(body.payload)); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
     const { response, data } = await databaseRequest('rpc/save_hisaab_data', {
       token,
       method: 'POST',

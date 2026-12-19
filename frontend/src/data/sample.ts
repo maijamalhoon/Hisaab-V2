@@ -1,0 +1,68 @@
+import { emptySnapshot, today, type Snapshot } from '../domain/model';
+
+export function sample(): Snapshot {
+  const date = today(),
+    day = (offset: number) => {
+      const d = new Date(date + 'T00:00');
+      d.setDate(d.getDate() + offset);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+  return {
+    ...emptySnapshot(),
+    onboarded: true,
+    la: 'cash',
+    people: [
+      { id: 'ali', name: 'Ali Raza', rel: 'Friend', seed: 11 },
+      { id: 'sara', name: 'Sara Khan', rel: 'Neighbour', seed: 29 },
+      { id: 'imran', name: 'Imran', rel: 'Colleague', seed: 47 },
+      { id: 'hira', name: 'Hira', rel: 'Cousin', seed: 63 },
+      { id: 'zoya', name: 'Zoya', rel: 'Friend', seed: 101 },
+    ],
+    accts: [
+      { id: 'cash', name: 'Cash', type: 'cash', open: 3000000 },
+      { id: 'bank', name: 'HBL', type: 'bank', open: 12000000 },
+    ],
+    tx: [
+      {
+        id: 't1',
+        pid: 'ali',
+        k: 'lent',
+        a: 500000,
+        d: day(-12),
+        due: day(-2),
+        ac: 'cash',
+        n: 'Phone repair',
+      },
+      { id: 't2', pid: 'sara', k: 'borrowed', a: 300000, d: day(-6), ac: 'bank', n: 'Groceries' },
+      {
+        id: 't3',
+        pid: 'imran',
+        k: 'lent',
+        a: 1250000,
+        d: day(-20),
+        due: day(6),
+        ac: 'bank',
+        n: 'Bike repair',
+      },
+      {
+        id: 't4',
+        pid: 'imran',
+        k: 'received',
+        a: 400000,
+        d: day(-8),
+        ac: 'cash',
+        n: 'Part payment',
+      },
+      { id: 't5', pid: 'hira', k: 'lent', a: 150000, d: day(-3), ac: 'bank' },
+      { id: 't6', pid: 'zoya', k: 'lent', a: 200000, d: day(-30), ac: 'cash' },
+      { id: 't7', pid: 'zoya', k: 'received', a: 200000, d: day(-4), ac: 'bank' },
+    ],
+    sp: [
+      { id: 's1', c: 'food', a: 180000, d: day(-1), ac: 'cash', n: 'Dinner' },
+      { id: 's2', c: 'shopping', a: 650000, d: day(-3), ac: 'bank', n: 'Shoes' },
+      { id: 's3', c: 'home', a: 420000, d: day(-5), ac: 'cash', n: 'Gas cylinder' },
+      { id: 's4', c: 'transport', a: 150000, d: day(-2), ac: 'cash', n: 'Fuel' },
+      { id: 's5', c: 'bills', a: 980000, d: day(-8), ac: 'bank', n: 'Electricity' },
+    ],
+  };
+}

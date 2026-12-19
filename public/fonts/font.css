@@ -1,0 +1,8 @@
+/* Bricolage Grotesque — Google Fonts, SIL Open Font License. See OFL.txt. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('./bricolage-grotesque-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}

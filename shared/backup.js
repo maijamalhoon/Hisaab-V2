@@ -1,5 +1,5 @@
 // Transitional browser adapter. Keep this format compatible during the typed UI migration.
-window.HisaabBackup = (() => {
+const backup = (() => {
   const kinds = new Set(['lent', 'borrowed', 'received', 'paid']);
   const accounts = new Set(['cash', 'bank', 'wallet', 'other']);
   const categories = new Set(['food', 'shopping', 'home', 'health', 'transport', 'bills', 'other']);
@@ -86,3 +86,5 @@ window.HisaabBackup = (() => {
   }
   return { parse };
 })();
+
+export const parseBackup = backup.parse;

@@ -1,0 +1,210 @@
+import { decode, type Snapshot } from '../domain/model';
+import { authRequest, readSession, saveSession } from './auth';
+
+export const SYNC_KEY = 'hisaab-record-sync.v1';
+export interface CloudCopy {
+  payload: Snapshot | null;
+  revision: number;
+  legacy: boolean;
+  updated_at?: string;
+}
+interface Link {
+  userId: string;
+  revision: number;
+  fingerprint: string;
+  linked: boolean;
+}
+type Request = (method: string, body?: unknown) => Promise<unknown>;
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+export type SyncResult =
+  { kind: 'synced'; revision: number } | { kind: 'review'; cloud: CloudCopy };
+
+function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, val]) => [key, canonical(val)]),
+    );
+  return value;
+}
+export async function fingerprint(data: Snapshot): Promise<string> {
+  const bytes = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(JSON.stringify(canonical(data))),
+  );
+  return [...new Uint8Array(bytes)].map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+function cloudCopy(value: unknown): CloudCopy {
+  const copy = value as CloudCopy;
+  if (!copy || !Number.isSafeInteger(copy.revision) || copy.revision < 0)
+    throw new Error('The cloud revision could not be read. Your device copy is kept.');
+  return {
+    ...copy,
+    payload: copy.payload === null ? null : decode(JSON.stringify(copy.payload)),
+    legacy: copy.legacy === true,
+  };
+}
+
+/** Revision-checked compatibility transport. Device storage is the durable offline queue. */
+export class SyncClient {
+  constructor(
+    private disk: Store,
+    private request: Request,
+  ) {}
+  link(userId: string): Link | null {
+    const raw = this.disk.getItem(SYNC_KEY);
+    if (!raw) return null;
+    const link = JSON.parse(raw) as Link;
+    if (
+      typeof link.userId !== 'string' ||
+      !Number.isSafeInteger(link.revision) ||
+      typeof link.fingerprint !== 'string' ||
+      typeof link.linked !== 'boolean'
+    )
+      throw new Error('Cloud sync settings need attention. Your device records are kept.');
+    return link.userId === userId ? link : null;
+  }
+  pause(userId: string) {
+    const link = this.link(userId);
+    if (link) this.disk.setItem(SYNC_KEY, JSON.stringify({ ...link, linked: false }));
+  }
+  private async checkpoint(
+    userId: string,
+    data: Snapshot,
+    revision: number,
+    expected: string | null,
+  ) {
+    const link: Link = { userId, revision, fingerprint: await fingerprint(data), linked: true };
+    if (this.disk.getItem(SYNC_KEY) !== expected)
+      throw new Error(
+        'Sync was paused while this request was running. Your current device copy is kept.',
+      );
+    this.disk.setItem(SYNC_KEY, JSON.stringify(link));
+  }
+  async connect(userId: string, device: Snapshot): Promise<SyncResult> {
+    const expected = this.disk.getItem(SYNC_KEY);
+    const cloud = cloudCopy(await this.request('GET')),
+      localFingerprint = await fingerprint(device);
+    const link = this.link(userId);
+    if (!cloud.payload) return this.upload(userId, device, cloud.revision, expected);
+    if ((await fingerprint(cloud.payload)) === localFingerprint) {
+      if (cloud.legacy) {
+        await this.request('POST', { action: 'importLegacy' });
+        const imported = cloudCopy(await this.request('GET'));
+        if (imported.legacy || !imported.payload)
+          throw new Error('The legacy import could not be confirmed. Your device copy is kept.');
+        if ((await fingerprint(imported.payload)) !== localFingerprint)
+          return { kind: 'review', cloud: imported };
+        await this.checkpoint(userId, device, imported.revision, expected);
+        return { kind: 'synced', revision: imported.revision };
+      }
+      await this.checkpoint(userId, device, cloud.revision, expected);
+      return { kind: 'synced', revision: cloud.revision };
+    }
+    if (!cloud.legacy && link?.linked && link.revision === cloud.revision)
+      return this.upload(userId, device, cloud.revision, expected);
+    // New account, legacy import, or a changed cloud copy always needs a visible choice.
+    return { kind: 'review', cloud };
+  }
+  async upload(
+    userId: string,
+    device: Snapshot,
+    revision: number,
+    expected = this.disk.getItem(SYNC_KEY),
+  ): Promise<SyncResult & { kind: 'synced' }> {
+    const result = (await this.request('PUT', { payload: device, expectedRevision: revision })) as {
+      revision: number;
+    };
+    if (!Number.isSafeInteger(result.revision) || result.revision <= revision)
+      throw new Error('The cloud save could not be confirmed. Keep your device copy and retry.');
+    await this.checkpoint(userId, device, result.revision, expected);
+    return { kind: 'synced', revision: result.revision };
+  }
+  async useCloud(userId: string, reviewed: CloudCopy, apply: (raw: string) => void): Promise<void> {
+    let cloud = cloudCopy(await this.request('GET'));
+    if (
+      cloud.revision !== reviewed.revision ||
+      cloud.legacy !== reviewed.legacy ||
+      JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload))
+    )
+      throw new Error('The cloud copy changed during review. Review the latest copy again.');
+    if (cloud.legacy) {
+      await this.request('POST', { action: 'importLegacy' });
+      cloud = cloudCopy(await this.request('GET'));
+      if (JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload)))
+        throw new Error('The cloud copy changed during import. Review the latest copy again.');
+    }
+    if (!cloud.payload) throw new Error('This cloud copy is empty. Your device copy is kept.');
+    apply(JSON.stringify(cloud.payload)); // Must preserve/write the device copy before linking.
+    await this.checkpoint(userId, cloud.payload, cloud.revision, this.disk.getItem(SYNC_KEY));
+  }
+  async useDevice(
+    userId: string,
+    reviewed: CloudCopy,
+    device: Snapshot,
+    preserve: (raw: string) => void,
+  ): Promise<void> {
+    let cloud = cloudCopy(await this.request('GET'));
+    if (
+      cloud.revision !== reviewed.revision ||
+      cloud.legacy !== reviewed.legacy ||
+      JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload))
+    )
+      throw new Error('The cloud copy changed during review. Review the latest copy again.');
+    if (cloud.legacy) {
+      await this.request('POST', { action: 'importLegacy' });
+      cloud = cloudCopy(await this.request('GET'));
+      if (JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload)))
+        throw new Error('The cloud copy changed during import. Review the latest copy again.');
+    }
+    if (cloud.payload) preserve(JSON.stringify(cloud.payload));
+    await this.upload(userId, device, cloud.revision);
+  }
+}
+
+let refreshing: Promise<string> | null = null;
+export async function accessToken(expectedUser: string, force = false): Promise<string> {
+  const session = readSession();
+  if (!session || session.user.id !== expectedUser)
+    throw new Error('Your account changed. Sign in again before syncing.');
+  if (!force && (session.expires_at || 0) * 1000 > Date.now() + 60000) return session.access_token;
+  if (!session.refresh_token) throw new Error('Sign in again to renew your cloud session.');
+  if (!refreshing)
+    refreshing = authRequest('refresh', { refreshToken: session.refresh_token })
+      .then((fresh) => {
+        if (readSession()?.access_token !== session.access_token)
+          throw new Error('Your session changed. Sync has stopped.');
+        saveSession(fresh);
+        return fresh.access_token;
+      })
+      .finally(() => {
+        refreshing = null;
+      });
+  return refreshing;
+}
+export function recordsRequest(userId: string): Request {
+  return async (method, body) => {
+    const send = async (force = false) =>
+      fetch('/api/records', {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${await accessToken(userId, force)}`,
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    let response = await send();
+    if (response.status === 401) response = await send(true);
+    const data = await response.json();
+    if (readSession()?.user.id !== userId)
+      throw new Error('Your account changed. Sync has stopped.');
+    if (!response.ok)
+      throw Object.assign(
+        new Error(data.error || 'Cloud sync couldn’t finish. Your device copy is kept.'),
+        { status: response.status },
+      );
+    return data;
+  };
+}

@@ -1,11 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const context = { window: {} };
-vm.runInNewContext(await readFile(new URL('../data/backup.js', import.meta.url), 'utf8'), context);
-const { parse } = context.window.HisaabBackup;
+import { parseBackup as parse } from '../shared/backup.js';
 const raw = await readFile(new URL('./fixtures/representative.json', import.meta.url), 'utf8');
 const fixture = JSON.parse(raw);
 const plain = value => JSON.parse(JSON.stringify(value));
