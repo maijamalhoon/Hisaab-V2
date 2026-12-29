@@ -2,7 +2,7 @@
 
 Mobile-first personal finance: what you’re owed, what you owe, accounts, transfers, and spending. The redesign keeps the original characters, seesaw, Bricolage Grotesque, and lilac/plum identity.
 
-**Local development checkpoint; release gates remain open.** Live Supabase, GitHub remote setup, and Vercel deployment are intentionally deferred. See [PROGRESS.md](./PROGRESS.md) for evidence and [PRODUCTION_PLAN.md](./PRODUCTION_PLAN.md) for the release requirements.
+**Local development checkpoint; release gates remain open.** Live Supabase and Vercel deployment are not configured. See [PROGRESS.md](./PROGRESS.md) for evidence and [PRODUCTION_PLAN.md](./PRODUCTION_PLAN.md) for the release requirements.
 
 ## Run
 

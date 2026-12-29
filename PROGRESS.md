@@ -4,7 +4,7 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Current status
 
-**Not production-ready yet.** The mobile-first React/TypeScript redesign, landing/auth screens, local persistence, normalized database and opt-in sync are implemented. Automated and real local Supabase checks pass. Final browser/device acceptance and hosted staging/release gates remain open. No hosted Supabase, GitHub remote or Vercel deployment has been configured.
+**Not production-ready yet.** The mobile-first React/TypeScript redesign, landing/auth screens, local persistence, normalized database and opt-in sync are implemented. Automated and real local Supabase checks pass. Final browser/device acceptance and hosted staging/release gates remain open. No hosted Supabase or Vercel deployment has been configured. GitHub origin points to [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2), but this app has not been published there yet.
 
 ## Verified in this work
 
@@ -17,7 +17,7 @@ This file records verified status only. The detailed phase sequence and release 
 ## Remaining release blockers
 
 - No live Supabase project/environment is configured in this workspace.
-- No Git remote or Vercel project is connected here.
+- No Vercel project is connected here. The GitHub destination is read-only for the current connection, so the app is not published there yet.
 - Hosted Auth/RLS, email delivery, full browser/device accessibility, installation/update/offline acceptance and launch-load checks remain required.
 - Normalized records now have a verified local import/rollback path. The compatibility sync transport still has a 1 MB API limit and is not a proven large-ledger sync model.
 
