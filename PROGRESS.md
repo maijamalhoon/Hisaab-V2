@@ -4,9 +4,14 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Current status
 
-**Not production-ready yet.** The mobile-first React/TypeScript redesign, landing/auth screens, local persistence, normalized database and opt-in sync are implemented. Automated and real local Supabase checks pass. Final browser/device acceptance and hosted staging/release gates remain open. No hosted Supabase or Vercel deployment has been configured. GitHub origin points to [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2), but this app has not been published there yet.
+**Not production-ready yet.** The mobile-first React/TypeScript redesign, landing/auth screens, local persistence, normalized database and opt-in sync are implemented. Local automated and real Supabase checks pass. The hosted Hisaab project has its schema, but the app still defaults to local Supabase; Vercel, hosted Auth flows, staging acceptance and release gates remain open. The repository is published at [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2).
 
 ## Verified in this work
+
+- Added project-scoped Supabase MCP for `ewthbptoecknoyzfuzra`, completed OAuth, and linked the local Supabase CLI to the Hisaab project.
+- Confirmed the hosted project had no public tables or recorded Hisaab migrations. Applied the two committed migrations after a dry-run; then verified both migration versions, seven public Hisaab tables with RLS enabled, and owner policies using `auth.uid()`. No app records were imported.
+- `npm run test:database`: **8/8** real local normalized-database checks passed. `npm run test:migrations`: fresh and existing migration checks passed using disposable local databases.
+- The hosted Supabase advisor still reports a pre-existing warning for `public.rls_auto_enable()` because it is a `SECURITY DEFINER` event-trigger function executable by `anon` and `authenticated`. Its body enables RLS on new public tables and its search path is restricted. It was not changed; review this warning before public release.
 
 - Added the production-readiness plan and its verify-before-continuing gates.
 - Added design-system documentation and repository instructions.
@@ -16,14 +21,14 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Remaining release blockers
 
-- No live Supabase project/environment is configured in this workspace.
-- No Vercel project is connected here. The GitHub destination is read-only for the current connection, so the app is not published there yet.
-- Hosted Auth/RLS, email delivery, full browser/device accessibility, installation/update/offline acceptance and launch-load checks remain required.
+- The hosted schema is in place, but the frontend still uses local `hisaab_local`; hosted Auth flows, owner-isolation behavior and email delivery have not been tested against this project.
+- No Vercel project or hosted app environment is connected. Staging acceptance, browser/device accessibility, PWA installation/update/offline behavior, backup/restore and launch-load checks remain required.
+- The hosted Supabase advisor warning for `public.rls_auto_enable()` needs review before public release.
 - Normalized records now have a verified local import/rollback path. The compatibility sync transport still has a 1 MB API limit and is not a proven large-ledger sync model.
 
 ## Next phase
 
-Complete the browser/device checklist in `docs/local-acceptance.md`, then proceed to the hosted staging gates only after the user’s local review. Do not migrate hosted data without staged backup/restore evidence.
+Complete the browser/device checklist in `docs/local-acceptance.md`, review the hosted Supabase advisor warning, then add a dedicated staging environment and complete the hosted release gates. Do not import or transform user data without staged backup/restore evidence.
 
 ## Redesign phase 0 — verified 18 December 2026
 

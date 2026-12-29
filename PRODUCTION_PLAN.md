@@ -88,8 +88,10 @@ Use a verify-before-continue loop: make one bounded change, run the smallest rel
 
 ## Current known blockers
 
-- An isolated local Supabase stack is configured and has actual Auth/API/RLS verification. Hosted staging and production verification remain required.
-- Local Git preserves the original prototype. No GitHub remote or Vercel project is connected; hosted CI, deployment, monitoring and release evidence remain absent.
+- An isolated local Supabase stack has actual Auth/API/RLS verification. The hosted Hisaab project has the two reviewed schema migrations, but hosted Auth/ownership behavior and staging verification remain required.
+- GitHub is connected to Hisaab-V2. No Vercel project or hosted app environment is connected; hosted CI, deployment, monitoring and release evidence remain absent.
 - The normalized database preserves each source record, order and unknown fields, with typed generated columns, owner-scoped foreign keys and RLS. The compatibility sync transport still sends bounded snapshots with a 1 MB API limit; large-ledger/incremental sync performance remains unproven.
 - Actual PWA installation, offline reload with the server stopped, service-worker update recovery, real-phone sound/haptics and screen-reader acceptance are open. Local browser access became unavailable before that final pass.
 - Hosted email delivery, abuse/rate controls, production backup/restore, privacy/retention review and agreed launch-load testing remain release gates.
+- The initial schema was applied to the new Hisaab project's production branch after confirming the public schema had no tables and no Hisaab migrations. No app records were imported. This does not satisfy the staging-first release gate; establish staging before a public launch.
+- Supabase advisors flag the pre-existing `public.rls_auto_enable()` SECURITY DEFINER event trigger for anon/authenticated execution. Its definition was inspected and left unchanged; review it as part of hosted security acceptance.
