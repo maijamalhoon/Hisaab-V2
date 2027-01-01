@@ -1338,7 +1338,14 @@ body[data-review] .amount-line input:focus-visible {
 .play.is-scene {
   display: flex;
   flex-direction: column;
-  min-height: clamp(470px, calc(100svh - 190px), 640px);
+  min-height: clamp(440px, calc(100svh - 190px), 620px);
+}
+.demo-strip ~ .page-scene .play.is-scene {
+  min-height: clamp(440px, calc(100svh - 248px), 620px);
+}
+.is-scene .play-pivot {
+  width: 50px;
+  margin-left: -25px;
 }
 .is-scene .play-figures {
   padding: 18px 22px 0;
@@ -1366,6 +1373,7 @@ body[data-review] .amount-line input:focus-visible {
   margin-top: 6px;
 }
 .is-scene .play-side {
+  width: 43.5%;
   left: 4px;
 }
 .is-scene .play-side.right {
@@ -1468,7 +1476,8 @@ body[data-review] .amount-line input:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.toss-who small {
+.play .toss-who small {
+  color: var(--heroMuted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -1740,6 +1749,13 @@ body[data-review] .amount-line input:focus-visible {
 }
 
 /* ---------- Comfortable reading and touch sizes ---------- */
+.demo-strip {
+  margin-bottom: 14px;
+  padding-block: 2px;
+}
+.overview-section-heading a {
+  min-height: 44px;
+}
 .app-toast {
   pointer-events: none;
 }
@@ -1791,7 +1807,25 @@ body[data-review] .amount-line input:focus-visible {
     font-size: clamp(15px, calc(100cqi / (var(--length) * 0.53)), 27px);
   }
   .is-scene .play-stage {
-    flex-basis: 132px;
+    flex-basis: 116px;
+    margin-top: 2px;
+  }
+  .is-scene .play-light {
+    top: 22px;
+    width: 34px;
+    height: 34px;
+  }
+  .is-scene .play-hill {
+    padding-top: 18px;
+  }
+  .toss-who {
+    min-height: 84px;
+  }
+  .toss-notes {
+    height: 58px;
+  }
+  .toss-pocket {
+    padding-block: 11px 9px;
   }
   .toss-line {
     min-height: 44px;

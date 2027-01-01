@@ -78,7 +78,7 @@ export function Paper({ rupees }: { rupees?: number }) {
       className="paper"
       style={{
         background: rupees && noteColor(rupees) ? `var(--${noteColor(rupees)})` : '#fff',
-        fontSize: text.length > 7 ? 13 : text.length > 5 ? 16 : 19,
+        fontSize: text.length > 7 ? 13 : text.length > 5 ? 15 : text.length > 3 ? 17 : 20,
       }}
     >
       <b>{text}</b>
