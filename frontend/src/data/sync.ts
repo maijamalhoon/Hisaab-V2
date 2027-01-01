@@ -17,7 +17,9 @@ interface Link {
 type Request = (method: string, body?: unknown) => Promise<unknown>;
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export type SyncResult =
-  { kind: 'synced'; revision: number } | { kind: 'review'; cloud: CloudCopy };
+  | { kind: 'synced'; revision: number }
+  | { kind: 'newer'; cloud: CloudCopy }
+  | { kind: 'review'; cloud: CloudCopy };
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
@@ -53,6 +55,10 @@ export class SyncClient {
     private disk: Store,
     private request: Request,
   ) {}
+  /** True until this device has been connected to any account, or has restored a copy. */
+  untouched() {
+    return this.disk.getItem(SYNC_KEY) === null;
+  }
   link(userId: string): Link | null {
     const raw = this.disk.getItem(SYNC_KEY);
     if (!raw) return null;
@@ -105,6 +111,14 @@ export class SyncClient {
     }
     if (!cloud.legacy && link?.linked && link.revision === cloud.revision)
       return this.upload(userId, device, cloud.revision, expected);
+    // Nothing changed here since the last sync, so the newer cloud copy cannot overwrite any work.
+    if (
+      !cloud.legacy &&
+      link?.linked &&
+      link.revision < cloud.revision &&
+      link.fingerprint === localFingerprint
+    )
+      return { kind: 'newer', cloud };
     // New account, legacy import, or a changed cloud copy always needs a visible choice.
     return { kind: 'review', cloud };
   }
@@ -121,6 +135,12 @@ export class SyncClient {
       throw new Error('The cloud save could not be confirmed. Keep your device copy and retry.');
     await this.checkpoint(userId, device, result.revision, expected);
     return { kind: 'synced', revision: result.revision };
+  }
+  async adopt(userId: string, cloud: CloudCopy, apply: (data: Snapshot) => void): Promise<void> {
+    if (!cloud.payload) throw new Error('This cloud copy is empty. Your device copy is kept.');
+    const expected = this.disk.getItem(SYNC_KEY);
+    apply(cloud.payload);
+    await this.checkpoint(userId, cloud.payload, cloud.revision, expected);
   }
   async useCloud(userId: string, reviewed: CloudCopy, apply: (raw: string) => void): Promise<void> {
     let cloud = cloudCopy(await this.request('GET'));

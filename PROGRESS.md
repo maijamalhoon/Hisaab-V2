@@ -6,6 +6,15 @@ This file records verified status only. The detailed phase sequence and release 
 
 **Not production-ready yet.** A first hosted version is live for the owner’s own testing. Hosted Auth flows, email delivery, staging acceptance and release gates remain open. The repository is published at [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2).
 
+## Hosted account and automatic cloud saving — 1 January 2027
+
+- Hosted signup works: the owner’s account was created, its email confirmed and its session verified through the Vercel API against the hosted project.
+- Hosted database check with two synthetic users inside one transaction that was rolled back: save and re-save returned revisions 1 and 2, the record set came back identical, a stale save was refused, the second user saw no rows, a forged owner was refused by RLS, and anonymous reads were denied. No synthetic rows remain.
+- Signing in now turns cloud saving on by itself (see README, Data safety). Connected devices also catch up when opened.
+- `npm test` typed checks: 49 pass, with new coverage for first sign-in, a blank new device, a blank cloud copy, two different sets, a second account on the same device and catching up.
+- Two simulated phones on one account exchanged records both ways in Chromium, including edits made offline, using the real API handlers and a stand-in for Supabase.
+- Not checked: cloud saving from a real phone through the hosted API, hosted password recovery, and email to people outside the Supabase team.
+
 ## First hosted version and playful redesign — 1 January 2027
 
 - Vercel project `hisaab-v2` deploys `main`. The first production deployment built and answers at https://hisaab-v2-five.vercel.app; `/api/config` reports Supabase configured and account deletion off (no service-role key is set). `APP_URL` is set for production.
@@ -30,7 +39,7 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Remaining release blockers
 
-- Hosted Auth flows, owner-isolation behavior and email delivery have not been tested against the hosted project.
+- Hosted password recovery has not been tested. Supabase’s built-in email reaches only the project team, so public signup needs an email service.
 - There is no separate staging environment. Staging acceptance, browser/device accessibility, PWA installation/update/offline behavior, backup/restore and launch-load checks remain required.
 - Normalized records now have a verified local import/rollback path. The compatibility sync transport still has a 1 MB API limit and is not a proven large-ledger sync model.
 

@@ -15,6 +15,8 @@ type Context = {
   original: string | null;
   save: (next: Snapshot, message?: string) => void;
   replace: (raw: string, options?: { reason: string; message: string }) => void;
+  /** Takes a newer synced copy when this device has no unsynced changes. */
+  adopt: (next: Snapshot) => void;
   preserveCloud: (raw: string, reason?: string) => void;
   startDemo: () => void;
   leaveDemo: () => void;
@@ -115,6 +117,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           setUndoData(null);
           setUnlocked(!next.pin);
           announce(options?.message || 'Restored. Cloud sync is paused.');
+        },
+        adopt: (next) => {
+          if (demo || external) throw new Error('Reload before syncing. Your device copy is kept.');
+          setData(device.save(next));
+          setUndoData(null);
         },
         preserveCloud: (raw, reason) =>
           device.preserve(raw, reason || 'Cloud copy before choosing this device'),

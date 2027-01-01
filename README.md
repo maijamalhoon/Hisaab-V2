@@ -60,7 +60,7 @@ Run the local integration scripts sequentially; they create and remove only disp
 
 The new UI reads the existing `hisaab-final.v1` format without writing at startup. It preserves unknown fields and full text. Invalid data stays behind recovery; failed saves keep the draft. Restore and clear preserve the previous exact bytes and pause sync. Recovery copies are not automatically pruned. Export JSON for a lossless backup; CSV is for viewing in spreadsheets.
 
-Cloud sync is opt-in and revision checked. Different copies require review and the other copy is preserved before replacement. It does not merge records automatically. The compatibility transport still has a 1 MB limit even though database records are normalized. Local storage is browser scoped and is not encrypted by the PIN privacy screen. See [data format](./docs/data-format.md), [migration/rollback](./docs/database-migration.md) and [local acceptance](./docs/local-acceptance.md).
+An account is optional. Signing in on a device that was never connected turns cloud saving on; a device that was paused, restored a copy or belonged to another account waits for Connect. Saves are revision checked. When only one side has records, or this device has nothing unsynced, the newer copy is taken. Two different sets of records still require review, and the other copy is preserved before replacement. It does not merge records automatically. The compatibility transport still has a 1 MB limit even though database records are normalized. Local storage is browser scoped and is not encrypted by the PIN privacy screen. See [data format](./docs/data-format.md), [migration/rollback](./docs/database-migration.md) and [local acceptance](./docs/local-acceptance.md).
 
 ## Design and development
 

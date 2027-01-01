@@ -45,8 +45,13 @@ it('queues local changes against the linked revision and stops if the cloud chan
   });
   expect(request).toHaveBeenLastCalledWith('PUT', { payload: next, expectedRevision: 2 });
   const conflict = vi.fn().mockResolvedValue({ payload: original, revision: 4 });
-  expect((await new SyncClient(store, conflict).connect('u1', next)).kind).toBe('review');
-  expect(conflict).toHaveBeenCalledTimes(1);
+  // Everything here is already saved at revision 3, so the newer copy can be taken safely.
+  expect((await new SyncClient(store, conflict).connect('u1', next)).kind).toBe('newer');
+  // An edit that is not saved yet needs a visible choice.
+  expect(
+    (await new SyncClient(store, conflict).connect('u1', { ...next, theme: 'light' })).kind,
+  ).toBe('review');
+  expect(conflict).toHaveBeenCalledTimes(2);
 });
 it('does not upload automatically when the signed-in account changes', async () => {
   const store = disk();

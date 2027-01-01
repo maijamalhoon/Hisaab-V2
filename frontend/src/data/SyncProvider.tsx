@@ -21,7 +21,7 @@ import {
 } from './sync';
 import { Button, Dialog, Icon } from '../components/ui';
 import { download } from './device';
-import { money, today, totals, type Snapshot } from '../domain/model';
+import { hasRecords, money, today, totals, type Snapshot } from '../domain/model';
 
 type Status = 'paused' | 'syncing' | 'synced' | 'review' | 'error';
 type Context = {
@@ -46,6 +46,8 @@ function readAuth() {
   }
 }
 
+const isBlank = (data: Snapshot) => !hasRecords(data) && !data.pin;
+
 export function SyncProvider({ children }: { children: ReactNode }) {
   const finance = useFinance(),
     latest = useRef(finance);
@@ -55,7 +57,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     [error, setError] = useState('');
   const [linked, setLinked] = useState(false),
     [busy, setBusy] = useState(false),
-    active = useRef(false);
+    active = useRef(false),
+    started = useRef('');
   const [online, setOnline] = useState(navigator.onLine);
   const [pending, setPending] = useState<CloudCopy | null>(null),
     [open, setOpen] = useState(false),
@@ -110,13 +113,36 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         return;
       }
       active.current = true;
+      started.current = userId;
       setBusy(true);
       setError('');
       setStatus('syncing');
       try {
-        const result = await client.connect(userId, f.data);
+        const first = client.untouched();
+        let result = await client.connect(userId, f.data);
         if (readSession()?.user.id !== userId)
           throw new Error('Your account changed. Sync has stopped.');
+        const unchanged = latest.current.data === f.data;
+        if (result.kind === 'newer') {
+          // An edit made during the request starts another run, which then asks for a choice.
+          if (unchanged) await client.adopt(userId, result.cloud, latest.current.adopt);
+          result = { kind: 'synced', revision: result.cloud.revision };
+        } else if (result.kind === 'review' && result.cloud.payload && unchanged) {
+          // With records on one side only there is nothing to choose between.
+          const { cloud } = result;
+          if (isBlank(f.data)) {
+            await client.useCloud(userId, cloud, (raw) =>
+              latest.current.replace(raw, {
+                reason: 'Before opening the cloud copy',
+                message: 'Your records are here',
+              }),
+            );
+            result = { kind: 'synced', revision: cloud.revision };
+          } else if (isBlank(result.cloud.payload)) {
+            await client.useDevice(userId, cloud, f.data, latest.current.preserveCloud);
+            result = { kind: 'synced', revision: cloud.revision + 1 };
+          }
+        }
         if (result.kind === 'review') {
           client.pause(userId);
           setLinked(false);
@@ -128,6 +154,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           setPending(null);
           setStatus('synced');
           if (manual) latest.current.announce('In sync');
+          else if (first && hasRecords(latest.current.data))
+            latest.current.announce('Your records now save to your account');
         }
       } catch (e) {
         setError((e as Error).message);
@@ -185,6 +213,22 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     finance.external,
     run,
   ]);
+  useEffect(() => {
+    // Signing in on a device that was never connected turns saving on. A device that belonged to
+    // another account, was paused, or restored a copy waits for Connect. A connected one catches up.
+    if (
+      !client ||
+      busy ||
+      !online ||
+      started.current === userId ||
+      finance.demo ||
+      finance.recovery ||
+      finance.external ||
+      !(linked || client.untouched())
+    )
+      return;
+    void run(false);
+  }, [client, userId, linked, busy, online, finance.demo, finance.recovery, finance.external, run]);
   useEffect(() => {
     const reconnected = () => {
       setOnline(true);
@@ -401,13 +445,18 @@ export function CloudPanel() {
               Sign out
             </Button>
           </div>
-          <p className="review-soft-note">Device records stay available offline.</p>
+          <p className="review-soft-note">
+            {cloud.linked
+              ? 'Saves by itself. Your records also stay on this device, even offline.'
+              : 'Your records are on this device only. Connect to save them to your account.'}
+          </p>
           <DeleteCloudAccount />
         </>
       ) : (
         <>
           <p className="review-soft-note">
-            Optional. Use Hisaab on this device without an account.
+            Sign in to keep a copy safe and open it on another phone. Without an account, your
+            records stay on this device only.
           </p>
           <Link className="review-btn secondary" to="/auth/signin">
             Sign in

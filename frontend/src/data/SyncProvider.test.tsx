@@ -7,7 +7,8 @@ import fixture from '../../../test/fixtures/representative.json';
 import { FinanceProvider, useFinance } from './context';
 import { DATA_KEY, RECOVERY_KEY } from './device';
 import { AUTH_KEY } from './auth';
-import { SYNC_KEY } from './sync';
+import { decode } from '../domain/model';
+import { SYNC_KEY, fingerprint } from './sync';
 import { CloudPanel, SyncProvider } from './SyncProvider';
 
 beforeEach(() => {
@@ -45,6 +46,38 @@ function State() {
     </>
   );
 }
+const paused = () =>
+  localStorage.setItem(
+    SYNC_KEY,
+    JSON.stringify({ userId: 'u1', linked: false, revision: 1, fingerprint: 'old' }),
+  );
+/** A small in-memory stand-in for the records API. */
+function server(payload: unknown, revision: number) {
+  const state = { payload, revision };
+  const fetcher = vi.fn(async (url: string, options?: { method?: string; body?: string }) => {
+    if (url !== '/api/records') return Response.json({ configured: true });
+    if (options?.method !== 'PUT') return Response.json({ ...state, legacy: false });
+    const body = JSON.parse(options.body!);
+    if (body.expectedRevision !== state.revision)
+      return Response.json({ error: 'changed' }, { status: 409 });
+    Object.assign(state, { payload: body.payload, revision: state.revision + 1 });
+    return Response.json({ revision: state.revision });
+  });
+  vi.stubGlobal('fetch', fetcher);
+  return {
+    state,
+    puts: () => fetcher.mock.calls.filter(([, options]) => options?.method === 'PUT'),
+  };
+}
+const blank = {
+  ...fixture,
+  people: [],
+  tx: [],
+  xf: [],
+  sp: [],
+  accts: [{ id: 'new', name: 'Cash', type: 'cash', open: 0 }],
+  la: 'new',
+};
 const app = () =>
   render(
     <MemoryRouter>
@@ -57,6 +90,7 @@ const app = () =>
     </MemoryRouter>,
   );
 it('never sends demo records to the cloud', async () => {
+  paused();
   const request = vi.fn(async (_url: string) => Response.json({ configured: true }));
   vi.stubGlobal('fetch', request);
   app();
@@ -66,6 +100,7 @@ it('never sends demo records to the cloud', async () => {
   expect(screen.getByRole('alert').textContent).toContain('Leave the demo');
 });
 it('reviews differing copies, preserves the device bytes, and links after using cloud', async () => {
+  paused();
   const cloud = { payload: { ...fixture, theme: 'dark' }, revision: 2, legacy: false };
   vi.stubGlobal(
     'fetch',
@@ -85,6 +120,7 @@ it('reviews differing copies, preserves the device bytes, and links after using 
   expect(JSON.parse(localStorage.getItem(SYNC_KEY)!).linked).toBe(false);
 });
 it('retains a review and the device copy when the cloud save is rejected', async () => {
+  paused();
   const cloud = { payload: { ...fixture, theme: 'dark' }, revision: 2, legacy: false };
   vi.stubGlobal(
     'fetch',
@@ -103,4 +139,72 @@ it('retains a review and the device copy when the cloud save is rejected', async
   );
   expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
   expect(JSON.parse(localStorage.getItem(RECOVERY_KEY)!)[0].raw).toContain('"theme":"dark"');
+});
+
+it('starts saving by itself after the first sign-in', async () => {
+  const cloud = server(null, 0);
+  app();
+  await screen.findByText('Connected');
+  expect(cloud.state.payload).toEqual(fixture);
+  expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
+});
+it('opens the account’s records on a new, blank device without asking', async () => {
+  localStorage.setItem(DATA_KEY, JSON.stringify(blank));
+  const cloud = server({ ...fixture, theme: 'dark' }, 3);
+  app();
+  await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('dark'));
+  await screen.findByText('Connected');
+  expect(JSON.parse(localStorage.getItem(DATA_KEY)!).people).toEqual(fixture.people);
+  expect(cloud.puts()).toHaveLength(0);
+});
+it('fills a blank cloud copy from a device that has records', async () => {
+  const cloud = server(blank, 2);
+  app();
+  await screen.findByText('Connected');
+  expect(cloud.state).toEqual({ payload: fixture, revision: 3 });
+});
+it('asks when both sides have different records, and changes neither', async () => {
+  const other = { ...fixture, theme: 'dark' },
+    cloud = server(other, 2);
+  app();
+  await screen.findByRole('button', { name: 'Review copies' });
+  expect(cloud.state).toEqual({ payload: other, revision: 2 });
+  expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
+});
+it('never sends one account’s device records to a second account by itself', async () => {
+  localStorage.setItem(
+    SYNC_KEY,
+    JSON.stringify({ userId: 'someone-else', linked: false, revision: 4, fingerprint: 'x' }),
+  );
+  const cloud = server(null, 0);
+  app();
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  expect(cloud.state.payload).toBeNull();
+  expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy();
+});
+it('catches up with another device on opening, but asks if this one has unsynced changes', async () => {
+  const link = async (data: unknown) =>
+    localStorage.setItem(
+      SYNC_KEY,
+      JSON.stringify({
+        userId: 'u1',
+        linked: true,
+        revision: 2,
+        fingerprint: await fingerprint(decode(JSON.stringify(data))),
+      }),
+    );
+  await link(fixture);
+  server({ ...fixture, theme: 'dark' }, 5);
+  app();
+  await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('dark'));
+  expect(localStorage.getItem(RECOVERY_KEY)).toBeNull();
+  expect(JSON.parse(localStorage.getItem(SYNC_KEY)!).revision).toBe(5);
+  cleanup();
+  localStorage.setItem(DATA_KEY, JSON.stringify({ ...fixture, theme: 'light' }));
+  await link(fixture);
+  const cloud = server({ ...fixture, theme: 'dark' }, 5);
+  app();
+  await screen.findByRole('button', { name: 'Review copies' });
+  expect(screen.getByTestId('theme').textContent).toBe('light');
+  expect(cloud.puts()).toHaveLength(0);
 });
