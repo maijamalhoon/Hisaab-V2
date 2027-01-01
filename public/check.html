@@ -5,14 +5,18 @@
 <!-- Only on the sample branch: shows pages at phone sizes side by side and measures them. Never merge to main. -->
 <style>
   body { margin: 0; min-height: 100vh; background: #d9d6e2; font: 13px/1.45 monospace; }
-  main { display: flex; flex-wrap: wrap; gap: 14px; padding: 0; align-items: flex-start; }
-  main div { overflow: hidden; flex: none; }
-  iframe { border: 0; background: #fff; display: block; transform-origin: 0 0; }
   pre { margin: 0; padding: 6px 12px; background: #fff; white-space: pre-wrap; }
 </style>
-<main inert></main>
+<div id="host"></div>
 <pre id="report"></pre>
 <script>
+  // A closed shadow root keeps the frames out of the browser tool's page outline.
+  const shade = host.attachShadow({ mode: 'closed' })
+  shade.innerHTML = `<style>
+    main { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+    main div { overflow: hidden; flex: none; }
+    iframe { border: 0; background: #fff; display: block; transform-origin: 0 0; }
+  </style><main></main>`
   // ?s=390x844~/#/app~t:Try the demo;w:500;dark|...   &z=0.6 shrinks   &m=1 measures   &wipe=1 empties storage first
   const q = new URLSearchParams(location.search), z = +q.get('z') || 1
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -46,7 +50,7 @@
     const [size, path, steps = ''] = spec.split('~'), [w, h] = size.split('x').map(Number)
     const box = document.createElement('div'); box.style.cssText = `width:${w * z}px;height:${h * z}px`
     const f = document.createElement('iframe'); f.width = w; f.height = h; f.style.transform = `scale(${z})`
-    f.src = path; box.append(f); document.querySelector('main').append(box)
+    f.src = path; box.append(f); shade.querySelector('main').append(box)
     await new Promise((r) => (f.onload = r))
     const doc = f.contentDocument, view = f.contentWindow
     const st = doc.createElement('style'); st.textContent = css; doc.head.append(st)
@@ -77,6 +81,7 @@
   }
   setTimeout(async () => {
     if (q.get('wipe')) localStorage.clear()
-    for (const s of q.get('s').split('|')) q.get('one') ? await run(s) : run(s)
+    await Promise.all(q.get('s').split('|').map(run))
+    say('ALL DONE')
   }, 400)
 </script>
