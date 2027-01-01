@@ -1454,6 +1454,13 @@ body[data-review] .amount-line input:focus-visible {
   line-height: 1.2;
   -webkit-tap-highlight-color: transparent;
 }
+/* Centred while everyone fits, scrolling from the first place when they do not. */
+.toss-who:first-child {
+  margin-left: auto;
+}
+.toss-who:last-child {
+  margin-right: auto;
+}
 .toss-who > span,
 .play-rider {
   transition: transform 180ms var(--ease-spring);
