@@ -5,17 +5,21 @@ import {
   money,
   categories,
   type Entry,
+  type Income,
   type Spending,
   type Transfer,
 } from '../domain/model';
 import type { Draft, OpenRecord } from '../domain/records';
 import { Icon } from './ui';
-type Activity = Entry | Spending | Transfer;
+type Activity = Entry | Spending | Transfer | Income;
 function isEntry(row: Activity): row is Entry {
   return 'pid' in row;
 }
 function isSpending(row: Activity): row is Spending {
   return 'c' in row;
+}
+function isTransfer(row: Activity): row is Transfer {
+  return 'f' in row;
 }
 export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecord }) {
   const { data } = useFinance();
@@ -25,12 +29,20 @@ export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecor
       {[...rows]
         .sort((a, b) => b.d.localeCompare(a.d))
         .map((row) => {
-          const type = isEntry(row) ? 'entry' : isSpending(row) ? 'spending' : 'transfer';
+          const type = isEntry(row)
+            ? 'entry'
+            : isSpending(row)
+              ? 'spending'
+              : isTransfer(row)
+                ? 'transfer'
+                : 'income';
           const title = isEntry(row)
             ? kinds[row.k].label
             : isSpending(row)
               ? row.n || categories[row.c].label
-              : `${accountName(row.f)} → ${accountName(row.t)}`;
+              : isTransfer(row)
+                ? `${accountName(row.f)} → ${accountName(row.t)}`
+                : row.n || 'Kamai';
           const draft: Draft = isEntry(row)
             ? { ...row, type, amount: String(row.a / 100) }
             : isSpending(row)
@@ -49,7 +61,9 @@ export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecor
                           : 'pink'
                         : isSpending(row)
                           ? categories[row.c].color
-                          : 'sky'
+                          : isTransfer(row)
+                            ? 'sky'
+                            : 'get'
                     })`,
                   } as React.CSSProperties
                 }
@@ -60,7 +74,9 @@ export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecor
                       ? kinds[row.k].icon
                       : isSpending(row)
                         ? categories[row.c].icon
-                        : 'swap'
+                        : isTransfer(row)
+                          ? 'swap'
+                          : 'down'
                   }
                   size={20}
                 />

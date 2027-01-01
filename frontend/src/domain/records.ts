@@ -88,7 +88,7 @@ export function applyDraft(
     } else if (draft.type === 'spending')
       put('sp', {
         id: draft.id || id,
-        c: draft.c || 'food',
+        c: draft.c || 'other',
         a,
         d,
         n: text(draft.n),

@@ -58,7 +58,7 @@ export function People({ open }: { open: OpenRecord }) {
   return (
     <div className="people-screen review-home-people">
       <ScreenHeader title="People">
-        <Button icon="plus" onClick={() => open({ type: 'entry', pid: 'new' })}>
+        <Button icon="plus" onClick={() => open({ type: 'person' })}>
           Add person
         </Button>
       </ScreenHeader>
@@ -99,7 +99,7 @@ export function People({ open }: { open: OpenRecord }) {
             title={query ? 'No matches' : data.people.length ? 'All clear' : 'Who’s first?'}
             action={
               !data.people.length ? (
-                <Button icon="plus" onClick={() => open({ type: 'entry', pid: 'new' })}>
+                <Button icon="plus" onClick={() => open({ type: 'person' })}>
                   Add person
                 </Button>
               ) : undefined

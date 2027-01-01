@@ -24,13 +24,15 @@ export function SpendingBars({
   const now = today().slice(0, 7),
     // Stay on the latest six months while the open month is among them, so bars don’t move under a tap.
     end = month >= shiftMonth(now, -5) ? now : month,
+    // Someone who started this month has no use for five empty ones.
+    first = data.sp.reduce((min, s) => (s.d < min ? s.d : min), now + '-31').slice(0, 7),
     points = Array.from({ length: 6 }, (_, i) => {
       const period = shiftMonth(end, i - 5);
       return { period, value: spendingTotal(data, period) };
-    }),
+    }).filter((p) => p.period >= first || p.period === month),
     highest = Math.max(...points.map((p) => p.value), 1);
   return (
-    <div className="bars" role="group" aria-label="Spending over six months">
+    <div className="bars" role="group" aria-label="Spending by month">
       {points.map((p, i) => (
         <button
           key={p.period}

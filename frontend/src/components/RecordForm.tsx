@@ -20,7 +20,6 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
     d: today(),
     ac: data.la || data.accts[0]?.id || '',
     k: 'lent',
-    c: 'food',
     accountType: 'cash',
     seed: Math.floor(Math.random() * 1e8) + 1,
     pid: data.people.length ? '' : 'new',
@@ -37,7 +36,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
   const title =
     draft.type === 'entry' && !draft.id
       ? kinds[draft.k!].label
-      : `${draft.id ? 'Edit' : 'Add'} ${{ entry: 'entry', spending: 'spending', transfer: 'transfer', account: 'account', person: 'person' }[draft.type]}`;
+      : `${draft.id ? 'Edit' : 'Add'} ${{ entry: 'entry', spending: 'spending', income: 'income', transfer: 'transfer', account: 'account', person: 'person' }[draft.type]}`;
   const owed = draft.repayment && draft.pid ? Math.abs(personBalance(data, draft.pid)) : 0;
   const plus = (rupees: number) =>
     update({ amount: String(Math.round(((Number(draft.amount) || 0) + rupees) * 100) / 100) });
@@ -154,7 +153,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                 <Icon name={kinds[draft.k!].icon} />
                 <b>{kinds[draft.k!].label}</b>
               </div>
-            ) : (
+            ) : initial.k && !initial.id ? null : (
               <fieldset className="review-choices">
                 <legend className="sr-only">Entry kind</legend>
                 {(['lent', 'borrowed', 'received', 'paid'] as Kind[]).map((k) => (
@@ -251,7 +250,11 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
             ) : (
               <AccountPick
                 label={
-                  draft.type === 'spending' || kinds[draft.k!].sign > 0 ? 'Paid from' : 'Went into'
+                  draft.type === 'income'
+                    ? 'Went into'
+                    : draft.type === 'spending' || kinds[draft.k!].sign > 0
+                      ? 'Paid from'
+                      : 'Went into'
                 }
                 data={data}
                 value={draft.ac}

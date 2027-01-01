@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import {
   accountBalance,
@@ -12,13 +12,22 @@ import {
   totals,
 } from '../domain/model';
 import type { OpenRecord } from '../domain/records';
-import { Playground, type Rider } from '../components/Playground';
+import type { Rider } from '../components/Playground';
+import { TossScene, type Catcher } from '../components/Toss';
+import { savingsLast } from './Accounts';
 import { EmptyPocket, Pocket } from '../components/Pocket';
 import { Icon } from '../components/ui';
 
-export function Overview({ open }: { open: OpenRecord }) {
+export function Overview({
+  open,
+  onWrite,
+  catcher,
+}: {
+  open: OpenRecord;
+  onWrite: () => void;
+  catcher?: Catcher;
+}) {
   const { data } = useFinance(),
-    navigate = useNavigate(),
     { get, owe } = totals(data),
     month = today().slice(0, 7),
     spending = monthSpending(data, month),
@@ -30,7 +39,6 @@ export function Overview({ open }: { open: OpenRecord }) {
       return { id: p.id, name: p.name, seed: p.seed, balance, late: !!due && due < today() };
     })
     .filter((r) => r.balance);
-  const late = riders.filter((r) => r.late);
   const groups = Object.entries(categories)
     .map(([id, c]) => ({
       ...c,
@@ -43,36 +51,7 @@ export function Overview({ open }: { open: OpenRecord }) {
       <h1 className="sr-only">Overview</h1>
       <div className="overview-layout">
         <div className="overview-balance">
-          <Playground
-            riders={riders}
-            get={get}
-            owe={owe}
-            onSeat={(side) => open({ type: 'entry', k: side === 'left' ? 'lent' : 'borrowed' })}
-            note={
-              <>
-                <span>
-                  {riders.length
-                    ? `Net ${money(get - owe)}`
-                    : data.people.length
-                      ? 'Hisaab barabar. Everyone is settled.'
-                      : 'Tap a seat to add someone.'}
-                </span>
-                {late.length > 0 && (
-                  <button
-                    className="play-late"
-                    onClick={() =>
-                      navigate(
-                        late.length === 1 ? `/app/people/${late[0].id}` : '/app/people?filter=late',
-                      )
-                    }
-                  >
-                    {late.length === 1 ? '1 person is late' : `${late.length} people are late`}
-                    <Icon name="chevron" size={14} />
-                  </button>
-                )}
-              </>
-            }
-          />
+          <TossScene riders={riders} get={get} owe={owe} onWrite={onWrite} catcher={catcher} />
         </div>
         <div className="overview-details">
           <section>
@@ -86,7 +65,7 @@ export function Overview({ open }: { open: OpenRecord }) {
               </strong>
             </header>
             <div className={`pockets ${data.accts.length > 2 ? 'pockets-row' : 'pockets-2'}`}>
-              {data.accts.map((a) => (
+              {[...data.accts].sort(savingsLast).map((a) => (
                 <Pocket key={a.id} account={a} />
               ))}
               {data.accts.length < 2 && <EmptyPocket onClick={() => open({ type: 'account' })} />}
