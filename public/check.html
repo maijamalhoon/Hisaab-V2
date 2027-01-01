@@ -68,6 +68,13 @@
           const at = v.indexOf('='), n = top.querySelector(v.slice(0, at))
           Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, 'value').set.call(n, v.slice(at + 1))
           n.dispatchEvent(new view.Event('input', { bubbles: true }))
+        } else if (k === 'd') {
+          const [a, b] = v.split('>').map((c) => { const r = doc.querySelector(c).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 30)] })
+          const goal = doc.elementFromPoint(a[0], a[1])
+          const send = (type, x, y) => goal.dispatchEvent(new view.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }))
+          send('pointerdown', ...a)
+          for (let i = 1; i <= 10; i++) { await wait(16); send('pointermove', a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10) }
+          send('pointerup', ...b)
         } else if (k === 'w') gap = +v
         else if (k === 'y') view.scrollTo(0, +v)
         else if (k === 'dy') { const d = top.querySelector('.review-dialog-body') || top; d.scrollTop = +v; top.scrollTop = +v }
