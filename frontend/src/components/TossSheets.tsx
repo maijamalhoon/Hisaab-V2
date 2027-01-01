@@ -74,8 +74,11 @@ export function WhySheet({
   const own = landed.why && !reasons.includes(landed.why) ? landed.why : '';
   return (
     <Dialog title={tossLine(landed, last.name)} onClose={onClose}>
+      {/* The form takes the focus, so the keyboard stays away until the text field is wanted. */}
       <form
         className="record-form"
+        tabIndex={-1}
+        data-autofocus
         onSubmit={(e) => {
           e.preventDefault();
           onClose();
@@ -234,7 +237,12 @@ export function PocketSheet({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog title="Kaunsi jeb?" onClose={onClose}>
-      <form className="record-form" onSubmit={submit}>
+      <form
+        className="record-form"
+        tabIndex={-1}
+        data-autofocus={balance > 0 || undefined}
+        onSubmit={submit}
+      >
         <Chips
           label="Note yahan se niklenge"
           options={data.accts.filter((a) => !a.gullak).map((a) => [a.name, a.id] as const)}

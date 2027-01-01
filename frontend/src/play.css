@@ -1688,6 +1688,9 @@ body[data-review] .amount-line input:focus-visible {
 }
 
 /* ---------- One plain line ---------- */
+.record-form:focus {
+  outline: 0;
+}
 .write-form {
   display: grid;
   gap: 14px;
