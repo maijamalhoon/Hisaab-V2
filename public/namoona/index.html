@@ -710,7 +710,8 @@ function write() {
 let hold = null
 const near = (x, y, reach) => { let best = null, far = reach; for (const v of look.values()) { const d = Math.hypot(v.at.x - x, v.at.y - y); if (d < far) { far = d; best = v } } return best }
 function aim(h) {
-  const fast = Math.hypot(h.vx, h.vy)
+  const there = near(h.x, h.y - 10, 50), fast = Math.hypot(h.vx, h.vy)
+  if (there) return there // Let go on top of someone: that one, however fast the hand was.
   if (fast > 420 && h.vy < -200) { // A flick: whoever stands closest to the line it was thrown along.
     let best = null, score = 130
     for (const v of look.values()) { const dx = v.at.x - h.x, dy = v.at.y - h.y, along = (dx * h.vx + dy * h.vy) / fast; if (along < 0) continue; const off = Math.abs(dx * h.vy - dy * h.vx) / fast + along * 0.05; if (off < score) { score = off; best = v } }
