@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import {
-  accountBalance,
   categories,
   dueDate,
   money,
@@ -11,11 +10,13 @@ import {
   today,
   totals,
 } from '../domain/model';
+import { moves, whereIsIt } from '../domain/where';
 import type { OpenRecord } from '../domain/records';
 import type { Rider } from '../components/Playground';
 import { TossScene, type Catcher } from '../components/Toss';
 import { savingsLast } from './Accounts';
-import { EmptyPocket, Pocket } from '../components/Pocket';
+import { EmptyPocket, PeoplePocket, Pocket } from '../components/Pocket';
+import { ActivityRows } from '../components/Activity';
 import { Icon } from '../components/ui';
 
 export function Overview({
@@ -31,7 +32,8 @@ export function Overview({
     { get, owe } = totals(data),
     month = today().slice(0, 7),
     spending = monthSpending(data, month),
-    spent = spendingTotal(data, month);
+    spent = spendingTotal(data, month),
+    latest = moves(data).slice(0, 4);
   const riders: Rider[] = data.people
     .map((p) => {
       const balance = personBalance(data, p.id),
@@ -57,30 +59,30 @@ export function Overview({
           <section>
             <header className="overview-section-heading">
               <Link to="/app/accounts">
-                <h2>Accounts</h2>
+                <h2>Paisa kahan hai</h2>
                 <Icon name="chevron" size={17} />
               </Link>
-              <strong>
-                {money(data.accts.reduce((sum, a) => sum + accountBalance(data, a.id), 0))}
-              </strong>
+              <strong>{money(whereIsIt(data).mine)}</strong>
             </header>
-            <div className={`pockets ${data.accts.length > 2 ? 'pockets-row' : 'pockets-2'}`}>
+            <div className={`pockets ${data.accts.length > 4 ? 'pockets-row' : 'pockets-2'}`}>
               {[...data.accts].sort(savingsLast).map((a) => (
                 <Pocket key={a.id} account={a} />
               ))}
+              <PeoplePocket side="get" />
+              <PeoplePocket side="owe" />
               {data.accts.length < 2 && <EmptyPocket onClick={() => open({ type: 'account' })} />}
             </div>
           </section>
           <section>
             <header className="overview-section-heading">
               <Link to="/app/spending">
-                <h2>Spending</h2>
+                <h2>Kitna kahan lagaya</h2>
                 <Icon name="chevron" size={17} />
               </Link>
               <strong className="overview-spent">{money(spent)}</strong>
             </header>
             {groups.length ? (
-              <figure aria-label="This month’s spending by category" data-picture>
+              <figure aria-label="Is mahine ka kharcha, qism ke hisaab se" data-picture>
                 <div className="spend-blocks" aria-hidden="true">
                   {groups.map((g, i) => (
                     <i
@@ -110,10 +112,21 @@ export function Overview({
             ) : (
               <button className="spend-start" onClick={() => open({ type: 'spending' })}>
                 <Icon name="plus" size={20} />
-                Add this month’s first spend
+                Is mahine ka pehla kharcha likho
               </button>
             )}
           </section>
+          {latest.length > 0 && (
+            <section>
+              <header className="overview-section-heading">
+                <Link to="/app/kab">
+                  <h2>Kab gaya</h2>
+                  <Icon name="chevron" size={17} />
+                </Link>
+              </header>
+              <ActivityRows rows={latest} open={open} named signed />
+            </section>
+          )}
         </div>
       </div>
     </>

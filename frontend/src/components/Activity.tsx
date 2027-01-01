@@ -1,29 +1,26 @@
 import { useFinance } from '../data/context';
-import {
-  dateLabel,
-  kinds,
-  money,
-  categories,
-  type Entry,
-  type Income,
-  type Spending,
-  type Transfer,
-} from '../domain/model';
+import { dateLabel, kinds, money, categories } from '../domain/model';
 import type { Draft, OpenRecord } from '../domain/records';
+import { isEntry, isSpending, isTransfer, moveTitle, wayOf, type Move } from '../domain/where';
 import { Icon } from './ui';
-type Activity = Entry | Spending | Transfer | Income;
-function isEntry(row: Activity): row is Entry {
-  return 'pid' in row;
-}
-function isSpending(row: Activity): row is Spending {
-  return 'c' in row;
-}
-function isTransfer(row: Activity): row is Transfer {
-  return 'f' in row;
-}
-export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecord }) {
+
+/** `named` puts the person in the title; `signed` shows which way the money went. */
+export function ActivityRows({
+  rows,
+  open,
+  named,
+  signed,
+  dated = true,
+}: {
+  rows: Move[];
+  open: OpenRecord;
+  named?: boolean;
+  signed?: boolean;
+  dated?: boolean;
+}) {
   const { data } = useFinance();
-  const accountName = (id: string) => data.accts.find((a) => a.id === id)?.name || 'Unlinked';
+  const accountName = (id: string) =>
+    data.accts.find((a) => a.id === id)?.name || 'Hata hua account';
   return (
     <div className="review-panel">
       {[...rows]
@@ -36,13 +33,14 @@ export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecor
               : isTransfer(row)
                 ? 'transfer'
                 : 'income';
-          const title = isEntry(row)
-            ? kinds[row.k].label
-            : isSpending(row)
-              ? row.n || categories[row.c].label
-              : isTransfer(row)
-                ? `${accountName(row.f)} → ${accountName(row.t)}`
-                : row.n || 'Kamai';
+          const title =
+            moveTitle(data, row, named) || (isSpending(row) ? categories[row.c].label : '');
+          const way = signed ? wayOf(row) : 'between',
+            small = [
+              dated && dateLabel(row.d),
+              'ac' in row && row.ac && accountName(row.ac),
+              isEntry(row) && row.n,
+            ].filter(Boolean);
           const draft: Draft = isEntry(row)
             ? { ...row, type, amount: String(row.a / 100) }
             : isSpending(row)
@@ -83,13 +81,12 @@ export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecor
               </span>
               <span className="review-row-main">
                 <b>{title}</b>
-                <small>
-                  {dateLabel(row.d)}
-                  {'ac' in row && row.ac ? ` · ${accountName(row.ac)}` : ''}
-                  {isEntry(row) && row.n ? ` · ${row.n}` : ''}
-                </small>
+                <small>{small.join(' · ')}</small>
               </span>
-              <span className="review-money">{money(row.a)}</span>
+              <span className={`review-money ${way === 'in' ? 'review-get' : ''}`}>
+                {way === 'in' ? '+' : way === 'out' ? '−' : ''}
+                {money(row.a)}
+              </span>
             </button>
           );
         })}

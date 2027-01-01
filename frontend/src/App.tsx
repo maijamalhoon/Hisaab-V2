@@ -15,6 +15,7 @@ import { PersonPage } from './screens/Person';
 import { Accounts } from './screens/Accounts';
 import { SpendingPage } from './screens/Spending';
 import { Overview } from './screens/Overview';
+import { When } from './screens/When';
 import { SyncBanner } from './data/SyncProvider';
 import { Settings, Recovery } from './screens/Settings';
 import { Landing } from './screens/Landing';
@@ -144,6 +145,7 @@ export function App() {
                       <Route path="/app/accounts" element={<Accounts open={open} />} />
                       <Route path="/app/accounts/:id" element={<Accounts open={open} />} />
                       <Route path="/app/spending" element={<SpendingPage open={open} />} />
+                      <Route path="/app/kab" element={<When open={open} />} />
                       <Route path="/app/settings" element={<Settings />} />
                       <Route path="*" element={home} />
                     </Routes>
