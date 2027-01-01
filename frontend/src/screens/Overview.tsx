@@ -11,19 +11,26 @@ import {
   today,
   totals,
 } from '../domain/model';
-import { Balance, Icon } from '../components/ui';
+import type { OpenRecord } from '../domain/records';
+import { Playground, type Rider } from '../components/Playground';
+import { EmptyPocket, Pocket } from '../components/Pocket';
+import { Icon } from '../components/ui';
 
-export function Overview() {
+export function Overview({ open }: { open: OpenRecord }) {
   const { data } = useFinance(),
     navigate = useNavigate(),
     { get, owe } = totals(data),
     month = today().slice(0, 7),
     spending = monthSpending(data, month),
     spent = spendingTotal(data, month);
-  const late = data.people.filter((p) => {
-    const due = dueDate(data, p.id);
-    return due && due < today() && personBalance(data, p.id);
-  }).length;
+  const riders: Rider[] = data.people
+    .map((p) => {
+      const balance = personBalance(data, p.id),
+        due = balance ? dueDate(data, p.id) : '';
+      return { id: p.id, name: p.name, seed: p.seed, balance, late: !!due && due < today() };
+    })
+    .filter((r) => r.balance);
+  const late = riders.filter((r) => r.late);
   const groups = Object.entries(categories)
     .map(([id, c]) => ({
       ...c,
@@ -35,16 +42,40 @@ export function Overview() {
     <>
       <h1 className="sr-only">Overview</h1>
       <div className="overview-layout">
-        <section className="overview-balance review-simple-home">
-          <Balance
+        <div className="overview-balance">
+          <Playground
+            riders={riders}
             get={get}
             owe={owe}
-            overdue={late}
-            onLate={() => navigate('/app/people?filter=late')}
+            onSeat={(side) => open({ type: 'entry', k: side === 'left' ? 'lent' : 'borrowed' })}
+            note={
+              <>
+                <span>
+                  {riders.length
+                    ? `Net ${money(get - owe)}`
+                    : data.people.length
+                      ? 'Hisaab barabar. Everyone is settled.'
+                      : 'Tap a seat to add someone.'}
+                </span>
+                {late.length > 0 && (
+                  <button
+                    className="play-late"
+                    onClick={() =>
+                      navigate(
+                        late.length === 1 ? `/app/people/${late[0].id}` : '/app/people?filter=late',
+                      )
+                    }
+                  >
+                    {late.length === 1 ? '1 person is late' : `${late.length} people are late`}
+                    <Icon name="chevron" size={14} />
+                  </button>
+                )}
+              </>
+            }
           />
-        </section>
+        </div>
         <div className="overview-details">
-          <section className="overview-accounts">
+          <section>
             <header className="overview-section-heading">
               <Link to="/app/accounts">
                 <h2>Accounts</h2>
@@ -54,58 +85,40 @@ export function Overview() {
                 {money(data.accts.reduce((sum, a) => sum + accountBalance(data, a.id), 0))}
               </strong>
             </header>
-            <div
-              className="overview-pockets"
-              style={{
-                gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, data.accts.length))}, minmax(0,1fr))`,
-              }}
-            >
-              {data.accts.slice(0, 3).map((a) => (
-                <Link
-                  key={a.id}
-                  to={`/app/accounts/${a.id}`}
-                  className={`overview-pocket pocket-${a.type}`}
-                >
-                  <span className="pocket-icon">
-                    <Icon name={a.type} size={22} />
-                  </span>
-                  <span>{a.name}</span>
-                  <b>{money(accountBalance(data, a.id))}</b>
-                </Link>
+            <div className={`pockets ${data.accts.length > 2 ? 'pockets-row' : 'pockets-2'}`}>
+              {data.accts.map((a) => (
+                <Pocket key={a.id} account={a} />
               ))}
-              {!data.accts.length && (
-                <Link className="overview-pocket" to="/app/accounts">
-                  <span className="pocket-icon">
-                    <Icon name="plus" />
-                  </span>
-                  <span>Add account</span>
-                </Link>
-              )}
+              {data.accts.length < 2 && <EmptyPocket onClick={() => open({ type: 'account' })} />}
             </div>
           </section>
-          <section className="overview-spending">
+          <section>
             <header className="overview-section-heading">
               <Link to="/app/spending">
                 <h2>Spending</h2>
                 <Icon name="chevron" size={17} />
               </Link>
-              <span>
-                {new Date(month + '-01T00:00').toLocaleDateString('en-GB', { month: 'short' })}
-              </span>
+              <strong className="overview-spent">{money(spent)}</strong>
             </header>
-            <strong className="overview-spent">{money(spent)}</strong>
             {groups.length ? (
-              <figure
-                className="overview-spend-picture"
-                aria-label="This month’s spending by category"
-                data-picture
-              >
-                <div className="overview-spend-track" aria-hidden="true">
-                  {groups.map((g) => (
-                    <i key={g.label} style={{ flex: g.value, background: `var(--${g.color})` }} />
+              <figure aria-label="This month’s spending by category" data-picture>
+                <div className="spend-blocks" aria-hidden="true">
+                  {groups.map((g, i) => (
+                    <i
+                      key={g.label}
+                      style={
+                        {
+                          flexGrow: g.value,
+                          background: `var(--${g.color})`,
+                          '--i': i,
+                        } as React.CSSProperties
+                      }
+                    >
+                      {g.value / spent > 0.1 && <Icon name={g.icon} size={22} />}
+                    </i>
                   ))}
                 </div>
-                <figcaption>
+                <figcaption className="spend-key">
                   {groups.map((g) => (
                     <span key={g.label}>
                       <i style={{ background: `var(--${g.color})` }} aria-hidden="true" />
@@ -116,7 +129,10 @@ export function Overview() {
                 </figcaption>
               </figure>
             ) : (
-              <p className="overview-quiet">No spending this month.</p>
+              <button className="spend-start" onClick={() => open({ type: 'spending' })}>
+                <Icon name="plus" size={20} />
+                Add this month’s first spend
+              </button>
             )}
           </section>
         </div>

@@ -4,8 +4,9 @@ import { design } from './design';
 import { useFinance } from './data/context';
 import type { Draft } from './domain/records';
 import { RecordForm } from './components/RecordForm';
-import { Avatar, Dialog, Icon, Wordmark } from './components/ui';
+import { Dialog, Icon, Wordmark } from './components/ui';
 import { Pin } from './components/Pin';
+import { Celebration } from './components/Party';
 import { People } from './screens/People';
 import { PersonPage } from './screens/Person';
 import { Accounts } from './screens/Accounts';
@@ -120,14 +121,14 @@ export function App() {
                 ) : (
                   <div className="page-scene" key={location.pathname}>
                     <Routes>
-                      <Route path="/app" element={<Overview />} />
+                      <Route path="/app" element={<Overview open={open} />} />
                       <Route path="/app/people" element={<People open={open} />} />
                       <Route path="/app/people/:id" element={<PersonPage open={open} />} />
                       <Route path="/app/accounts" element={<Accounts open={open} />} />
                       <Route path="/app/accounts/:id" element={<Accounts open={open} />} />
                       <Route path="/app/spending" element={<SpendingPage open={open} />} />
                       <Route path="/app/settings" element={<Settings />} />
-                      <Route path="*" element={<Overview />} />
+                      <Route path="*" element={<Overview open={open} />} />
                     </Routes>
                   </div>
                 )}
@@ -157,27 +158,31 @@ export function App() {
             </Routes>
           )}
           {add && (
-            <Dialog title="Add" onClose={() => setAdd(false)}>
-              <div className="review-add-choices">
-                {[
-                  ['entry', 'Lent or borrowed', 'people'],
-                  ['spending', 'Spending', 'chart'],
-                  ['transfer', 'Move money', 'swap'],
-                  ['account', 'Account', 'wallet'],
-                ].map(([type, label, icon]) => (
+            <Dialog title="What happened?" onClose={() => setAdd(false)}>
+              <div className="add-tiles">
+                {(
+                  [
+                    [{ type: 'entry', k: 'lent' }, 'I lent', 'up', 'get'],
+                    [{ type: 'entry', k: 'borrowed' }, 'I borrowed', 'down', 'pink'],
+                    [{ type: 'spending' }, 'I spent', 'bag', 'mango'],
+                    [{ type: 'transfer' }, 'I moved money', 'swap', 'sky'],
+                  ] as [Draft, string, string, string][]
+                ).map(([next, label, icon, color]) => (
                   <button
-                    key={type}
-                    className="review-add-choice"
-                    onClick={() => open({ type: type as Draft['type'] })}
+                    key={label}
+                    className="add-tile"
+                    style={{ background: `var(--${color})` }}
+                    onClick={() => open(next)}
                   >
-                    <span className="review-icon-tile">
-                      <Icon name={icon} />
-                    </span>
+                    <Icon name={icon} size={34} />
                     <b>{label}</b>
-                    <Icon name="chevron" size={17} />
                   </button>
                 ))}
               </div>
+              <button className="add-account" onClick={() => open({ type: 'account' })}>
+                <Icon name="wallet" />
+                Add an account
+              </button>
             </Dialog>
           )}
           {draft && (
@@ -189,22 +194,11 @@ export function App() {
           )}
         </>
       )}
+      <Celebration />
       {finance.notice && (
-        <div
-          className={`review-toast app-toast ${finance.celebration ? 'settlement-toast' : ''}`}
-          role="status"
-        >
+        <div className="review-toast app-toast" role="status">
           <span>
-            {finance.celebration ? (
-              <span className="settlement-avatar">
-                <Avatar seed={finance.celebration.seed} size={58} happy />
-                <i />
-                <i />
-                <i />
-              </span>
-            ) : (
-              <Icon name="check" size={16} />
-            )}
+            <Icon name="check" size={16} />
             {finance.notice}
           </span>
           {finance.undo && <button onClick={finance.undo}>Undo</button>}

@@ -4,6 +4,7 @@ import {
   categories,
   money,
   monthSpending,
+  previousSpending,
   shiftMonth,
   spendingTotal,
   today,
@@ -12,20 +13,19 @@ import type { OpenRecord } from '../domain/records';
 import { Button, Empty, Icon } from '../components/ui';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ActivityRows } from '../components/Activity';
+import { SpendingBars } from '../components/SpendingBars';
 
 export function SpendingPage({ open }: { open: OpenRecord }) {
   const { data } = useFinance(),
     [month, setMonth] = useState(today().slice(0, 7)),
     rows = monthSpending(data, month),
     total = spendingTotal(data, month);
-  const points = Array.from({ length: 6 }, (_, i) => {
-    const period = shiftMonth(month, i - 5);
-    return {
-      label: new Date(period + '-01T00:00').toLocaleDateString('en-GB', { month: 'short' }),
-      value: spendingTotal(data, period),
-      selected: period === month,
-    };
-  });
+  const before = previousSpending(data, month, today()),
+    difference = total - before,
+    current = month === today().slice(0, 7),
+    lastMonth = new Date(shiftMonth(month, -1) + '-01T00:00').toLocaleDateString('en-GB', {
+      month: 'long',
+    });
   return (
     <>
       <ScreenHeader title="Spending">
@@ -54,7 +54,20 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
       <div className="review-spending-layout">
         <section>
           <div className="review-total">{money(total)}</div>
-          <div dangerouslySetInnerHTML={{ __html: window.HisaabCharts.monthly(points) }} />
+          {before > 0 && total > 0 && (
+            <p className="spend-pace">
+              {difference
+                ? `${money(Math.abs(difference))} ${difference < 0 ? 'less' : 'more'} than `
+                : 'Same as '}
+              {current ? `this point in ${lastMonth}` : lastMonth}
+            </p>
+          )}
+          <SpendingBars
+            data={data}
+            month={month}
+            mood={total > 0 && before > 0 && difference < 0 ? 'happy' : 'ok'}
+            onMonth={setMonth}
+          />
           {Object.entries(categories).map(([key, c]) => {
             const value = rows.filter((r) => r.c === key).reduce((s, r) => s + r.a, 0);
             return (
@@ -65,7 +78,9 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
                   style={{ '--category-color': `var(--${c.color})` } as React.CSSProperties}
                 >
                   <span className="review-category-label">
-                    <i className="review-dot" aria-hidden="true" />
+                    <span className="category-tile">
+                      <Icon name={c.icon} size={18} />
+                    </span>
                     {c.label}
                   </span>
                   <b>{money(value)}</b>

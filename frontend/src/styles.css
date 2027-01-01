@@ -70,9 +70,6 @@
 .review-bottom-nav a .icon {
   display: flex;
 }
-.review-simple-home .review-seesaw .beam {
-  transition: transform var(--d-slow) var(--ease-spring);
-}
 .review-home-people .review-money {
   white-space: nowrap;
 }
@@ -355,115 +352,6 @@
   font-size: 12px;
   color: var(--mute);
   margin: 16px 0 0;
-}
-.landing-stage {
-  position: relative;
-  padding: 20px 6px 66px;
-}
-.landing-stage .review-simple-home {
-  display: block;
-  transform: rotate(-3deg);
-}
-.landing-stage .review-balance {
-  min-height: 350px;
-  padding: 34px 30px 24px;
-}
-.landing-stage .review-seesaw {
-  height: 160px;
-  margin-bottom: 20px;
-}
-.landing-stage .review-balance-figures strong {
-  font-size: 32px;
-}
-.stage-repayment {
-  position: absolute;
-  bottom: 28px;
-  right: -12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 270px;
-  max-width: 95%;
-  padding: 12px 16px 12px 8px;
-  border-radius: var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);
-  background: var(--card);
-  box-shadow: var(--e3);
-  text-align: left;
-  transform: rotate(4deg);
-  transition:
-    transform var(--d-base) var(--ease-spring),
-    background var(--d-base);
-}
-.stage-repayment:hover {
-  transform: rotate(1deg) translateY(-4px);
-}
-.stage-repayment > span:not(.avatar):not(.stage-pay-check) {
-  flex: 1;
-}
-.stage-repayment b {
-  display: block;
-  font-size: 17px;
-}
-.stage-repayment small {
-  display: block;
-  font-size: 12px;
-  margin-top: 4px;
-  color: var(--mute);
-}
-.stage-pay-check {
-  height: 38px;
-  width: 38px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--mango);
-  color: var(--onMango);
-}
-.stage-repayment.is-paid {
-  background: var(--mintSoft);
-}
-.stage-repayment.is-paid .avatar {
-  animation: happy-pop var(--d-slow) var(--ease-spring);
-}
-.stage-repayment.is-paid .stage-pay-check {
-  background: var(--get);
-  animation: check-arrive var(--d-slow) var(--ease-out);
-}
-.stage-hint {
-  position: absolute;
-  bottom: -5px;
-  right: 28px;
-  font-size: 12px;
-  color: var(--mute);
-}
-.stage-orbit {
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  box-shadow: var(--e2);
-}
-.orbit-one {
-  top: -12px;
-  right: 25px;
-  width: 62px;
-  height: 62px;
-  background: var(--mango);
-  color: var(--onMango);
-  border-radius: 50%;
-  font-size: 26px;
-  font-weight: 800;
-  transform: rotate(15deg);
-}
-.orbit-two {
-  left: -22px;
-  bottom: 75px;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--r-md);
-  background: var(--get);
-  color: var(--onMango);
-  transform: rotate(-12deg);
 }
 .landing h2 {
   font-size: clamp(38px, 4.6vw, 64px);
@@ -782,17 +670,6 @@
     transform: none;
   }
 }
-@keyframes check-arrive {
-  0% {
-    transform: scale(0.4) rotate(-90deg);
-  }
-  70% {
-    transform: scale(1.15) rotate(10deg);
-  }
-  100% {
-    transform: none;
-  }
-}
 @media (max-width: 950px) {
   .desktop-add {
     display: none;
@@ -804,12 +681,6 @@
   }
   .landing h1 {
     font-size: 62px;
-  }
-  .landing-stage .review-balance {
-    padding-inline: 22px;
-  }
-  .landing-stage .review-balance-figures strong {
-    font-size: 27px;
   }
   .landing-people,
   .landing-accounts,
@@ -867,45 +738,6 @@
     min-height: 52px;
     padding: 14px 20px;
     font-size: 15px;
-  }
-  .landing-stage {
-    width: 100%;
-    max-width: 450px;
-    margin: 20px auto 0;
-    padding: 12px 6px 64px;
-  }
-  .landing-stage .review-balance {
-    min-height: 310px;
-    padding: 24px 24px 20px;
-  }
-  .landing-stage .review-seesaw {
-    height: 135px;
-    margin-bottom: 20px;
-  }
-  .landing-stage .review-balance-figures strong {
-    font-size: 28px;
-  }
-  .stage-repayment {
-    right: 0;
-    bottom: 24px;
-    min-width: 250px;
-  }
-  .stage-hint {
-    right: 20px;
-    bottom: -4px;
-  }
-  .orbit-one {
-    width: 50px;
-    height: 50px;
-    top: -14px;
-    right: 12px;
-    font-size: 22px;
-  }
-  .orbit-two {
-    left: -8px;
-    bottom: 75px;
-    width: 44px;
-    height: 44px;
   }
   .public-header {
     padding: 18px 22px;
@@ -1044,12 +876,6 @@
   .landing-actions {
     gap: 14px;
   }
-  .landing-stage .review-balance-figures strong {
-    font-size: 24px;
-  }
-  .landing-stage .review-balance {
-    padding-inline: 18px;
-  }
   .landing h2 {
     font-size: 36px;
   }
@@ -1081,73 +907,10 @@
   *::after {
     scroll-behavior: auto !important;
   }
-  .landing-stage .review-simple-home,
   .landing-person,
   .landing-wallet,
-  .stage-repayment,
   .review-seesaw .beam {
     transition: none !important;
-  }
-  .stage-repayment.is-paid .avatar,
-  .stage-repayment.is-paid .stage-pay-check {
-    animation: none !important;
-  }
-}
-.settlement-toast {
-  padding: 10px 20px 10px 10px;
-  background: var(--mintSoft);
-  color: var(--getT);
-  box-shadow: var(--e3);
-}
-.settlement-avatar {
-  position: relative;
-  display: inline-flex;
-}
-.settlement-avatar > .avatar {
-  animation: happy-pop 600ms var(--ease-spring);
-}
-.settlement-avatar i {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: var(--mango);
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-  animation: settle-spark 650ms var(--ease-out) both;
-  --spark-x: -36px;
-  --spark-y: -32px;
-}
-.settlement-avatar i:nth-of-type(2) {
-  --spark-x: 34px;
-  --spark-y: -27px;
-  background: var(--get);
-}
-.settlement-avatar i:nth-of-type(3) {
-  --spark-x: 30px;
-  --spark-y: 26px;
-  background: var(--orchid);
-}
-@keyframes settle-spark {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--spark-x), var(--spark-y)) rotate(150deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .settlement-avatar > .avatar {
-    animation: none;
-  }
-  .settlement-avatar i {
-    display: none;
   }
 }
 .character-button {
@@ -1292,53 +1055,12 @@ body[data-review] .avatar .eyes {
 .public-header .review-wordmark:hover {
   text-decoration: none;
 }
-.review-balance-figures strong,
-.review-shortcuts b {
-  overflow-wrap: anywhere;
-}
-.review-balance-figures > div {
-  min-width: 0;
-}
-@media (max-width: 360px) {
-  .landing-stage .review-balance-figures strong {
-    font-size: 24px;
-  }
-  .landing-stage .review-balance-figures strong small {
-    font-size: 12px;
-  }
-}
 /* Overview is a money summary. The dedicated People destination contains only people. */
 .overview-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 48px;
   align-items: start;
-}
-.overview-balance.review-simple-home {
-  display: block;
-  position: sticky;
-  top: 24px;
-}
-.overview-balance .review-balance {
-  min-height: 350px;
-}
-.overview-people-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 20px;
-  margin-top: 16px;
-  border-radius: var(--r-md);
-  background: var(--card);
-  box-shadow: var(--e1);
-  font-size: 14px;
-}
-.overview-people-link > span:nth-child(2) {
-  flex: 1;
-}
-.overview-people-link > b {
-  font-size: 18px;
-  margin-right: 5px;
 }
 .overview-details {
   display: grid;
@@ -1370,111 +1092,11 @@ body[data-review] .avatar .eyes {
   font-size: 13px;
   color: var(--mute);
 }
-.overview-pockets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.overview-pocket {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-height: 144px;
-  padding: 18px 14px;
-  background: var(--card);
-  border-radius: var(--r-md);
-  box-shadow: var(--e1);
-  transform-origin: center bottom;
-  transition: transform var(--d-base) var(--ease-spring);
-}
-.overview-pocket > span:nth-child(2) {
-  font-size: 12px;
-  color: var(--mute);
-  overflow-wrap: anywhere;
-}
-.overview-pocket > b {
-  font-size: 17px;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-}
-.pocket-icon {
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-xs);
-  width: 40px;
-  height: 40px;
-  background: var(--soft);
-}
-.pocket-cash .pocket-icon {
-  background: var(--mintSoft);
-  color: var(--getT);
-}
-.pocket-bank .pocket-icon {
-  background: var(--accentSoft);
-  color: var(--accentInk);
-}
-.pocket-wallet .pocket-icon {
-  background: var(--roseSoft);
-  color: var(--oweT);
-}
-.overview-spending {
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-.overview-spending .overview-section-heading {
-  margin-bottom: 6px;
-}
 .overview-spent {
   font-size: 38px;
   font-weight: 750;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-}
-.overview-spend-picture {
-  margin-top: 20px;
-}
-.overview-spend-track {
-  display: flex;
-  gap: 4px;
-  width: 100%;
-  height: 16px;
-  border-radius: var(--r-pill);
-  overflow: hidden;
-}
-.overview-spend-track i {
-  height: 100%;
-  min-width: 1px;
-  animation: bar-arrive 500ms var(--ease-out);
-  transform-origin: left;
-}
-.overview-spend-picture figcaption {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 20px;
-  margin-top: 18px;
-}
-.overview-spend-picture figcaption > span {
-  display: grid;
-  grid-template-columns: 7px 1fr;
-  gap: 3px 7px;
-  align-items: center;
-  font-size: 12px;
-}
-.overview-spend-picture figcaption i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.overview-spend-picture figcaption b {
-  grid-column: 2;
-  font-size: 14px;
-  font-weight: 650;
-}
-.overview-quiet {
-  font-size: 13px;
-  color: var(--mute);
-  margin-top: 16px;
 }
 .people-screen {
   max-width: 760px;
@@ -1541,8 +1163,7 @@ body[data-review] .avatar .eyes {
 .review-account-card {
   transition: transform var(--d-base) var(--ease-spring);
 }
-.review-account-card:active,
-.overview-pocket:active {
+.review-account-card:active {
   transform: scale(0.98);
 }
 .character-button {
@@ -1606,18 +1227,7 @@ body[data-review] .avatar .eyes {
     transform: rotateY(360deg) rotateZ(0);
   }
 }
-@keyframes bar-arrive {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
-  }
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .overview-pocket:hover {
-    transform: translateY(-4px) rotate(-2deg);
-  }
   .review-account-card:hover {
     transform: translateY(-3px) rotate(-1deg);
   }
@@ -1644,34 +1254,14 @@ body[data-review] .avatar .eyes {
   .overview-layout {
     gap: 28px;
   }
-  .overview-pockets {
-    gap: 9px;
-  }
-  .overview-pocket {
-    padding: 16px 12px;
-  }
   .overview-section-heading > strong {
     font-size: 19px;
-  }
-  .overview-spend-picture figcaption {
-    gap: 12px;
   }
 }
 @media (max-width: 700px) {
   .overview-layout {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-  .overview-balance.review-simple-home {
-    position: static;
-  }
-  .overview-balance .review-balance {
-    min-height: 0;
-  }
-  .overview-people-link {
-    padding: 12px 17px;
-    margin-top: 14px;
-    font-size: 13px;
   }
   .overview-details {
     gap: 24px;
@@ -1685,29 +1275,8 @@ body[data-review] .avatar .eyes {
   .overview-section-heading > strong {
     font-size: 20px;
   }
-  .overview-pockets {
-    gap: 10px;
-  }
-  .overview-pocket {
-    min-height: 130px;
-    padding: 14px 12px;
-    gap: 9px;
-  }
-  .overview-pocket > b {
-    font-size: 16px;
-  }
-  .overview-spending {
-    padding-top: 20px;
-  }
   .overview-spent {
     font-size: 34px;
-  }
-  .overview-spend-picture {
-    margin-top: 16px;
-  }
-  .overview-spend-picture figcaption {
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
   }
   .people-screen .review-filters {
     gap: 7px;
@@ -1733,15 +1302,6 @@ body[data-review] .avatar .eyes {
   }
 }
 @media (max-width: 360px) {
-  .overview-pocket {
-    padding: 12px 10px;
-  }
-  .overview-pocket > b {
-    font-size: 14px;
-  }
-  .overview-pockets {
-    gap: 8px;
-  }
   .overview-section-heading > strong {
     font-size: 18px;
   }
@@ -1771,8 +1331,7 @@ body[data-review] .avatar .eyes {
   .review-nav-link[aria-current='page'] .icon,
   .review-bottom-nav a[aria-current='page'] .icon,
   .character-reacting .character-pose,
-  .landing-person:hover .avatar,
-  .overview-spend-track i {
+  .landing-person:hover .avatar {
     animation: none !important;
   }
   .reveal-on-scroll,
@@ -1781,7 +1340,6 @@ body[data-review] .avatar .eyes {
     translate: none;
     transition: none;
   }
-  .overview-pocket,
   .review-account-card {
     transition: none;
   }

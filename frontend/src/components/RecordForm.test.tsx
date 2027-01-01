@@ -102,4 +102,31 @@ describe('repayment form durability', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
     expect(screen.getByTestId('theme').textContent).toBe(fixture.theme);
   });
+  it('asks who before saving a new entry, then saves the tapped face and quick amount', () => {
+    function Lend() {
+      const f = useFinance();
+      return (
+        <>
+          <span data-testid="last">{JSON.stringify(f.data.tx.at(-1))}</span>
+          <RecordForm initial={{ type: 'entry', k: 'lent' }} onClose={() => {}} />
+        </>
+      );
+    }
+    render(
+      <FinanceProvider>
+        <Lend />
+      </FinanceProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '+1,000' }));
+    fireEvent.click(screen.getByRole('button', { name: '+500' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('alert').textContent).toBe('Choose who this is with.');
+    fireEvent.click(screen.getByRole('radio', { name: fixture.people[1].name }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(JSON.parse(screen.getByTestId('last').textContent!)).toMatchObject({
+      pid: fixture.people[1].id,
+      k: 'lent',
+      a: 150000,
+    });
+  });
 });

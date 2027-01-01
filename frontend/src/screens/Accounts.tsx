@@ -5,6 +5,7 @@ import type { OpenRecord } from '../domain/records';
 import { Button, Empty, Icon } from '../components/ui';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ActivityRows } from '../components/Activity';
+import { EmptyPocket, Pocket } from '../components/Pocket';
 
 export function Accounts({ open }: { open: OpenRecord }) {
   const { data } = useFinance(),
@@ -74,32 +75,11 @@ export function Accounts({ open }: { open: OpenRecord }) {
       <div className="review-total">
         {money(data.accts.reduce((sum, a) => sum + accountBalance(data, a.id), 0))}
       </div>
-      <div className="review-account-grid">
+      <div className="pockets pockets-wide">
         {data.accts.map((a) => (
-          <Link
-            key={a.id}
-            className="review-account-card"
-            aria-label={`${a.name}, ${money(accountBalance(data, a.id))}`}
-            to={`/app/accounts/${a.id}`}
-          >
-            <header>
-              <span className="review-icon-tile">
-                <Icon name={a.type} />
-              </span>
-              <b>{a.name}</b>
-              <Icon name="chevron" size={17} />
-            </header>
-            <div className="review-total">{money(accountBalance(data, a.id))}</div>
-          </Link>
+          <Pocket key={a.id} account={a} />
         ))}
-        <button className="review-account-card" onClick={() => open({ type: 'account' })}>
-          <header>
-            <span className="review-icon-tile">
-              <Icon name="plus" />
-            </span>
-            <b>Add account</b>
-          </header>
-        </button>
+        <EmptyPocket onClick={() => open({ type: 'account' })} />
       </div>
       <Button tone="quiet mobile-transfer" icon="swap" onClick={() => open({ type: 'transfer' })}>
         Move money

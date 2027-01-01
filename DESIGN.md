@@ -24,6 +24,20 @@ Labels stay short: People, Accounts, Spending, Add. Remove taglines and repeated
 - DesignMD was installed and searched; no suitable template was returned. No downloaded template defines this design.
 - The React review skill was applied to the typed components: screen files were separated, shared activity/header components extracted, imports checked strictly, global listeners cleaned up, refresh requests deduplicated and async copy changes tested. Existing project CSS is retained rather than introducing another UI framework.
 
+### Playful layer (January 2027)
+
+Requested direction: as playful, exciting and fresh as possible while staying clean. The lilac/plum identity, lettering, seeded characters and seesaw stay; the boldness goes into making them mean something. Styles live in `frontend/src/play.css`.
+
+- **Playground** (`components/Playground.tsx`): the seesaw holds the person’s own people. Left owes you, right is owed by you. Rider size follows the square root of the balance, the beam tilts by the net, and overdue people look worried. The three heaviest sit on each side and a chip counts the rest. A tap makes the rider hop, rocks the beam and shows who owes what with a link. Empty sides offer a dashed seat that opens the right form. The sky is orchid from 6:00 to 18:00 and deep violet at night, with the sun or moon placed by the hour.
+- **Pockets** (`Pocket.tsx`): accounts are stitched pockets coloured by type. A note shows only when the balance is above zero. Three or more accounts slide sideways rather than shrinking.
+- **Payback path** (`PaybackPath.tsx`): the person walks toward a flag. Their position is the share paid back since the last clean slate (`paybackPath`).
+- **Spending bars** (`SpendingBars.tsx`): bars start at zero and open their month on tap. The line above compares a month in progress with the same days of the month before, never with a full month.
+- **Add** (`App.tsx`, `Picks.tsx`): four coloured actions, then faces, category pictures and account chips instead of dropdowns. Every picker is a native radio group. Date and note fold away; the draft still survives a failed save.
+- **Hisaab barabar!** (`Party.tsx`): the one big celebration, only when a balance reaches zero. It never takes input. The toast carries the message and Undo.
+- Colour carries one meaning in records: mint for what others owe you, pink for what you owe.
+- Characters drop onto the beam once per visit. Everything else moves only after a tap or a changed balance, with transform and opacity. Reduced motion removes all of it, including confetti, and keeps the final state.
+- Amounts always show the final exact value and shrink to fit one line instead of breaking.
+
 ### Text and motion tokens
 
 `accentInk` is the accessible text purple (`#6231D6` light, `#B99FFF` dark); `orchid` remains the illustration/chart purple. Small financial text uses `getT` and `oweT`, with a slightly darker light-theme payable shade. Ink, muted, financial and accent text are checked at 4.5:1 on background, card and soft surfaces in both themes.

@@ -4,7 +4,16 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Current status
 
-**Not production-ready yet.** The mobile-first React/TypeScript redesign, landing/auth screens, local persistence, normalized database and opt-in sync are implemented. Local automated and real Supabase checks pass. The hosted Hisaab project has its schema, but the app still defaults to local Supabase; Vercel, hosted Auth flows, staging acceptance and release gates remain open. The repository is published at [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2).
+**Not production-ready yet.** A first hosted version is live for the owner’s own testing. Hosted Auth flows, email delivery, staging acceptance and release gates remain open. The repository is published at [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2).
+
+## First hosted version and playful redesign — 1 January 2027
+
+- Vercel project `hisaab-v2` deploys `main`. The first production deployment built and answers at https://hisaab-v2-five.vercel.app; `/api/config` reports Supabase configured and account deletion off (no service-role key is set). `APP_URL` is set for production.
+- Migration `20270101112940_lock_rls_auto_enable` removed API access to `public.rls_auto_enable()` on the hosted project. The `ensure_rls` event trigger is still enabled and the hosted security advisor now reports no findings.
+- Built the playful layer described in `DESIGN.md`: playground seesaw with real people, pockets, payback path, spending bars, tap-first record form, settled celebration and a playable landing page.
+- `npm test`: 37 legacy/API/design and 43 typed app checks pass; build, generated-worker and format checks pass.
+- Rendered in Chromium at 320, 390 and 1440 px, light and dark, day and night sky, with an empty device, ten people, long names and amounts up to Rs 46,73,427.93: no horizontal overflow or console errors. Reduced motion leaves no running animation. A rider works from the keyboard and keeps focus. An offline reload of the built app works in Chromium.
+- Not checked: real phones, Safari or Firefox, screen readers, and the hosted signup, confirmation, recovery and sync flows.
 
 ## Verified in this work
 
@@ -21,9 +30,8 @@ This file records verified status only. The detailed phase sequence and release 
 
 ## Remaining release blockers
 
-- The hosted schema is in place, but the frontend still uses local `hisaab_local`; hosted Auth flows, owner-isolation behavior and email delivery have not been tested against this project.
-- No Vercel project or hosted app environment is connected. Staging acceptance, browser/device accessibility, PWA installation/update/offline behavior, backup/restore and launch-load checks remain required.
-- The hosted Supabase advisor warning for `public.rls_auto_enable()` needs review before public release.
+- Hosted Auth flows, owner-isolation behavior and email delivery have not been tested against the hosted project.
+- There is no separate staging environment. Staging acceptance, browser/device accessibility, PWA installation/update/offline behavior, backup/restore and launch-load checks remain required.
 - Normalized records now have a verified local import/rollback path. The compatibility sync transport still has a 1 MB API limit and is not a proven large-ledger sync model.
 
 ## Next phase

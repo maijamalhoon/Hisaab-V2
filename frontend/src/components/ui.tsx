@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
 import { design } from '../design';
-import { money } from '../domain/model';
 
 export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return (
@@ -12,21 +11,24 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
     />
   );
 }
+export type Mood = 'ok' | 'worried' | 'happy';
 export function Avatar({
   seed = 7,
   size = 54,
   happy = false,
+  mood = happy ? 'happy' : 'ok',
 }: {
   seed?: number;
   size?: number;
   happy?: boolean;
+  mood?: Mood;
 }) {
   return (
     <span
       className="avatar"
       aria-hidden="true"
       dangerouslySetInnerHTML={{
-        __html: window.HisaabAvatars.av(seed, size, happy ? 'happy' : 'ok'),
+        __html: window.HisaabAvatars.av(seed, size, mood),
       }}
     />
   );
@@ -69,67 +71,6 @@ export function Empty({
       {children && <p>{children}</p>}
       {action}
     </div>
-  );
-}
-export function Balance({
-  get,
-  owe,
-  onLate,
-  overdue = 0,
-  interactive = false,
-}: {
-  get: number;
-  owe: number;
-  overdue?: number;
-  onLate?: () => void;
-  interactive?: boolean;
-}) {
-  const tilt = Math.max(-8, Math.min(8, ((owe - get) / Math.max(get, owe, 1)) * 8));
-  return (
-    <section className="review-balance" aria-label="People balance">
-      <div
-        className={`review-seesaw ${interactive ? 'interactive-seesaw' : ''}`}
-        aria-hidden="true"
-      >
-        <div className="beam" style={{ transform: `rotate(${tilt}deg)` }}>
-          <span className="beam-left">
-            <Avatar seed={63} size={46} />
-            <Avatar seed={11} size={54} />
-            <Avatar seed={47} size={44} />
-          </span>
-          <span className="beam-right">
-            <Avatar seed={29} size={48} />
-            <Avatar seed={85} size={49} />
-          </span>
-        </div>
-        <i className="pivot" />
-      </div>
-      <div className="review-balance-figures">
-        <div>
-          <span>Owed to you</span>
-          <strong>
-            <small>Rs</small>
-            {money(get).slice(3)}
-          </strong>
-        </div>
-        <div>
-          <span>You owe</span>
-          <strong>
-            <small>Rs</small>
-            {money(owe).slice(3)}
-          </strong>
-        </div>
-      </div>
-      <div className="review-balance-foot">
-        <span>Net {money(get - owe)}</span>
-        {overdue > 0 && (
-          <button className="review-late" onClick={onLate}>
-            {overdue} overdue
-            <Icon name="chevron" size={13} />
-          </button>
-        )}
-      </div>
-    </section>
   );
 }
 export function Dialog({

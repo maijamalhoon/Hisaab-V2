@@ -2,7 +2,7 @@
 
 Mobile-first personal finance: what you’re owed, what you owe, accounts, transfers, and spending. The redesign keeps the original characters, seesaw, Bricolage Grotesque, and lilac/plum identity.
 
-**Local development checkpoint; release gates remain open.** The Hisaab Supabase project has its schema, while the app still defaults to local development. Vercel deployment is not configured. See [PROGRESS.md](./PROGRESS.md) for evidence and [PRODUCTION_PLAN.md](./PRODUCTION_PLAN.md) for the release requirements.
+**First hosted version is live at https://hisaab-v2-five.vercel.app; release gates remain open.** Vercel deploys `main` and its API uses the hosted Hisaab Supabase project. Local development still defaults to the local stack. See [PROGRESS.md](./PROGRESS.md) for evidence and [PRODUCTION_PLAN.md](./PRODUCTION_PLAN.md) for the release requirements.
 
 ## Run
 

@@ -10,14 +10,23 @@ import { ScreenHeader } from '../components/ScreenHeader';
 function PersonRow({ person }: { person: Person }) {
   const { data } = useFinance(),
     b = personBalance(data, person.id),
-    due = dueDate(data, person.id);
+    due = b ? dueDate(data, person.id) : '',
+    late = !!due && due < today();
   return (
     <div className="review-row people-person-row">
-      <Character seed={person.seed} size={54} name={person.name} happy={!b} />
+      <Character
+        seed={person.seed}
+        size={62}
+        name={person.name}
+        mood={!b ? 'happy' : late ? 'worried' : 'ok'}
+      />
       <Link className="people-person-link" to={`/app/people/${person.id}`}>
         <span className="review-row-main">
           <b>{person.name}</b>
-          <small>{[person.rel, b && due ? dueLabel(due) : ''].filter(Boolean).join(' · ')}</small>
+          <small>
+            {person.rel}
+            {due && <span className={`due-chip ${late ? 'is-late' : ''}`}>{dueLabel(due)}</span>}
+          </small>
         </span>
         <span className={`review-money ${b > 0 ? 'review-get' : b < 0 ? 'review-owe' : ''}`}>
           {b ? money(Math.abs(b)) : 'Settled'}
@@ -49,7 +58,7 @@ export function People({ open }: { open: OpenRecord }) {
   return (
     <div className="people-screen review-home-people">
       <ScreenHeader title="People">
-        <Button icon="plus" onClick={() => open({ type: 'entry' })}>
+        <Button icon="plus" onClick={() => open({ type: 'entry', pid: 'new' })}>
           Add person
         </Button>
       </ScreenHeader>
@@ -90,7 +99,7 @@ export function People({ open }: { open: OpenRecord }) {
             title={query ? 'No matches' : data.people.length ? 'All clear' : 'Who’s first?'}
             action={
               !data.people.length ? (
-                <Button icon="plus" onClick={() => open({ type: 'entry' })}>
+                <Button icon="plus" onClick={() => open({ type: 'entry', pid: 'new' })}>
                   Add person
                 </Button>
               ) : undefined

@@ -1,9 +1,10 @@
+import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useFinance } from '../data/context';
-import { personBalance, dueDate, dueLabel, money } from '../domain/model';
+import { personBalance, dueDate, dueLabel, money, today } from '../domain/model';
 import type { OpenRecord } from '../domain/records';
 import { Button, Empty, Icon } from '../components/ui';
-import { Character } from '../components/Character';
+import { PaybackPath } from '../components/PaybackPath';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ActivityRows } from '../components/Activity';
 
@@ -37,15 +38,22 @@ export function PersonPage({ open }: { open: OpenRecord }) {
       </Link>
       <div className="review-person-layout">
         <section className="review-person-card">
-          <Character seed={p.seed} size={116} happy={!balance} name={p.name} />
-          <small>{p.rel}</small>
+          <PaybackPath
+            data={data}
+            person={p}
+            balance={balance}
+            late={!!balance && !!due && due < today()}
+          />
           <div
             className={`balance ${balance > 0 ? 'review-get' : balance < 0 ? 'review-owe' : ''}`}
+            style={{ '--length': money(Math.abs(balance)).length + 1 } as CSSProperties}
           >
             {balance ? money(Math.abs(balance)) : 'All settled'}
           </div>
           <small>{balance > 0 ? 'owes you' : balance < 0 ? 'you owe' : ''}</small>
-          {due && <span className="review-due">{dueLabel(due)}</span>}
+          {due && (
+            <span className={`due-chip ${due < today() ? 'is-late' : ''}`}>{dueLabel(due)}</span>
+          )}
           <div className="review-person-actions">
             {balance !== 0 && (
               <Button
@@ -84,7 +92,9 @@ export function PersonPage({ open }: { open: OpenRecord }) {
         <section className="review-section">
           <div className="review-section-header">
             <h2>History</h2>
-            <small>{history.length} records</small>
+            <small>
+              {history.length} {history.length === 1 ? 'record' : 'records'}
+            </small>
           </div>
           {history.length ? (
             <ActivityRows rows={history} open={open} />

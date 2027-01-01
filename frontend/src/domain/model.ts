@@ -62,14 +62,14 @@ export const kinds: Record<Kind, { sign: number; label: string; icon: string }> 
   received: { sign: -1, label: 'Got paid', icon: 'down' },
   paid: { sign: 1, label: 'I paid back', icon: 'up' },
 };
-export const categories: Record<Category, { label: string; color: string }> = {
-  food: { label: 'Food', color: 'orange' },
-  shopping: { label: 'Shopping', color: 'orchid' },
-  home: { label: 'Home', color: 'sky' },
-  health: { label: 'Health', color: 'owe' },
-  transport: { label: 'Transport', color: 'mango' },
-  bills: { label: 'Bills', color: 'get' },
-  other: { label: 'Other', color: 'mute' },
+export const categories: Record<Category, { label: string; color: string; icon: string }> = {
+  food: { label: 'Food', color: 'orange', icon: 'food' },
+  shopping: { label: 'Shopping', color: 'orchid', icon: 'bag' },
+  home: { label: 'Home', color: 'sky', icon: 'home' },
+  health: { label: 'Health', color: 'owe', icon: 'heart' },
+  transport: { label: 'Transport', color: 'mango', icon: 'bus' },
+  bills: { label: 'Bills', color: 'get', icon: 'bolt' },
+  other: { label: 'Other', color: 'mute', icon: 'other' },
 };
 export const emptySnapshot = (): Snapshot => ({
   people: [],
@@ -143,10 +143,32 @@ export const dueDate = (data: Snapshot, id: string) =>
   outstanding(data, id)
     .map((row) => row.entry.due!)
     .sort()[0] || '';
+/** How far the current balance has come: what was lent or borrowed since the last clean slate, and what is back. */
+export function paybackPath(data: Snapshot, id: string) {
+  let balance = 0,
+    total = 0;
+  for (const t of data.tx.filter((t) => t.pid === id).sort((a, b) => a.d.localeCompare(b.d))) {
+    const next = exact(balance + kinds[t.k].sign * t.a);
+    if (!next) total = 0;
+    else if (Math.sign(next) !== Math.sign(balance)) total = Math.abs(next);
+    else if (Math.abs(next) > Math.abs(balance)) total = exact(total + t.a);
+    balance = next;
+  }
+  const left = Math.abs(balance);
+  return { total, left, back: total - left };
+}
 export const monthSpending = (data: Snapshot, month: string) =>
   data.sp.filter((s) => s.d.slice(0, 7) === month);
 export const spendingTotal = (data: Snapshot, month: string) =>
   monthSpending(data, month).reduce((sum, s) => exact(sum + s.a), 0);
+/** The previous month up to the same day, so a month in progress is not compared with a full one. */
+export function previousSpending(data: Snapshot, month: string, now: string) {
+  const previous = shiftMonth(month, -1),
+    day = month === now.slice(0, 7) ? now.slice(8) : '31';
+  return monthSpending(data, previous)
+    .filter((s) => s.d.slice(8) <= day)
+    .reduce((sum, s) => exact(sum + s.a), 0);
+}
 export const money = (value: number) =>
   `${value < 0 ? '−' : ''}Rs ${(Math.abs(value) / 100).toLocaleString('en-IN', { minimumFractionDigits: value % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export function parseAmount(text: string, allowZero = false): number {

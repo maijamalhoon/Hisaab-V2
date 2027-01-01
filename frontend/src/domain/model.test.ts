@@ -8,6 +8,10 @@ import {
   outstanding,
   parseAmount,
   hasRecords,
+  emptySnapshot,
+  paybackPath,
+  previousSpending,
+  type Kind,
 } from './model';
 
 describe('finance compatibility', () => {
@@ -37,5 +41,56 @@ describe('finance compatibility', () => {
   it('does not treat a device with opening balances as empty', () => {
     const data = decode(JSON.stringify({ people: [], tx: [], accts: fixture.accts }));
     expect(hasRecords(data)).toBe(true);
+  });
+});
+
+describe('payback path', () => {
+  const path = (...rows: [Kind, number, string][]) =>
+    paybackPath(
+      {
+        ...emptySnapshot(),
+        people: [{ id: 'p', name: 'P' }],
+        tx: rows.map(([k, a, d], i) => ({ id: String(i), pid: 'p', k, a, d })),
+      },
+      'p',
+    );
+  it('counts what is back from everything lent since the last clean slate', () => {
+    expect(path(['lent', 10000, '2026-01-01'], ['received', 4000, '2026-01-05'])).toEqual({
+      total: 10000,
+      left: 6000,
+      back: 4000,
+    });
+    expect(
+      path(
+        ['lent', 9000, '2026-01-01'],
+        ['received', 9000, '2026-01-02'],
+        ['lent', 5000, '2026-02-01'],
+        ['received', 1000, '2026-02-02'],
+        ['lent', 2000, '2026-02-03'],
+      ),
+    ).toEqual({ total: 7000, left: 6000, back: 1000 });
+  });
+  it('starts a new path when an overpayment turns the balance around', () => {
+    expect(path(['borrowed', 3000, '2026-01-01'], ['paid', 5000, '2026-01-02'])).toEqual({
+      total: 2000,
+      left: 2000,
+      back: 0,
+    });
+  });
+  it('orders by date, not by when a record was typed in', () => {
+    expect(path(['received', 2500, '2026-01-09'], ['lent', 10000, '2026-01-01']).back).toBe(2500);
+  });
+});
+describe('spending comparison', () => {
+  it('compares a month in progress with the same days of the month before', () => {
+    const data = {
+      ...emptySnapshot(),
+      sp: [
+        { id: '1', c: 'food' as const, a: 100, d: '2026-11-04' },
+        { id: '2', c: 'food' as const, a: 900, d: '2026-11-28' },
+      ],
+    };
+    expect(previousSpending(data, '2026-12', '2026-12-10')).toBe(100);
+    expect(previousSpending(data, '2026-12', '2027-01-10')).toBe(1000);
   });
 });

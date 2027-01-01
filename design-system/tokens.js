@@ -15,6 +15,9 @@ Object.assign(TOK.color.light,{accentInk:'#6231D6',oweT:'#B82648'});
 Object.assign(TOK.color.dark,{accentInk:'#B99FFF'});
 Object.assign(I,{sound:'<path d="M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8M18 4a11 11 0 0 1 0 16"/>',muted:'<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6M22 9l-6 6"/>',vibrate:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="m3 7-1 3 1 4-1 3m19-10 1 3-1 4 1 3M11 18h2"/>'});
 Object.assign(TOK.type,{screen:{size:32,weight:700,tracking:'-.035em'},amount:{size:38,weight:650,tracking:'-.04em'}});
+// Playground scene, pocket colours and category pictures.
+Object.assign(TOK.color.light,{skyDay:'#7C4DFF',skyNight:'#2B1B5E',hill:'#1B1235',beam:'#FFFFFF',pink:'#F577D0'});
+Object.assign(I,{food:'<path d="M3 11h18a9 9 0 0 1-5 8v1H8v-1a9 9 0 0 1-5-8ZM9 7.500c0-1.700 1-1.700 1-3.500M14 7.500c0-1.700 1-1.700 1-3.500"/>',bag:'<path d="M5 8h14l1 12H4zM9 11V7a3 3 0 0 1 6 0v4"/>',heart:'<path d="M12 20S4 15 4 9.500A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.500C20 15 12 20 12 20Z"/>',bus:'<path d="M5 5h14a1 1 0 0 1 1 1v11H4V6a1 1 0 0 1 1-1ZM4 12h16M12 5v7M7 17v2M17 17v2M7.500 14.700h.01M16.500 14.700h.01"/>',bolt:'<path d="M13 3 5 13.500h6L10 21l9-11h-6.500z"/>',flag:'<path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6"/>'});
 function cssVariables(theme='light'){
 const palette={...TOK.color.light,...TOK.color[theme]};
 return [...Object.entries(palette).map(([key,value])=>`--${key}:${value}`),

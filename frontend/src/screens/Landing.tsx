@@ -2,16 +2,42 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import { defaultAccount, money } from '../domain/model';
-import { Avatar, Balance, Button, Icon, Wordmark } from '../components/ui';
+import { Party } from '../components/Party';
+import { Playground, type Rider } from '../components/Playground';
+import { Avatar, Button, Icon, Wordmark } from '../components/ui';
 import { SoundToggle } from '../components/Character';
 import { defaultFeedback, playFeedback } from '../data/feedback';
+
+const friends: Rider[] = [
+  { id: 'imran', name: 'Imran', seed: 47, balance: 850000 },
+  { id: 'ali', name: 'Ali', seed: 11, balance: 500000, late: true },
+  { id: 'hira', name: 'Hira', seed: 63, balance: 150000 },
+  { id: 'bilal', name: 'Bilal', seed: 85, balance: -600000 },
+  { id: 'sara', name: 'Sara', seed: 29, balance: -300000 },
+];
 
 export function Landing() {
   const finance = useFinance(),
     navigate = useNavigate(),
-    [paid, setPaid] = useState(false),
+    [settled, setSettled] = useState<string[]>([]),
+    [party, setParty] = useState<Rider | null>(null),
     [selected, setSelected] = useState('cash');
   const page = useRef<HTMLDivElement>(null);
+  const riders = friends.filter((f) => !settled.includes(f.id)),
+    sum = (sign: number) =>
+      riders.reduce((total, r) => (r.balance * sign > 0 ? total + r.balance * sign : total), 0);
+  const settle = (friend: Rider) => {
+    const done = settled.includes(friend.id),
+      next = done ? settled.filter((id) => id !== friend.id) : [...settled, friend.id];
+    setSettled(next);
+    playFeedback(done ? 'undo' : 'settled', finance.data.feedback || defaultFeedback, friend.seed);
+    if (next.length === friends.length) setParty(friend);
+  };
+  useEffect(() => {
+    if (!party) return;
+    const timer = setTimeout(() => setParty(null), 2900);
+    return () => clearTimeout(timer);
+  }, [party]);
   useEffect(() => {
     if (
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -47,6 +73,7 @@ export function Landing() {
   };
   return (
     <div className="landing" ref={page}>
+      {party && <Party seed={party.seed} line="Everyone is settled" />}
       <header className="public-header">
         <Wordmark />
         <nav aria-label="Main navigation">
@@ -69,11 +96,10 @@ export function Landing() {
       <main>
         <section className="landing-opening">
           <div className="landing-intro">
-            <h1>
-              Your money.
-              <br />
-              <span>All together.</span>
-            </h1>
+            <h1>Keep it even.</h1>
+            <p className="landing-lead">
+              Hisaab remembers who owes you, who you owe, and where the month went.
+            </p>
             <div className="landing-actions">
               <Button icon="plus" onClick={start}>
                 Open Hisaab
@@ -91,46 +117,41 @@ export function Landing() {
             </div>
             <p className="landing-note">No account needed.</p>
           </div>
-          <div className="landing-stage">
+          <div className="toy">
             <SoundToggle compact />
-            <div className="stage-orbit orbit-one" aria-hidden="true">
-              Rs
-            </div>
-            <div className="stage-orbit orbit-two" aria-hidden="true">
-              <Icon name="check" size={30} />
-            </div>
-            <div className="review-simple-home">
-              <Balance get={paid ? 850000 : 1350000} owe={300000} interactive />
-            </div>
-            <button
-              className={`stage-repayment ${paid ? 'is-paid' : ''}`}
-              onClick={() => {
-                setPaid(!paid);
-                playFeedback(
-                  paid ? 'undo' : 'settled',
-                  finance.data.feedback || defaultFeedback,
-                  11,
+            <Playground
+              riders={riders}
+              get={sum(1)}
+              owe={sum(-1)}
+              note={
+                <span>
+                  {riders.length ? 'A sample. Tap a friend to settle up.' : 'Nobody owes anybody.'}
+                </span>
+              }
+              onRider={settle}
+            />
+            <div className="toy-friends" role="group" aria-label="Sample friends">
+              {friends.map((f) => {
+                const done = settled.includes(f.id);
+                return (
+                  <button key={f.id} aria-pressed={done} onClick={() => settle(f)}>
+                    <Avatar
+                      seed={f.seed}
+                      size={46}
+                      mood={done ? 'happy' : f.late ? 'worried' : 'ok'}
+                    />
+                    <b>{f.name}</b>
+                    <small>{done ? 'Settled' : money(Math.abs(f.balance))}</small>
+                  </button>
                 );
-              }}
-              aria-pressed={paid}
-            >
-              <Avatar seed={11} size={52} happy={paid} />
-              <span>
-                <b>{paid ? 'Ali paid you!' : 'Ali Raza'}</b>
-                <small>{paid ? 'All settled' : 'Rs 5,000 to go'}</small>
-              </span>
-              <span className="stage-pay-check">
-                <Icon name={paid ? 'check' : 'down'} />
-              </span>
-            </button>
-            <span className="stage-hint">{paid ? 'Tap to replay' : 'Sample · tap Ali'}</span>
+              })}
+            </div>
           </div>
         </section>
         <section className="landing-people" id="features">
           <div>
             <h2>
-              A face.
-              <br />A name.
+              A face. <br />A name.
               <br />
               <span>A clear balance.</span>
             </h2>
@@ -138,7 +159,7 @@ export function Landing() {
           </div>
           <div className="landing-person-stack">
             {[
-              { name: 'Ali Raza', seed: 11, amount: paid ? 0 : 500000 },
+              { name: 'Ali Raza', seed: 11, amount: settled.includes('ali') ? 0 : 500000 },
               { name: 'Sara Khan', seed: 29, amount: -300000 },
               { name: 'Zoya', seed: 101, amount: 0 },
             ].map((p, i) => (

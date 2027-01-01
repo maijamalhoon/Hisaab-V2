@@ -13,7 +13,7 @@ it('shows reconciled money summaries without repeating the people list', () => {
   render(
     <MemoryRouter>
       <FinanceProvider>
-        <Overview />
+        <Overview open={() => {}} />
       </FinanceProvider>
     </MemoryRouter>,
   );

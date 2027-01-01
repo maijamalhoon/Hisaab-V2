@@ -38,10 +38,31 @@ export function ActivityRows({ rows, open }: { rows: Activity[]; open: OpenRecor
               : { ...row, type, amount: String(row.a / 100) };
           return (
             <button key={`${type}-${row.id}`} className="review-row" onClick={() => open(draft)}>
-              <span className="review-icon-tile">
+              <span
+                className="category-tile"
+                style={
+                  {
+                    '--category-color': `var(--${
+                      isEntry(row)
+                        ? ['lent', 'received'].includes(row.k)
+                          ? 'get'
+                          : 'pink'
+                        : isSpending(row)
+                          ? categories[row.c].color
+                          : 'sky'
+                    })`,
+                  } as React.CSSProperties
+                }
+              >
                 <Icon
-                  name={isEntry(row) ? kinds[row.k].icon : isSpending(row) ? 'chart' : 'swap'}
-                  size={18}
+                  name={
+                    isEntry(row)
+                      ? kinds[row.k].icon
+                      : isSpending(row)
+                        ? categories[row.c].icon
+                        : 'swap'
+                  }
+                  size={20}
                 />
               </span>
               <span className="review-row-main">

@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFinance } from '../data/context';
 import { defaultFeedback, playFeedback } from '../data/feedback';
-import { Avatar, Icon } from './ui';
+import { Avatar, Icon, type Mood } from './ui';
 
 export function Character({
   seed = 7,
   size = 116,
   name = 'Hisaab',
   happy = false,
+  mood = happy ? 'happy' : 'ok',
 }: {
   seed?: number;
   size?: number;
   name?: string;
   happy?: boolean;
+  mood?: Mood;
 }) {
   const { data } = useFinance(),
     [reaction, setReaction] = useState(0),
@@ -36,7 +38,7 @@ export function Character({
       aria-label={`Say hi to ${name}`}
     >
       <span key={reaction} className="character-pose">
-        <Avatar seed={seed} size={size} happy={happy || !!reaction} />
+        <Avatar seed={seed} size={size} mood={reaction ? 'happy' : mood} />
       </span>
       {reaction > 0 && (
         <span className="character-bubble" aria-hidden="true">

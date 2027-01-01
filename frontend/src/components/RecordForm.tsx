@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { useFinance } from '../data/context';
 import { applyDraft, deleteRecord, type Draft } from '../domain/records';
 import {
@@ -6,12 +6,12 @@ import {
   personBalance,
   money,
   kinds,
-  categories,
+  dateLabel,
+  iso,
   today,
   type Kind,
-  type Category,
-  type AccountType,
 } from '../domain/model';
+import { AccountPick, CategoryPick, PersonPick, TypePick } from './Picks';
 import { Avatar, Button, Dialog, Icon } from './ui';
 
 export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () => void }) {
@@ -23,6 +23,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
     c: 'food',
     accountType: 'cash',
     seed: Math.floor(Math.random() * 1e8) + 1,
+    pid: data.people.length ? '' : 'new',
     ...initial,
   });
   const [dirty, setDirty] = useState(false),
@@ -33,9 +34,18 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
     setDirty(true);
     setError('');
   };
-  const title = draft.repayment
-    ? kinds[draft.k!].label
-    : `${draft.id ? 'Edit' : 'Add'} ${{ entry: 'entry', spending: 'spending', transfer: 'transfer', account: 'account', person: 'person' }[draft.type]}`;
+  const title =
+    draft.type === 'entry' && !draft.id
+      ? kinds[draft.k!].label
+      : `${draft.id ? 'Edit' : 'Add'} ${{ entry: 'entry', spending: 'spending', transfer: 'transfer', account: 'account', person: 'person' }[draft.type]}`;
+  const owed = draft.repayment && draft.pid ? Math.abs(personBalance(data, draft.pid)) : 0;
+  const plus = (rupees: number) =>
+    update({ amount: String(Math.round(((Number(draft.amount) || 0) + rupees) * 100) / 100) });
+  const dueIn = (days: number) => {
+    const date = new Date((draft.d || today()) + 'T00:00');
+    date.setDate(date.getDate() + days);
+    return iso(date);
+  };
   const financial = !['person', 'account'].includes(draft.type);
   let effect: { label: string; value: number }[] = [];
   try {
@@ -52,6 +62,18 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    if (draft.type === 'entry' && !draft.pid) {
+      setError('Choose who this is with.');
+      return;
+    }
+    if (draft.type === 'transfer' && !(draft.f && draft.t)) {
+      setError('Choose both accounts.');
+      return;
+    }
+    if (financial && !draft.d) {
+      setError('Choose a date.');
+      return;
+    }
     setBusy(true);
     try {
       save(applyDraft(data, draft), draft.id ? 'Updated' : 'Saved');
@@ -71,15 +93,51 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
       setError(e instanceof Error ? e.message : 'Couldn’t delete.');
     }
   };
-  const accountOptions = (
-    <>
-      <option value="">Unlinked</option>
-      {data.accts.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.name}
-        </option>
-      ))}
-    </>
+  const amount = draft.type !== 'person' && (
+    <div className={`amount-stage ${draft.type === 'entry' ? `is-${draft.k}` : ''}`}>
+      <label>
+        <span className={draft.type === 'account' ? '' : 'sr-only'}>
+          {draft.type === 'account' ? 'Opening balance' : 'Amount'}
+        </span>
+        <span className="amount-line">
+          <span aria-hidden="true">Rs</span>
+          <input
+            aria-label={draft.type === 'account' ? 'Opening balance' : 'Amount'}
+            inputMode="decimal"
+            autoComplete="off"
+            required
+            value={draft.amount || ''}
+            placeholder="0"
+            style={{ '--length': (draft.amount || '0').length } as CSSProperties}
+            onChange={(e) => update({ amount: e.target.value })}
+            data-autofocus={draft.type !== 'account' || undefined}
+          />
+        </span>
+      </label>
+      {draft.type !== 'account' && (
+        <div className="amount-quick">
+          {owed ? (
+            <>
+              <button type="button" onClick={() => update({ amount: String(owed / 100) })}>
+                All of it
+              </button>
+              <button
+                type="button"
+                onClick={() => update({ amount: String(Math.round(owed / 2) / 100) })}
+              >
+                Half
+              </button>
+            </>
+          ) : (
+            [100, 500, 1000, 5000].map((n) => (
+              <button key={n} type="button" onClick={() => plus(n)}>
+                +{n.toLocaleString('en-IN')}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
   );
   return (
     <Dialog title={title} onClose={onClose} dirty={dirty}>
@@ -115,26 +173,13 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                 ))}
               </fieldset>
             )}
-            {!draft.repayment && (
-              <label className="review-field">
-                Person
-                <select
-                  value={draft.pid || 'new'}
-                  onChange={(e) => update({ pid: e.target.value })}
-                >
-                  <option value="new">New person</option>
-                  {data.people.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
           </>
         )}
-        {(draft.type === 'person' ||
-          (draft.type === 'entry' && (!draft.pid || draft.pid === 'new'))) && (
+        {draft.type !== 'account' && amount}
+        {draft.type === 'entry' && !draft.repayment && (
+          <PersonPick data={data} value={draft.pid} onChange={(pid) => update({ pid })} />
+        )}
+        {(draft.type === 'person' || (draft.type === 'entry' && draft.pid === 'new')) && (
           <>
             <div className="avatar-choice">
               <Avatar seed={draft.seed} size={72} />
@@ -154,7 +199,6 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                 autoComplete="off"
                 value={draft.name || ''}
                 onChange={(e) => update({ name: e.target.value })}
-                autoFocus
               />
             </label>
             {draft.type === 'person' && (
@@ -176,122 +220,99 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                 autoFocus
               />
             </label>
-            <label className="review-field">
-              Type
-              <select
-                value={draft.accountType}
-                onChange={(e) => update({ accountType: e.target.value as AccountType })}
-              >
-                {['cash', 'bank', 'wallet', 'other'].map((type) => (
-                  <option key={type} value={type}>
-                    {type[0].toUpperCase() + type.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <TypePick
+              value={draft.accountType}
+              onChange={(accountType) => update({ accountType })}
+            />
+            {amount}
           </>
         )}
-        {draft.type !== 'person' && (
-          <label className="review-field">
-            {draft.type === 'account' ? 'Opening balance' : 'Amount'}
-            <span className="review-amount">
-              <span>Rs</span>
-              <input
-                aria-label={draft.type === 'account' ? 'Opening balance' : 'Amount'}
-                inputMode="decimal"
-                required
-                value={draft.amount || ''}
-                placeholder="0"
-                onChange={(e) => update({ amount: e.target.value })}
-                autoFocus={draft.type !== 'account' && !!draft.pid}
-              />
-            </span>
-          </label>
-        )}
         {draft.type === 'spending' && (
-          <label className="review-field">
-            Category
-            <select value={draft.c} onChange={(e) => update({ c: e.target.value as Category })}>
-              {Object.entries(categories).map(([id, c]) => (
-                <option key={id} value={id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CategoryPick value={draft.c} onChange={(c) => update({ c })} />
         )}
         {financial && (
           <>
             {draft.type === 'transfer' ? (
-              <div className="review-form-columns">
-                <label className="review-field">
-                  From
-                  <select
-                    required
-                    value={draft.f || ''}
-                    onChange={(e) => update({ f: e.target.value })}
-                  >
-                    <option value="" disabled>
-                      Choose account
-                    </option>
-                    {data.accts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="review-field">
-                  To
-                  <select
-                    required
-                    value={draft.t || ''}
-                    onChange={(e) => update({ t: e.target.value })}
-                  >
-                    <option value="" disabled>
-                      Choose account
-                    </option>
-                    {data.accts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            ) : (
-              <label className="review-field">
-                Account
-                <select value={draft.ac || ''} onChange={(e) => update({ ac: e.target.value })}>
-                  {accountOptions}
-                </select>
-              </label>
-            )}
-            <div className="review-form-columns">
-              <label className="review-field">
-                Date
-                <input
-                  required
-                  type="date"
-                  value={draft.d || ''}
-                  onChange={(e) => update({ d: e.target.value })}
+              <>
+                <AccountPick
+                  label="From"
+                  data={data}
+                  value={draft.f}
+                  onChange={(f) => update({ f, ...(f === draft.t ? { t: '' } : {}) })}
                 />
-              </label>
-              {draft.type === 'entry' && ['lent', 'borrowed'].includes(draft.k!) && (
-                <label className="review-field">
-                  Due <small>Optional</small>
+                <AccountPick
+                  label="To"
+                  data={data}
+                  value={draft.t}
+                  exclude={draft.f}
+                  onChange={(t) => update({ t })}
+                />
+              </>
+            ) : (
+              <AccountPick
+                label={
+                  draft.type === 'spending' || kinds[draft.k!].sign > 0 ? 'Paid from' : 'Went into'
+                }
+                data={data}
+                value={draft.ac}
+                optional
+                onChange={(ac) => update({ ac })}
+              />
+            )}
+            {draft.type === 'entry' && ['lent', 'borrowed'].includes(draft.k!) && (
+              <fieldset className="pick">
+                <legend>Due back</legend>
+                <div className="due-row">
+                  {(
+                    [
+                      ['No date', ''],
+                      ['In a week', dueIn(7)],
+                      ['In a month', dueIn(30)],
+                    ] as const
+                  ).map(([label, date]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="pick-chip"
+                      aria-pressed={(draft.due || '') === date}
+                      onClick={() => update({ due: date })}
+                    >
+                      {label}
+                    </button>
+                  ))}
                   <input
                     type="date"
+                    aria-label="Due date"
                     value={draft.due || ''}
                     onChange={(e) => update({ due: e.target.value })}
                   />
+                </div>
+              </fieldset>
+            )}
+            <details className="form-more" open={!!draft.id}>
+              <summary>
+                <Icon name="calendar" size={18} />
+                <span>
+                  {draft.d === today() ? 'Today' : draft.d ? dateLabel(draft.d) : 'No date'}
+                  {draft.n ? `, ${draft.n}` : ''}
+                </span>
+                <small>Date and note</small>
+              </summary>
+              <div>
+                <label className="review-field">
+                  Date
+                  <input
+                    type="date"
+                    value={draft.d || ''}
+                    onChange={(e) => update({ d: e.target.value })}
+                  />
                 </label>
-              )}
-            </div>
-            <label className="review-field">
-              Note <small>Optional</small>
-              <input value={draft.n || ''} onChange={(e) => update({ n: e.target.value })} />
-            </label>
+                <label className="review-field">
+                  Note
+                  <input value={draft.n || ''} onChange={(e) => update({ n: e.target.value })} />
+                </label>
+              </div>
+            </details>
           </>
         )}
         {effect.length > 0 && (
