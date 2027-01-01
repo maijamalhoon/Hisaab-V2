@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html}'],
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/(check|namoona)/],
           cleanupOutdatedCaches: true,
         },
         devOptions: { enabled: false },
