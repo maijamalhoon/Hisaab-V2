@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<title>Check</title>
+<!-- Only on the sample branch: shows pages at phone sizes side by side and measures them. Never merge to main. -->
+<style>
+  body { margin: 0; min-height: 100vh; background: #d9d6e2; font: 13px/1.45 monospace; }
+  pre { margin: 0; padding: 6px 12px; background: #fff; white-space: pre-wrap; }
+</style>
+<div id="host"></div>
+<pre id="report"></pre>
+<script>
+  // A closed shadow root keeps the frames out of the browser tool's page outline.
+  const shade = host.attachShadow({ mode: 'closed' })
+  shade.innerHTML = `<style>
+    main { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+    main div { overflow: hidden; flex: none; }
+    iframe { border: 0; background: #fff; display: block; transform-origin: 0 0; }
+  </style><main></main>`
+  // ?s=390x844~/#/app~t:Try the demo;w:500;dark|...   &z=0.6 shrinks   &m=1 measures   &wipe=1 empties storage first
+  if (location.search.includes('clean=1')) document.head.insertAdjacentHTML('beforeend', '<style>pre,vercel-live-feedback{display:none!important}body{overflow:hidden}</style>')
+  const q = new URLSearchParams(location.search), z = +q.get('z') || 1
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const lines = []
+  const say = (t) => { lines.push(t); report.textContent = lines.join('\n') }
+  const css = 'html{scrollbar-width:none;scroll-behavior:auto!important}vercel-live-feedback,.pwa-update{display:none!important}'
+  const shown = (n) => { const b = n.getBoundingClientRect(); return b.width > 1 && b.height > 1 && getComputedStyle(n).visibility !== 'hidden' }
+  const named = (n) => (n.getAttribute('aria-label') || n.textContent || '').trim().replace(/\s+/g, ' ')
+  function measure(doc, view) {
+    const scope = [...doc.querySelectorAll('dialog[open]')].pop() || doc.body
+    const edge = doc.documentElement.clientWidth, out = []
+    out.push(`width ${doc.documentElement.scrollWidth}/${edge}, height ${doc.documentElement.scrollHeight}, h1 ${doc.querySelectorAll('h1').length}`)
+    const small = [...scope.querySelectorAll('a,button,input:not([type=radio]),summary,label.pick-chip')].filter(shown)
+      .map((n) => [n, n.getBoundingClientRect()]).filter(([, b]) => b.height < 44 || b.width < 44)
+      .map(([n, b]) => `${named(n).slice(0, 16)} ${Math.round(b.width)}x${Math.round(b.height)}`)
+    if (small.length) out.push('small: ' + small.slice(0, 12).join(', '))
+    const tiny = new Set()
+    for (const n of scope.querySelectorAll('*')) {
+      if (![...n.childNodes].some((c) => c.nodeType === 3 && c.data.trim()) || !shown(n) || n.closest('.sr-only,.review-skip')) continue
+      const f = parseFloat(view.getComputedStyle(n).fontSize)
+      if (f < 12) tiny.add(`${n.textContent.trim().slice(0, 14)} ${f}px`)
+    }
+    if (tiny.size) out.push('tiny: ' + [...tiny].slice(0, 8).join(', '))
+    const body = doc.querySelector('dialog[open] .review-dialog-body')
+    if (body) { const d = body.closest('dialog'); out.push(`dialog ${Math.round(d.getBoundingClientRect().height)} high, body scrolls ${body.scrollHeight}/${body.clientHeight} dialog ${d.scrollHeight}/${d.clientHeight}`) }
+    const words = (doc.querySelector('dialog[open]') || doc.querySelector('main') || doc.body).innerText.split(/\s+/).length
+    out.push('words ' + words)
+    return out.join('\n   ')
+  }
+  async function run(spec) {
+    const [size, path, steps = ''] = spec.split('~'), [w, h] = size.split('x').map(Number)
+    const box = document.createElement('div'); box.style.cssText = `width:${w * z}px;height:${h * z}px`
+    const f = document.createElement('iframe'); f.width = w; f.height = h; f.style.transform = `scale(${z})`
+    f.src = path; box.append(f); shade.querySelector('main').append(box)
+    await new Promise((r) => (f.onload = r))
+    const doc = f.contentDocument, view = f.contentWindow
+    const st = doc.createElement('style'); st.textContent = css; doc.head.append(st)
+    await wait(900)
+    for (const step of steps.split(';').filter(Boolean)) {
+      const [k, ...rest] = step.split(':'), v = rest.join(':')
+      const top = [...doc.querySelectorAll('dialog[open]')].pop() || doc
+      let gap = 350
+      try {
+        if (k === 't') {
+          const all = [...top.querySelectorAll('button,a,summary,label')].filter(shown)
+          ;(all.find((n) => named(n) === v) || all.find((n) => named(n).startsWith(v)) || all.find((n) => named(n).includes(v))).click()
+        } else if (k === 'c') (top.querySelector(v) || doc.querySelector(v)).click()
+        else if (k === 'i') {
+          const at = v.indexOf('='), n = top.querySelector(v.slice(0, at))
+          Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, 'value').set.call(n, v.slice(at + 1))
+          n.dispatchEvent(new view.Event('input', { bubbles: true }))
+        } else if (k === 'd') {
+          const [a, b] = v.split('>').map((c) => { const r = doc.querySelector(c).getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 30)] })
+          const goal = doc.elementFromPoint(a[0], a[1])
+          const send = (type, x, y) => goal.dispatchEvent(new view.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }))
+          send('pointerdown', ...a)
+          for (let i = 1; i <= 10; i++) { await wait(16); send('pointermove', a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10) }
+          send('pointerup', ...b)
+        } else if (k === 'w') gap = +v
+        else if (k === 'y') view.scrollTo(0, +v)
+        else if (k === 'dy') { const d = top.querySelector('.review-dialog-body') || top; d.scrollTop = +v; top.scrollTop = +v }
+        else if (k === 'g') view.location.hash = v
+        else if (k === 'dark') doc.documentElement.dataset.theme = 'dark'
+        else if (k === 'js') say(`   ${String(view.eval(v))}`)
+      } catch (e) { say(`${size} ${step}: ${e.message}`) }
+      await wait(gap)
+    }
+    if (q.get('m')) say(`${size} ${steps.slice(-60)}\n   ${measure(doc, view)}`)
+  }
+  setTimeout(async () => {
+    if (q.get('wipe')) localStorage.clear()
+    await Promise.all(q.get('s').split('|').map(run))
+    say('ALL DONE')
+  }, 400)
+</script>
