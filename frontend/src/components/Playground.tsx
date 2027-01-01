@@ -22,7 +22,7 @@ function daylight(hour = new Date().getHours() + new Date().getMinutes() / 60) {
   const day = hour >= 6 && hour < 18,
     progress = (((hour - (day ? 6 : 18) + 24) % 24) / 12) % 1;
   // Keeps clear of the beam at dawn and dusk, when it stands lowest.
-  return { day, x: 8 + progress * 84, y: 42 - Math.sin(progress * Math.PI) * 28 };
+  return { day, x: 8 + progress * 84, y: 16 - Math.sin(progress * Math.PI) * 8 };
 }
 const owes = (r: Rider) =>
   r.balance > 0

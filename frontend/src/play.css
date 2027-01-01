@@ -1801,6 +1801,9 @@ body[data-review] .amount-line input:focus-visible {
 .review-main .review-due {
   font-size: 13px;
 }
+.people-screen .mobile-transfer {
+  margin-top: 16px;
+}
 .people-screen .review-row > button:first-child {
   min-height: 44px;
 }
