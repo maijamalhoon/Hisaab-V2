@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="robots" content="noindex" />
+<title>Hisaab: note phenko</title>
+<style>
+/*FONT*/
+:root {
+  --ink: #1b1235; --mute: #5f5486; --card: #fff; --soft: #ece5ff; --hill: #1b1235; --beam: #fff;
+  --lilac: #d1c7e6; --mango: #ffb020; --get: #0fbfa8; --owe: #ff5c7a; --blue: #2da8ff; --pink: #f577d0;
+  --orchid: #7c4dff; --pocket: #35254c; --stitch: #7f6aa3;
+  --sky: #7c4dff; --spring: cubic-bezier(.3,1.6,.5,1); --out: cubic-bezier(.2,.8,.2,1);
+}
+[data-sky='night'] { --sky: #2b1b5e; --hill: #130b27; --pocket: #33225f; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--sky); color: #fff; font: 500 16px/1.3 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -.01em; -webkit-user-select: none; user-select: none; }
+button, input { font: inherit; letter-spacing: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--mango); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#world { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: absolute; inset: 0 auto 0 50%; width: min(100%, 560px); transform: translateX(-50%); touch-action: none; }
+.orb { position: absolute; top: 76px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; background: var(--mango); }
+[data-sky='night'] .orb { background: none; box-shadow: inset -11px -3px 0 0 var(--mango); rotate: 20deg; }
+.star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--lilac); }
+[data-sky='day'] .star { display: none; }
+#hill { position: absolute; left: 50%; width: max(160vw, 900px); height: 1400px; transform: translateX(-50%); border-radius: 50% 50% 0 0 / 90px 90px 0 0; background: var(--hill); }
+
+header { position: absolute; z-index: 5; inset: max(14px, env(safe-area-inset-top)) 20px auto; display: flex; align-items: center; gap: 8px; }
+header b { margin-right: auto; font-size: 26px; font-weight: 800; letter-spacing: -.05em; }
+header b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; border-radius: 50%; background: var(--get); }
+.round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff26; }
+.round svg { display: block; }
+
+#sums { position: absolute; z-index: 1; top: 72px; left: 20px; right: 20px; display: flex; justify-content: space-between; }
+#sums div:last-child { text-align: right; }
+#sums span { font-size: 14px; color: #fff; }
+#sums strong { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+#sums .bump strong { animation: bump 420ms var(--spring); }
+@keyframes bump { 30% { transform: scale(1.12); } }
+
+#beam { position: absolute; z-index: 2; left: 0; top: 0; height: 11px; border-radius: 99px; background: var(--beam); }
+#pivot { position: absolute; z-index: 1; width: 60px; height: 48px; margin-left: -30px; background: var(--lilac); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.who { position: absolute; z-index: 3; left: 0; top: 0; touch-action: none; border-radius: 42%; will-change: transform; }
+.who svg { display: block; width: 100%; height: auto; pointer-events: none; overflow: visible; }
+.who .face { display: block; transform-origin: 50% 94%; transition: transform 180ms var(--spring); }
+.who.target .face { transform: scale(1.18); }
+.who.hit .face { animation: hit 420ms var(--out); }
+@keyframes hit { 25% { transform: scale(1.22, .76); } 60% { transform: scale(.92, 1.1); } }
+.who .hold { position: absolute; z-index: -1; right: -3px; top: -6px; width: 44%; height: 58%; border-radius: 4px; background: var(--note); transform: rotate(14deg) translateY(60%); opacity: 0; transition: transform 260ms var(--spring), opacity 120ms; }
+[data-mode='mile'] .who .hold { transform: rotate(14deg); opacity: 1; }
+.tag { position: absolute; z-index: 2; left: 0; top: 0; width: 84px; margin-left: -42px; text-align: center; font-size: 13px; line-height: 1.2; pointer-events: none; will-change: transform; }
+.tag b { display: block; font-weight: 700; }
+.tag span { font-variant-numeric: tabular-nums; }
+.tag.late span { padding: 0 7px 1px; border-radius: 9px; background: var(--mango); color: var(--ink); font-weight: 700; }
+.plus { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 3px dashed var(--lilac); border-radius: 46% 54% 50% 50%; }
+
+.kite { position: absolute; z-index: 1; width: 40px; height: 72px; margin: -24px 0 0 -20px; transform-origin: 50% 30%; animation: sway 5.5s ease-in-out infinite alternate; animation-delay: var(--wait); }
+.kite svg { display: block; overflow: visible; }
+.kite.spin svg { animation: loop 900ms var(--out); transform-origin: 50% 33%; }
+.kite.fly { animation: none; }
+@keyframes sway { from { transform: rotate(-9deg) translateX(-3px); } to { transform: rotate(8deg) translate(4px, -4px); } }
+@keyframes loop { 50% { transform: translateY(-26px) rotate(200deg); } to { transform: rotate(360deg); } }
+
+#say { position: absolute; z-index: 4; left: 16px; right: 16px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 16px; font-weight: 600; text-align: center; }
+#say p { min-width: 0; }
+#say.new p { animation: say 260ms var(--spring); }
+@keyframes say { from { opacity: 0; transform: translateY(10px); } }
+#say button { min-height: 44px; padding: 0 10px; font-weight: 700; color: var(--mango); white-space: nowrap; }
+
+#notes { position: absolute; z-index: 5; left: 16px; right: 16px; display: flex; justify-content: space-between; }
+.note { position: relative; width: 18.4%; height: 104px; touch-action: none; }
+.paper { position: absolute; inset: 0; border-radius: 9px; background: var(--note); color: var(--ink); transform-origin: 50% 80%; transition: transform 260ms var(--spring); box-shadow: 0 3px 0 #1b123526; }
+.paper::after { content: ''; position: absolute; inset: 5px; border: 1.5px solid #1b123540; border-radius: 6px; }
+.paper b { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-size: var(--fs, 19px); font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+.paper svg { position: absolute; left: 50%; top: 32px; width: 36px; margin-left: -18px; }
+.note:nth-child(odd) .paper { transform: rotate(-3deg); }
+.note:nth-child(even) .paper { transform: rotate(2.5deg) translateY(5px); }
+.note[aria-pressed='true'] .paper { transform: translateY(-26px) rotate(0) scale(1.06); }
+.note.gone .paper { opacity: 0; transform: translateY(70px); transition: none; }
+[data-mode='mile'] .note[aria-pressed='false'] .paper { background: var(--hill); color: #fff; box-shadow: inset 0 0 0 2px var(--note); }
+[data-mode='mile'] .note[aria-pressed='false'] .paper::after { border: 0; }
+[data-mode='mile'] .note[aria-pressed='false'] .paper svg { opacity: 0; }
+.note.nudge .paper { animation: nudge 1500ms var(--out); }
+@keyframes nudge { 25%, 55% { transform: translate(-6px, -44px) rotate(-12deg); } 40% { transform: translate(2px, -34px) rotate(6deg); } }
+.loose { position: absolute; z-index: 9; left: 0; top: 0; width: 66px; height: 96px; margin: -48px 0 0 -33px; pointer-events: none; will-change: transform; }
+.loose .paper { transform: none; transition: none; }
+.pop { position: absolute; z-index: 8; left: 0; top: 0; width: 120px; margin-left: -60px; text-align: center; font-size: 22px; font-weight: 800; pointer-events: none; animation: pop 900ms var(--out) forwards; }
+@keyframes pop { from { opacity: 0; translate: 0 10px; } 25% { opacity: 1; } to { opacity: 0; translate: 0 -56px; } }
+
+#pocket { position: absolute; z-index: 6; left: 10px; right: 10px; bottom: 0; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); border-radius: 12px 12px 0 0; background: var(--pocket); }
+#pocket::after { content: ''; position: absolute; inset: 7px 8px -4px; border: 2px dashed var(--stitch); border-radius: 7px 7px 0 0; pointer-events: none; }
+#pocket.gulp { animation: gulp 320ms var(--out); transform-origin: 50% 100%; }
+@keyframes gulp { 40% { transform: scaleY(1.07); } }
+.switch { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.switch button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; border-radius: 14px; font-weight: 700; color: #fff; }
+.switch button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+.cash { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-top: 4px; padding: 0 2px; font-size: 15px; color: var(--lilac); }
+.cash button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; }
+.cash b { color: #fff; font-size: 17px; font-variant-numeric: tabular-nums; }
+.cash span { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--stitch); }
+.bar { display: flex; gap: 3px; height: 30px; margin-top: 14px; }
+.bar i { min-width: 6px; border-radius: 7px; }
+#panel ul { max-height: min(46vh, 330px); margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; touch-action: pan-y; }
+#panel li { display: flex; align-items: center; gap: 12px; min-height: 46px; font-weight: 600; }
+#panel li > span:nth-child(2) { flex: 1; }
+#panel li small { display: block; font-size: 13px; font-weight: 500; }
+#panel li b { font-weight: 750; font-variant-numeric: tabular-nums; }
+.pic { display: grid; place-items: center; width: 34px; }
+.pic i { width: 16px; height: 16px; border-radius: 5px; }
+.pic svg { width: 34px; height: 34px; }
+#panel .big svg { width: 54px; height: 54px; }
+.got { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 8px; font-size: 17px; font-weight: 700; }
+.got i svg { display: block; width: 42px; height: 42px; }
+#panel .line { font-size: 20px; }
+#panel button:disabled { opacity: .4; }
+
+#panel { position: absolute; z-index: 12; left: 10px; right: 10px; bottom: 0; padding: 16px 18px max(18px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--card); color: var(--ink); transform: translateY(105%); visibility: hidden; transition: transform 300ms var(--out), visibility 0s 300ms; }
+#panel.open { transform: none; visibility: visible; transition: transform 300ms var(--out); }
+#panel .head { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+#panel .head > span:nth-child(2) { flex: 1; min-width: 0; }
+#panel h2 { font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
+#panel small { font-size: 15px; color: var(--mute); }
+#panel .head svg { display: block; }
+#panel .x { background: var(--soft); flex: none; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.acts button, .chips button { min-height: 50px; padding: 0 14px; border-radius: 16px; background: var(--soft); font-weight: 700; }
+.acts .main { background: var(--get); }
+.acts .wide { grid-column: 1 / -1; }
+.acts .dark { background: var(--ink); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chips button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.msg { min-height: 96px; margin-top: 12px; padding: 14px 16px; border-radius: 4px 18px 18px 18px; background: #e7f6f1; font-size: 16px; line-height: 1.4; }
+.field { width: 100%; height: 58px; margin-top: 12px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--soft); font-size: 24px; font-weight: 700; user-select: text; -webkit-user-select: text; }
+
+.sign { position: absolute; z-index: 10; left: 50%; padding: 12px 22px 14px; border-radius: 22px 22px 22px 6px; background: var(--mango); color: var(--ink); text-align: center; white-space: nowrap; pointer-events: none; animation: sign 2100ms var(--spring) forwards; }
+.sign b { display: block; font-size: 28px; font-weight: 800; letter-spacing: -.045em; }
+@keyframes sign { from { transform: translateX(-50%) scale(.5) rotate(6deg); opacity: 0; } 18%, 86% { transform: translateX(-50%) rotate(-3deg); opacity: 1; } to { transform: translateX(-50%) translateY(-18px) rotate(-3deg); opacity: 0; } }
+.bit { position: absolute; z-index: 9; width: 9px; height: 15px; border-radius: 2px; pointer-events: none; animation: bit 1200ms var(--wait) var(--out) both; }
+@keyframes bit { from { transform: none; opacity: 1; } 70% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+#arc { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+#arc path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .1 13; opacity: 0; }
+#arc.show path { animation: arc 1900ms linear; }
+@keyframes arc { 15%, 75% { opacity: 1; } to { opacity: 0; stroke-dashoffset: -80; } }
+@media (max-height: 700px) {
+  #sums { top: 62px; } #sums strong { font-size: 25px; } .orb { top: 66px; width: 32px; height: 32px; }
+  #pocket { padding-top: 10px; } .cash { margin-top: 0; } .switch button { min-height: 44px; } #say { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .pop, .sign { display: none; } }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="hill"></div>
+  <main id="stage" data-mode="diye">
+    <h1 class="sr">Hisaab ka namoona: note phenk kar hisaab likhna</h1>
+    <i class="orb" aria-hidden="true"></i>
+    <header>
+      <b>Hisaab<i></i></b>
+      <button class="round" id="again" aria-label="Shuru se"></button>
+      <button class="round" id="sound" aria-label="Awaz" aria-pressed="false"></button>
+    </header>
+    <div id="sums">
+      <div><span>Lena hai</span><strong id="lena"></strong></div>
+      <div><span>Dena hai</span><strong id="dena"></strong></div>
+    </div>
+    <div id="sky"></div>
+    <i id="pivot" aria-hidden="true"></i>
+    <i id="beam" aria-hidden="true"></i>
+    <div id="folk"></div>
+    <svg id="arc" aria-hidden="true"><path /></svg>
+    <div id="say" role="status"></div>
+    <div id="notes"></div>
+    <div id="pocket">
+      <div class="switch">
+        <button data-mode-to="diye"></button>
+        <button data-mode-to="mile"></button>
+      </div>
+      <div class="cash"><button id="where"><b id="cash"></b><span>Paisa kahan hai?</span></button><button id="when"><span>Kab gaya?</span></button></div>
+    </div>
+    <section id="panel" aria-label="Tafseel"></section>
+  </main>
+</div>
+<script>
+/*AVATARS*/
+</script>
+<script>
+'use strict'
+const $ = (s) => document.querySelector(s), el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html) n.innerHTML = html; return n }
+const { av, parts, PAL } = window.HisaabAvatars
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const fmt = (n) => Math.abs(n).toLocaleString('en-IN')
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const icon = (d, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`
+const I = { up: 'M12 20V5M5 12l7-7 7 7', down: 'M12 4v15M5 12l7 7 7-7', x: 'M6 6l12 12M18 6 6 18', again: 'M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5', on: 'M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8M18 4a11 11 0 0 1 0 16', off: 'M11 4 5 9H2v6h3l6 5zM16 9l6 6M22 9l-6 6' }
+
+/* ---------- Made-up data ---------- */
+const start = () => ({
+  cash: 19500,
+  people: [
+    { id: 'imran', name: 'Imran', seed: 47, b: 8500 },
+    { id: 'ali', name: 'Ali', seed: 11, b: 5000, late: 2 },
+    { id: 'hira', name: 'Hira', seed: 63, b: 1500 },
+    { id: 'sara', name: 'Sara', seed: 29, b: -3000 },
+    { id: 'zoya', name: 'Zoya', seed: 101, b: 0 },
+    { id: 'bilal', name: 'Bilal', seed: 85, b: 0 },
+  ],
+  places: {
+    kharcha: { name: 'Kharcha', b: 0, items: { Petrol: 1500, Khana: 1900, Bill: 900 } },
+    gullak: { name: 'Gullak', b: 0, items: { Committee: 15000, Karobar: 10000 } },
+  },
+  bank: 94700, came: { Salary: 45000 },
+  log: [
+    { ago: 1, id: 'kharcha', text: 'Khana', a: -850 }, { ago: 2, id: 'hira', text: 'Hira ko udhaar diya', a: -1500 },
+    { ago: 4, id: 'gullak', text: 'Committee mein dala', a: -5000 }, { ago: 6, id: 'sara', text: 'Sara se udhaar liya', a: 3000 },
+    { ago: 12, id: 'ali', text: 'Ali ko udhaar diya', a: -5000 }, { ago: 20, id: 'imran', text: 'Imran ko udhaar diya', a: -8500 },
+  ],
+  kites: [{ name: 'Zoya', seed: 101, a: 2000, days: 4 }, { name: 'Bilal', seed: 85, a: 1200, days: 9 }, { name: 'Imran', seed: 47, a: 600, days: 2 }],
+})
+let S = start(), mode = 'diye', picked = null, last = null, custom = 0, mile = 1000, touched = false
+const look = new Map() // id -> what is on screen for this person
+const person = (id) => S.people.find((p) => p.id === id), place = (id) => S.places[id]
+const all = (o) => Object.values(o).reduce((t, n) => t + n, 0)
+const colour = { 100: 'var(--owe)', 500: 'var(--get)', 1000: 'var(--blue)', 5000: 'var(--mango)' }
+const tone = (v) => colour[v] || '#fff'
+
+/* ---------- Sound, off until asked ---------- */
+let audio = null, loud = false
+function tune(list, type = 'triangle', gain = 0.12) {
+  if (!loud) return
+  audio ??= new AudioContext()
+  const t0 = audio.currentTime + 0.01
+  for (const [f, at, len, to] of list) {
+    const o = audio.createOscillator(), g = audio.createGain()
+    o.type = type; o.frequency.setValueAtTime(f, t0 + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + len)
+    g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(gain, t0 + at + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t0 + at + len)
+    o.connect(g).connect(audio.destination); o.start(t0 + at); o.stop(t0 + at + len + 0.02)
+  }
+}
+const sfx = {
+  lift: () => tune([[420, 0, 0.07, 620]]), fly: () => tune([[300, 0, 0.2, 900]], 'sine', 0.05),
+  land: (v) => tune([[150 + Math.min(v, 5000) / 50, 0, 0.16, 90], [520, 0.05, 0.12, 760]]),
+  pocket: () => tune([[240, 0, 0.1, 120], [680, 0.07, 0.1]]),
+  even: () => tune([[523, 0, 0.16], [659, 0.1, 0.16], [784, 0.2, 0.18], [1047, 0.3, 0.34]]), hey: (s) => tune([[330 + (s % 5) * 40, 0, 0.09, 420], [480, 0.09, 0.1, 380]]),
+}
+const buzz = (ms) => { if (loud) navigator.vibrate?.(ms) }
+
+/* ---------- Layout ---------- */
+const stage = $('#stage'), folk = $('#folk'), beam = $('#beam'), notesRow = $('#notes')
+let W = 390, H = 844, cx = 195, beamY = 400, L = 170, benchY = 520, R = null
+function layout() {
+  R = stage.getBoundingClientRect(); W = R.width; H = R.height; cx = W / 2; L = W / 2 - 22
+  const pocketH = $('#pocket').offsetHeight, top = H - pocketH - 66
+  notesRow.style.top = top + 'px'
+  const sayH = $('#say').offsetHeight
+  $('#say').style.top = top - sayH - 30 + 'px'
+  const hill = Math.round(Math.max(H * 0.46, Math.min(H * 0.54, top - sayH - 30 - 118)))
+  beamY = hill - 40; benchY = top - sayH - 36 - 22
+  $('#hill').style.top = hill + 'px'
+  $('#pivot').style.cssText = `left:${cx}px;top:${beamY}px`
+  beam.style.width = L * 2 + 'px'
+  placeKites(); wake()
+}
+
+/* ---------- People on the beam and on the bench ---------- */
+let angle = 0, spin = 0
+const target = () => { const g = sum(1), o = sum(-1); return ((o - g) / Math.max(g, o, 1)) * 8.5 }
+const sum = (sign) => S.people.reduce((t, p) => t + Math.max(0, p.b * sign), 0)
+function seats() {
+  const heavy = Math.max(1, ...S.people.map((p) => Math.abs(p.b))), out = new Map()
+  for (const sign of [1, -1]) {
+    const side = S.people.filter((p) => p.b * sign > 0).sort((a, b) => Math.abs(b.b) - Math.abs(a.b))
+    const step = (L - 30) / Math.max(3, side.length)
+    side.forEach((p, i) => out.set(p.id, { on: true, d: -sign * (L - step / 2 - 2 - i * step), size: Math.min(step * 1.3, 84) * (0.74 + 0.26 * Math.sqrt(Math.abs(p.b) / heavy)) }))
+  }
+  const bench = [{ id: 'kharcha' }, { id: 'gullak' }, ...S.people.filter((p) => !p.b), { id: 'naya' }], gap = Math.min(82, (W - 24) / bench.length)
+  bench.forEach((p, i) => out.set(p.id, { on: false, x: cx + (i - (bench.length - 1) / 2) * gap, size: Math.min(place(p.id) ? 54 : 46, gap - 8) }))
+  return out
+}
+function home(v) {
+  const s = v.seat
+  if (!s.on) return { x: s.x, y: benchY, r: 0 }
+  const a = (angle * Math.PI) / 180
+  return { x: cx + s.d * Math.cos(a), y: beamY + s.d * Math.sin(a) - 1, r: angle }
+}
+function draw() {
+  const seat = seats()
+  for (const [id, s] of seat) {
+    let v = look.get(id)
+    const p = person(id)
+    if (!v) {
+      const node = el('button', 'who'), tag = el('div', 'tag')
+      node.dataset.id = id
+      folk.append(node, tag)
+      v = { id, node, tag, seat: s, ox: 0, oy: 0, vx: 0, vy: 0, rot: 0, vr: 0, mood: '', size: s.size }
+      look.set(id, v)
+    } else if (v.seat.on !== s.on || Math.abs((v.seat.d ?? v.seat.x) - (s.d ?? s.x)) > 2) {
+      // The seat changed: keep the person where they are and let them hop over.
+      const was = home(v), old = { x: was.x + v.ox, y: was.y + v.oy }
+      v.seat = s
+      const now = home(v)
+      if (!v.held) hop(v, old.x - now.x, old.y - now.y, s.on)
+    } else v.seat = s
+    if (id === 'naya') {
+      v.node.innerHTML = `<span class="face"><span class="plus">${icon('M12 5v14M5 12h14')}</span></span>`
+      v.node.setAttribute('aria-label', 'Naya dost'); v.tag.innerHTML = '<b>Naya</b>'
+    } else if (place(id)) {
+      const earn = id === 'kharcha' && mode === 'mile', t = earn ? all(S.came) : all(place(id).items), name = earn ? 'Kamai' : place(id).name
+      v.tag.innerHTML = `<b>${name}</b><span>${fmt(t)}</span>`; v.node.setAttribute('aria-label', `${name}, ${fmt(t)}`); face(v)
+    } else {
+      v.tag.innerHTML = `<b>${esc(p.name)}</b>${p.b ? `<span>${fmt(p.b)}</span>` : ''}`
+      v.tag.classList.toggle('late', !!(p.late && p.b > 0))
+      v.node.setAttribute('aria-label', p.b > 0 ? `${p.name} se ${fmt(p.b)} lena hai` : p.b < 0 ? `${p.name} ko ${fmt(p.b)} dena hai` : `${p.name}, hisaab barabar`)
+      face(v)
+    }
+  }
+  for (const [id, v] of look) if (!seat.has(id)) { v.node.remove(); v.tag.remove(); look.delete(id) }
+  const put = (id, n) => { const t = `${fmt(n)}`, box = $(id); if (box.textContent && box.textContent !== t) { const w = box.parentElement; w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump') } box.textContent = t }
+  put('#lena', sum(1)); put('#dena', sum(-1))
+  $('#cash').textContent = 'Rs ' + (S.cash < 0 ? '−' : '') + fmt(S.cash)
+  wake()
+}
+function face(v, mood) {
+  const p = person(v.id)
+  if (place(v.id)) {
+    const m = mood === 'happy' || v.glad > performance.now(), key = mode + m
+    if (v.mood !== key) { v.mood = key; v.node.innerHTML = `<span class="face">${thing(v.id === 'kharcha' && mode === 'mile' ? 'kamai' : v.id, m)}</span>` }
+    return
+  }
+  if (!p) return
+  const m = mood || (v.held ? 'worried' : v.glad > performance.now() ? 'happy' : p.late && p.b > 0 ? 'worried' : 'ok'), key = m + p.seed + mile
+  if (v.mood === key) return
+  v.mood = key
+  v.node.innerHTML = `<span class="face">${av(p.seed, 60, m)}</span><i class="hold" style="--note:${tone(mile)}"></i>`
+}
+// Three places with faces: a shopping bag, a clay gullak and a pay envelope.
+function thing(id, happy) {
+  const eyes = (y) => happy ? `<path d="M33 ${y}q5-7 10 0M57 ${y}q5-7 10 0" fill="none" stroke="#1B1235" stroke-width="4" stroke-linecap="round"/><path d="M40 ${y + 9}h20q-2 12-10 12t-10-12z" fill="#1B1235"/>` : `<circle cx="38" cy="${y}" r="4.500" fill="#1B1235"/><circle cx="62" cy="${y}" r="4.500" fill="#1B1235"/><path d="M42 ${y + 11}q8 7 16 0" fill="none" stroke="#1B1235" stroke-width="4" stroke-linecap="round"/>`
+  const art = {
+    kharcha: `<path d="M34 34V22a16 16 0 0 1 32 0v12" fill="none" stroke="#FFC8A0" stroke-width="7" stroke-linecap="round"/><path d="M14 30h72l8 58a7 7 0 0 1-7 8H13a7 7 0 0 1-7-8z" fill="#FF8A3D"/>${eyes(56)}`,
+    gullak: `<path d="M36 12h28v10c20 6 32 20 32 38 0 24-20 36-46 36S4 84 4 60c0-18 12-32 32-38z" fill="#C98257"/><path d="M12 42q38 13 76 0" fill="none" stroke="#F2C9A5" stroke-width="6" stroke-linecap="round"/><path d="M39 16h22" stroke="#1B1235" stroke-width="5" stroke-linecap="round"/>${eyes(64)}`,
+    kamai: `<rect x="5" y="22" width="90" height="74" rx="12" fill="#0FBFA8"/><path d="M8 27 50 56 92 27" fill="none" stroke="#8FE8DB" stroke-width="6" stroke-linejoin="round"/>${eyes(68)}`,
+  }[id]
+  return `<svg viewBox="-2 -2 104 100" aria-hidden="true">${art}</svg>`
+}
+function glad(v, ms = 1100) { v.glad = performance.now() + ms; face(v); setTimeout(() => face(v), ms + 30) }
+function hop(v, x, y, kick) {
+  if (calm) { v.ox = v.oy = 0; return }
+  v.tween = { x, y, t: 0, high: 60 + Math.abs(x) * 0.16, kick }; v.ox = x; v.oy = y
+}
+
+/* ---------- Movement: one loop that sleeps when everything is still ---------- */
+let running = false, before = 0
+const flying = new Set()
+function wake() { if (!running) { running = true; before = performance.now(); requestAnimationFrame(frame) } }
+function frame(now) {
+  const dt = Math.min(0.032, (now - before) / 1000 || 0.016); before = now
+  let busy = false
+  const to = target()
+  if (calm) angle = to
+  else {
+    spin += ((to - angle) * 62 - spin * 5.2) * dt; angle += spin * dt
+    if (Math.abs(angle) > 15) { angle = 15 * Math.sign(angle); spin *= -0.3 }
+    if (Math.abs(spin) > 0.05 || Math.abs(to - angle) > 0.03) busy = true; else { angle = to; spin = 0 }
+  }
+  beam.style.transform = `translate(${cx - L}px, ${beamY}px) rotate(${angle}deg)`
+  for (const v of look.values()) {
+    v.size += (v.seat.size - v.size) * (calm ? 1 : Math.min(1, dt * 9))
+    if (Math.abs(v.size - v.seat.size) > 0.2) busy = true
+    if (v.held) busy = true
+    else if (v.tween) {
+      const w = v.tween; w.t = Math.min(1, w.t + dt / 0.56); busy = true
+      const e = w.t * w.t * (3 - 2 * w.t)
+      v.ox = w.x * (1 - e); v.oy = w.y * (1 - e) - 4 * w.high * w.t * (1 - w.t); v.rot = Math.sin(w.t * Math.PI * 2) * 14
+      if (w.t === 1) { v.tween = null; v.ox = v.oy = v.rot = 0; squash(v); if (w.kick) spin += Math.sign(v.seat.d) * 26 }
+    } else if (v.oy || v.vy || v.ox || v.vx || v.rot) {
+      busy = true
+      v.vy += 2300 * dt; v.oy += v.vy * dt
+      v.vx += (-90 * v.ox - 13 * v.vx) * dt; v.ox += v.vx * dt
+      v.vr += (-120 * v.rot - 9 * v.vr) * dt; v.rot += v.vr * dt
+      if (v.oy >= 0) {
+        const hard = v.vy
+        v.oy = 0
+        if (hard > 330) { squash(v); if (v.seat.on) spin += Math.sign(v.seat.d) * Math.min(46, hard * 0.045) }
+        v.vy = hard > 190 ? -hard * 0.3 : 0
+        if (!v.vy && Math.abs(v.ox) < 0.6 && Math.abs(v.vx) < 8 && Math.abs(v.rot) < 0.6) v.ox = v.vx = v.rot = v.vr = 0
+      }
+    }
+    const h = home(v), s = v.size
+    v.at = { x: h.x + v.ox, y: h.y + v.oy - s * 0.5 }
+    v.node.style.width = s + 'px'
+    v.node.style.transform = `translate(${h.x + v.ox - s / 2}px, ${h.y + v.oy - s}px) rotate(${h.r + v.rot}deg)`
+    v.node.style.zIndex = v.held ? 9 : 3
+    const a = (h.r * Math.PI) / 180, drop = v.seat.on ? 17 : 3
+    v.tag.style.transform = `translate(${h.x - Math.sin(a) * drop}px, ${h.y + Math.cos(a) * drop}px) rotate(${h.r}deg)`
+  }
+  for (const f of flying) {
+    busy = true
+    f.t = Math.min(1, f.t + dt / (calm ? 0.01 : f.time))
+    const end = f.to(), e = f.t, x = f.x + (end.x - f.x) * e, y = f.y + (end.y - f.y) * e - 4 * f.high * e * (1 - e)
+    f.node.style.transform = `translate(${x}px, ${y}px) rotate(${f.r + f.turn * e}deg) scale(${f.s + ((f.end ?? 0.5) - f.s) * e})`
+    if (f.t === 1) { flying.delete(f); if (!f.keep) f.node.remove(); f.done() }
+  }
+  if (busy) requestAnimationFrame(frame); else running = false
+}
+function squash(v) { v.node.classList.remove('hit'); void v.node.offsetWidth; v.node.classList.add('hit') }
+function kick(v, value) {
+  if (calm) return
+  const side = v.seat.on ? Math.sign(v.seat.d) : 0, force = 0.55 + Math.min(1, value / 5000) * 0.75
+  spin += side * 78 * force; squash(v)
+  for (const o of look.values()) if (o.seat.on && !o.held && !o.tween && Math.sign(o.seat.d) === -side) { o.vy = -430 * force * (0.55 + Math.abs(o.seat.d) / L / 2); o.vr = (Math.random() - 0.5) * 240; o.oy = -1 }
+  wake()
+}
+
+/* ---------- Notes ---------- */
+const grin = (open) => `<svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#1B1235"><circle cx="11" cy="9" r="2.800"/><circle cx="29" cy="9" r="2.800"/>${open ? '<ellipse cx="20" cy="20" rx="5" ry="6"/>' : ''}</g>${open ? '' : '<path d="M11 17q9 9 18 0" fill="none" stroke="#1B1235" stroke-width="2.800" stroke-linecap="round"/>'}</svg>`
+const pen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h3.500L18 9.500 14.500 6 5 15.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+const paper = (v, open) => `<span class="paper" style="--note:${tone(v)};--fs:${v > 99999 ? 13 : v > 9999 ? 15 : 19}px"><b>${v ? fmt(v) : 'Likho'}</b>${v ? grin(open) : pen}</span>`
+const values = () => [100, 500, 1000, 5000, custom]
+function drawNotes() {
+  notesRow.innerHTML = ''
+  values().forEach((v, i) => {
+    const n = el('button', 'note', paper(v))
+    n.dataset.i = i; n.style.setProperty('--note', tone(v))
+    n.setAttribute('aria-pressed', mode === 'mile' ? v === mile && v > 0 : picked === i)
+    n.setAttribute('aria-label', v ? `${fmt(v)} ka note` : 'Likho ya bolo')
+    notesRow.append(n)
+  })
+}
+function loose(v, open = true) { const n = el('div', 'loose', paper(v, open)); stage.append(n); return n }
+function pop(at, text) { const n = el('div', 'pop', text); n.style.transform = `translate(${at.x}px, ${at.y - 58}px)`; stage.append(n); setTimeout(() => n.remove(), 950) }
+
+/* ---------- Writing the record ---------- */
+function newcomer(name) {
+  const p = { id: 'n' + Date.now(), name: name || 'Naya dost', seed: Math.floor(Math.random() * 1e6) + 1, b: 0, fresh: !name }
+  S.people.push(p); draw()
+  const v = look.get(p.id), plus = look.get('naya')
+  v.ox = plus.at.x - home(v).x; return v
+}
+const verb = (id, a, how, why, back, whole) => {
+  const n = esc(person(id)?.name || ''), x = fmt(a)
+  if (id === 'kharcha') return how === 'diye' ? `${why ? `${why} par ` : ''}${x} kharch` : `${why ? `${why} se ` : ''}${x} kamai aayi`
+  if (id === 'gullak') return how === 'diye' ? `${x} ${why ? `${why} mein` : 'gullak mein'} lagaya` : `${x} ${why ? `${why} se` : 'gullak se'} nikala`
+  const w = whole ? 'pura ' : ''
+  return how === 'diye' ? (back ? `${n} ko ${w}${x} wapas diya` : `${n} ko ${x} udhaar diya`) : back ? `${n} se ${w}${x} wapas mila` : `${n} se ${x} udhaar liya`
+}
+function apply(id, a, how, why = '') {
+  const p = person(id), box = place(id), sign = how === 'diye' ? 1 : -1, was = p ? p.b : 0, back = was * sign < 0
+  if (back) a = Math.min(a, Math.abs(was)) // Paying back never goes past zero.
+  if (id === 'gullak' && sign < 0) a = Math.min(a, all(box.items))
+  const now = performance.now(), same = last && last.id === id && last.how === how && last.back === back && now - last.at < 4000 && (!p || p.b)
+  if (same) { last.a += a; last.at = now; why ||= last.why } else last = { id, how, back, a, at: now, why: '', snap: structuredClone(S) }
+  if (p) { p.b += sign * a; if (!p.b) p.late = 0 }
+  last.was = was; S.cash -= sign * a
+  if (same) S.log.shift()
+  S.log.unshift({ ago: 0, id, a: -sign * last.a, text: '' })
+  if (box) file(why || 'Baqi', same && !why ? a : last.a, last.why !== why && same)
+  else last.why = why
+  tell(); return { a, even: back && p && !p.b && was }
+}
+// Puts an amount for a place under its name, moving it when the name is chosen afterwards.
+function file(why, a) {
+  const earn = last.id === 'kharcha' && last.how === 'mile', out = last.id === 'gullak' && last.how === 'mile', from = structuredClone(earn ? last.snap.came : last.snap.places[last.id].items)
+  if (out) { let left = last.a; if (from[why]) { const t = Math.min(left, from[why]); from[why] -= t; left -= t } for (const k in from) { const t = Math.min(left, from[k]); from[k] -= t; left -= t } }
+  else from[why] = (from[why] || 0) + last.a
+  if (earn) S.came = from; else S.places[last.id].items = from
+  last.why = why === 'Baqi' ? '' : why
+}
+function tell() {
+  const l = last, whole = l.back && !person(l.id)?.b, line = verb(l.id, l.a, l.how, l.why, l.back, whole)
+  S.log[0].text = line.replace(fmt(l.a) + ' ', '')
+  say(line, whole ? [['Undo', undo]] : [...(l.why ? [] : [[l.id === 'gullak' && l.how === 'diye' ? 'Kahan?' : l.how === 'mile' && place(l.id) ? 'Kahan se?' : 'Kis liye?', () => why(l.id)]]), ['Undo', undo]])
+}
+function undo() {
+  if (!last) return
+  S = last.snap; last = null
+  closePanel(); draw(); placeKites(); say('Wapas ho gaya, jaisa pehle tha'); sfx.lift()
+}
+function give(v, value, from, why) {
+  if (v.id === 'naya') v = newcomer()
+  const n = loose(value); sfx.fly()
+  flying.add({ node: n, x: from.x, y: from.y, r: from.r || 0, s: 1, t: 0, time: 0.34 + Math.hypot(from.x - v.at?.x || 0, from.y - (v.at?.y || 0)) / 2200, high: 46, turn: 200, to: () => v.at || home(v), done: () => landed(v, value, why) })
+  wake()
+}
+function landed(v, value, why) {
+  const p = person(v.id)
+  if (!p && !place(v.id)) return
+  const first = p && !p.b, { a, even } = apply(v.id, value, 'diye', why)
+  glad(v); sfx.land(value); buzz(14); pop(v.at, fmt(a))
+  if (first) { draw(); setTimeout(() => kick(v, value), 560) } else { kick(v, value); draw() }
+  if (even) barabar(v, Math.abs(even))
+  if (p?.fresh && !p.asked) { p.asked = true; setTimeout(() => naming(p.id), 700) }
+}
+function take(v, value, from, why) {
+  let p = person(v.id)
+  if (v.id === 'naya') { v = newcomer(); p = person(v.id) }
+  const { a, even } = apply(v.id, value, 'mile', why), at = from || v.at || home(v), n = loose(value); sfx.fly(); glad(v, 700); squash(v)
+  flying.add({ node: n, x: at.x, y: at.y, r: 0, s: from ? 1 : 0.5, end: 0.8, t: 0, time: 0.42, high: from ? 6 : 60, turn: from ? 20 : -170, to: () => ({ x: cx, y: H - $('#pocket').offsetHeight + 20 }), done: () => { sfx.pocket(); buzz(10); const k = $('#pocket'); k.classList.remove('gulp'); void k.offsetWidth; k.classList.add('gulp') } })
+  pop({ x: at.x, y: at.y }, '−' + fmt(a)); draw()
+  if (!calm && v.seat.on && !v.tween) { v.vy = -300; v.oy = -1; spin -= Math.sign(v.seat.d) * 30 }
+  if (even) barabar(v, Math.abs(even))
+  if (p?.fresh && !p.asked) { p.asked = true; setTimeout(() => naming(p.id), 700) }
+}
+
+/* ---------- Even: the person steps off and a kite goes up ---------- */
+const kiteArt = (seed) => { const [a, b] = PAL[parts(seed).c]; return `<svg viewBox="0 0 40 72" width="40" height="72" aria-hidden="true"><path d="M20 0 38 24 20 50 2 24z" fill="${a}"/><path d="M20 0 38 24H2z" fill="${b}"/><path d="M20 0v50M2 24h36" stroke="#1B1235" stroke-opacity=".35" stroke-width="1.500"/><circle cx="14" cy="21" r="2.200" fill="#1B1235"/><circle cx="26" cy="21" r="2.200" fill="#1B1235"/><path d="M14 28q6 6 12 0" fill="none" stroke="#1B1235" stroke-width="2.200" stroke-linecap="round"/><path d="M20 50q-7 6 0 11t0 11" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/><path d="m15 57 5 2-5 3zM25 57l-5 2 5 3z" fill="${b}"/></svg>` }
+const spots = [[0.16, 0.34], [0.83, 0.3], [0.5, 0.42], [0.31, 0.62], [0.69, 0.66], [0.1, 0.8], [0.9, 0.74], [0.5, 0.84], [0.28, 0.16], [0.7, 0.12]]
+function spot(i) { const top = 128, room = Math.max(40, beamY - 128 - 96), [x, y] = spots[i % spots.length]; return { x: x * W, y: top + y * room } }
+function placeKites() {
+  const sky = $('#sky'); sky.innerHTML = ''
+  S.kites.slice(-spots.length).forEach((k, i) => {
+    const n = el('button', 'kite', kiteArt(k.seed)), at = spot(i)
+    n.style.cssText = `left:${at.x}px;top:${at.y}px;--wait:${-i * 1.3}s`
+    n.setAttribute('aria-label', `${k.name} ki patang`)
+    n.onclick = () => { n.classList.remove('spin'); void n.offsetWidth; n.classList.add('spin'); sfx.hey(k.seed); say(`${esc(k.name)} ka ${fmt(k.a)} ${k.days ? k.days + ' din' : 'aaj'} mein barabar hua`) }
+    sky.append(n)
+  })
+}
+function barabar(v, a) {
+  const p = person(v.id), at = { ...v.at }
+  S.kites.push({ name: p.name, seed: p.seed, a, days: p.id === 'ali' ? 12 : p.id === 'hira' ? 3 : 6 })
+  glad(v, 2400); setTimeout(sfx.even, 180); buzz([14, 50, 20])
+  const i = Math.min(S.kites.length, spots.length) - 1, goal = spot(i)
+  const n = el('div', 'kite fly', kiteArt(p.seed)); stage.append(n)
+  flying.add({ node: n, x: at.x, y: at.y, r: -30, s: 0.3, end: 1, t: 0, time: 1.1, high: 30, turn: 30, to: () => goal, done: () => placeKites() })
+  const sign = el('div', 'sign', `<b>Hisaab barabar!</b>${esc(p.name)} ki patang ur gayi`)
+  sign.style.top = Math.max(150, beamY - 190) + 'px'; stage.append(sign); setTimeout(() => sign.remove(), 2150)
+  if (!calm) for (let k = 0; k < 20; k++) {
+    const b = el('i', 'bit'), t = k * 2.4, far = 70 + ((k * 47) % 120)
+    b.style.cssText = `left:${at.x}px;top:${at.y}px;background:${['var(--mango)', 'var(--get)', 'var(--owe)', 'var(--blue)', 'var(--pink)', '#fff'][k % 6]};--x:${Math.cos(t) * far}px;--y:${Math.sin(t) * far * 0.8 - 60}px;--r:${(k % 2 ? 1 : -1) * (200 + k * 20)}deg;--wait:${(k % 5) * 26}ms`
+    stage.append(b); setTimeout(() => b.remove(), 1500)
+  }
+  wake()
+}
+
+/* ---------- Words ---------- */
+function say(text, acts = []) {
+  const box = $('#say'); box.innerHTML = ''; box.append(el('p', '', text))
+  for (const [label, run] of acts) { const b = el('button', '', label); b.onclick = run; box.append(b) }
+  box.classList.remove('new'); void box.offsetWidth; box.classList.add('new')
+}
+function setMode(to) {
+  mode = to; stage.dataset.mode = to; picked = null
+  for (const b of document.querySelectorAll('.switch button')) b.setAttribute('aria-pressed', b.dataset.modeTo === to)
+  drawNotes(); if (look.size) draw()
+  say(to === 'diye' ? 'Paisa jahan gaya, note wahan phenko' : 'Paisa jahan se aaya, note wahan se kheencho')
+}
+
+/* ---------- One panel for everything that needs words ---------- */
+const panel = $('#panel')
+let back = null
+function openPanel(head, body) {
+  back = document.activeElement
+  panel.innerHTML = `<div class="head">${head}<button class="round x" aria-label="Band karo">${icon(I.x)}</button></div>${body}`
+  panel.querySelector('.x').onclick = closePanel; panel.classList.add('open')
+}
+function closePanel() { if (!panel.classList.contains('open')) return; panel.classList.remove('open'); document.activeElement?.blur?.(); back = null }
+const top2 = (p, title, small) => `<span>${av(p.seed, 52, p.late && p.b > 0 ? 'worried' : 'ok')}</span><span><h2>${title}</h2><small>${small}</small></span>`
+const row = (left, name, n, note = '') => `<li><span class="pic">${left}</span><span>${name}${note ? `<small>${note}</small>` : ''}</span><b>${n}</b></li>`
+const dot = (c) => `<i style="background:${c}"></i>`
+const shades = ['var(--mango)', 'var(--blue)', 'var(--get)', 'var(--pink)', 'var(--owe)', 'var(--orchid)', '#a6d93f']
+const bar = (list) => `<div class="bar" aria-hidden="true">${list.filter((x) => x[1] > 0).map((x) => `<i style="flex-grow:${x[1]};background:${x[2]}"></i>`).join('')}</div>`
+function inside(id) {
+  const earn = id === 'kharcha' && mode === 'mile', items = Object.entries(earn ? S.came : place(id).items).filter((x) => x[1]).sort((a, b) => b[1] - a[1]), list = items.map(([k, n], i) => [k, n, shades[i % 7]])
+  openPanel(`<span class="big">${thing(earn ? 'kamai' : id)}</span><span><h2>${fmt(all(Object.fromEntries(items)))}</h2><small>${earn ? 'Is mahine kahan se aaya' : id === 'gullak' ? 'Kitna kahan lagaya' : 'Is mahine kahan gaya'}</small></span>`, bar(list) + `<ul>${list.map(([k, n, c]) => row(dot(c), k, fmt(n))).join('')}</ul>`)
+  panel.onclick = null
+}
+function where() {
+  const list = [['Jeb mein cash', S.cash, 'var(--get)'], ['HBL bank', S.bank, 'var(--blue)'], ['Gullak mein lagaya', all(S.places.gullak.items), '#c98257'], ['Logon se lena hai', sum(1), 'var(--mango)']], owe = sum(-1)
+  openPanel(`<span></span><span><h2>Rs ${fmt(list.reduce((t, x) => t + x[1], 0) - owe)}</h2><small>Mera paisa kahan hai</small></span>`, bar(list) + `<ul>${list.map(([k, n, c]) => row(dot(c), k, fmt(n))).join('')}${owe ? row(dot('var(--owe)'), 'Logon ko dena hai', '−' + fmt(owe)) : ''}</ul>`)
+  panel.onclick = null
+}
+function when() {
+  const day = (n) => (n ? (n === 1 ? 'Kal' : `${n} din pehle`) : 'Aaj')
+  openPanel('<span></span><span><h2>Kab gaya, kab aaya</h2><small>Sab se naya upar</small></span>', `<ul class="log">${S.log.slice(0, 30).map((l) => row(place(l.id) ? thing(l.id) : av(person(l.id)?.seed || 7, 34), esc(l.text[0].toUpperCase() + l.text.slice(1)), `${l.a > 0 ? '+' : '−'}${fmt(l.a)}`, day(l.ago))).join('')}</ul>`)
+  panel.onclick = null
+}
+function about(id) {
+  if (place(id)) return inside(id)
+  const p = person(id), owes = p.b > 0, half = Math.round(Math.abs(p.b) / 2)
+  const small = !p.b ? 'Hisaab barabar hai' : `${fmt(p.b)} ${owes ? 'lena hai' : 'dena hai'}${p.late && owes ? `, ${p.late} din late` : ''}`
+  openPanel(top2(p, esc(p.name), small), p.b ? `<div class="acts"><button class="main" data-do="all">Pura ${owes ? 'mil gaya' : 'de diya'}</button><button data-do="half">Aadha, ${fmt(half)}</button>${owes ? '<button class="wide" data-do="ask">Yaad dilao</button>' : ''}</div>` : '<div class="acts"><button class="wide" data-do="off">Theek hai</button></div>')
+  panel.onclick = (e) => {
+    const act = e.target.closest('[data-do]')?.dataset.do
+    if (!act) return
+    if (act === 'ask') return remind(id)
+    closePanel()
+    if (act === 'off') return
+    const v = look.get(id), a = act === 'all' ? Math.abs(p.b) : half
+    owes ? take(v, a) : give(v, a, { x: cx, y: H - 190 })
+  }
+}
+function remind(id, how = 'pyar') {
+  const p = person(id), n = esc(p.name), a = fmt(p.b)
+  const words = {
+    pyar: `${n}, umeed hai sab khairiyat hai! ${a} ka chhota sa hisaab baqi hai. Jab aasani ho, bhej dena.`,
+    mazaq: `${n}, mera ${a} ka note aap ke paas chhutti manane gaya tha. Us se kaho ab ghar wapas aa jaye!`,
+    seedhi: `${n}, ${a} baqi hain${p.late ? `, wapsi ki tareekh ${p.late} din pehle thi` : ''}. Kab tak mil jayenge?`,
+  }
+  openPanel(top2(p, `${n} ko yaad dilao`, 'Baat Hisaab karega, aap nahi'), `<div class="chips">${[['pyar', 'Pyar se'], ['mazaq', 'Mazaq mein'], ['seedhi', 'Seedhi baat']].map(([k, t]) => `<button data-how="${k}" aria-pressed="${k === how}">${t}</button>`).join('')}</div><p class="msg">${words[how]}</p><div class="acts"><button class="wide dark" data-do="send">WhatsApp par bhejo</button></div>`)
+  panel.onclick = (e) => {
+    const h = e.target.closest('[data-how]')?.dataset.how
+    if (h) return remind(id, h)
+    if (e.target.closest('[data-do]')) { closePanel(); say('Namoona hai. Asli app mein yahan WhatsApp khulega') }
+  }
+}
+const reasons = (l) => l.id === 'gullak' ? ['Committee', 'Bachat', 'Karobar', 'Sona', 'Plot'] : l.id === 'kharcha' && l.how === 'mile' ? ['Salary', 'Dukan', 'Freelance', 'Tohfa'] : ['Khana', 'Petrol', 'Bill', 'Ghar', 'Recharge', 'Shopping', 'Dawa', 'Safar']
+function why(id) {
+  const p = person(id), l = last
+  if (!l) return
+  openPanel(p ? top2(p, 'Kis liye?', `${esc(p.name)}, ${fmt(l.a)}`) : `<span class="big">${thing(id === 'kharcha' && l.how === 'mile' ? 'kamai' : id)}</span><span><h2>${id === 'gullak' ? 'Kahan?' : l.how === 'mile' ? 'Kahan se?' : 'Kis liye?'}</h2><small>${fmt(l.a)}</small></span>`, `<div class="chips">${reasons(l).map((t) => `<button>${t}</button>`).join('')}</div>`)
+  panel.onclick = (e) => { const b = e.target.closest('.chips button'); if (!b || last !== l) return; if (place(id)) file(b.textContent); else l.why = b.textContent; l.at = 0; closePanel(); draw(); tell(); if (p) $('#say p').textContent += `, ${b.textContent}` }
+}
+function naming(id) {
+  const p = person(id)
+  if (!p) return
+  const show = () => {
+    openPanel(top2(p, 'Yeh kaun hai?', 'Chehra pasand na aaye to badal lo'), `<input class="field" maxlength="14" autocomplete="off" aria-label="Naam" placeholder="Naam" /><div class="acts"><button data-do="face">Naya chehra</button><button class="main" data-do="ok">Ho gaya</button></div>`)
+    const f = panel.querySelector('.field'); f.value = p.name === 'Naya dost' ? '' : p.name
+    f.oninput = () => { p.name = f.value.trim() || 'Naya dost'; draw() }
+    f.onkeydown = (e) => { if (e.key === 'Enter') closePanel() }
+    setTimeout(() => f.focus({ preventScroll: true }), 320)
+  }
+  show()
+  panel.onclick = (e) => { const d = e.target.closest('[data-do]')?.dataset.do; if (d === 'face') { p.seed = Math.floor(Math.random() * 1e6) + 1; draw(); show() } else if (d) { closePanel(); say(`${esc(p.name)} ab jhoole par hai`, last ? [['Undo', undo]] : []) } }
+}
+/* ---------- One plain line, typed or spoken through the phone's own keyboard ---------- */
+//PARSE
+const UNIT = { sau: 100, so: 100, hundred: 100, hazar: 1000, hazaar: 1000, hzar: 1000, hazr: 1000, k: 1000, thousand: 1000, lakh: 100000, lac: 100000, 'سو': 100, 'ہزار': 1000, 'لاکھ': 100000 }
+const WORD = { ek: 1, do: 2, teen: 3, tin: 3, char: 4, chaar: 4, paanch: 5, panch: 5, che: 6, chhe: 6, saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dus: 10, bara: 12, pandra: 15, pandrah: 15, bees: 20, pachees: 25, tees: 30, pachas: 50, derh: 1.5, dhai: 2.5, 'ایک': 1, 'دو': 2, 'تین': 3, 'چار': 4, 'پانچ': 5, 'چھ': 6, 'سات': 7, 'آٹھ': 8, 'نو': 9, 'دس': 10, 'بیس': 20, 'پچاس': 50, 'ڈیڑھ': 1.5, 'ڈھائی': 2.5 }
+const LIST = (t) => t.split(' ')
+const OUT = LIST('diye diya dia diay diyay di de dedia dediye bheje bheja lent gave paid sent kharch kharcha lagaye lagaya daale dale dala دیے دیا دئیے دیئے خرچ'), IN = LIST('mile mila mili milay liye liya lia liay li aaye aya aaya aayi ayi aye borrowed got received nikle nikale nikla nikali ملے ملا ملی لیے لیا لی آئے آیا آئی')
+const TOPIC = {
+  kharcha: { Petrol: 'petrol fuel diesel cng پیٹرول', Khana: 'khana khane chai burger pizza lunch dinner nashta biryani chaye کھانا چائے', Bill: 'bill bijli gas light internet wifi بل بجلی', Ghar: 'rent kiraya ghar sabzi rashan doodh grocery کرایہ راشن', Recharge: 'recharge load easyload balance package ریچارج', Shopping: 'shopping kapre kapray joote jootay شاپنگ کپڑے', Dawa: 'dawa dawai doctor medicine hospital دوا دوائی', Safar: 'rickshaw careem uber yango bus taxi safar indrive رکشہ' },
+  gullak: { Committee: 'committee comittee commitee committe kameti kamati bc کمیٹی', Bachat: 'bachat saving savings gullak بچت گلک', Karobar: 'karobar business maal stock invest dukan dukaan کاروبار دکان', Sona: 'gold سونا', Plot: 'plot zameen پلاٹ' },
+  kamai: { Salary: 'salary tankhwa tankha tankhua تنخواہ', Dukan: 'dukan dukaan sale دکان', Freelance: 'freelance client fiverr upwork', Tohfa: 'eidi tohfa gift عیدی' },
+}
+const find = (group, words) => { for (const [k, t] of Object.entries(TOPIC[group])) if (LIST(t).some((w) => words.includes(w))) return k }
+const NICK = { imran: 'عمران', ali: 'علی', hira: 'حرا', sara: 'سارہ', zoya: 'زویا', bilal: 'بلال' }
+/** "Ali ko do hazar diye petrol ke liye" -> { a, how, id | name, why } */
+function read(text, people) {
+  const t = text.toLowerCase().replace(/\b(ke|kay) (liye|liay|lye)\b|کے لیے/g, ' ').replace(/(\d)[,،](?=\d)/g, '$1').replace(/(\d)(k|sau|hazar|hazaar|lakh)\b/g, '$1 $2').replace(/\b(rs|pkr|rupay|rupaye|rupees|rupee|روپے)\b\.?/g, ' ').replace(/[^\p{L}\p{N}.\s]/gu, ' ').split(/\s+/).filter(Boolean)
+  let a = 0, half = 0, used = new Set()
+  for (let i = 0; i < t.length; i++) {
+    if (/^(saray|sarhe|sadhe|saadhe)$/.test(t[i])) { half = 0.5; used.add(i); continue }
+    const n = /^\d+(\.\d+)?$/.test(t[i]) ? +t[i] : WORD[t[i]], u = UNIT[t[i + 1]]
+    if (n === undefined && !(UNIT[t[i]] && !a)) continue
+    if (n !== undefined && !/^\d/.test(t[i]) && !u) continue // "do" alone is a word, not two.
+    if (n === undefined) { if (t[i] === 'so' || t[i] === 'k') continue; a += UNIT[t[i]]; used.add(i); continue }
+    a += (n + half) * (u || 1); half = 0; used.add(i); if (u) { used.add(i + 1); i++ }
+  }
+  const has = (l) => t.some((w) => l.includes(w)), at = (l) => t.findIndex((w) => l.includes(w)), ko = at(['ko', 'کو', 'to']), se = at(['se', 'sy', 'say', 'سے', 'from']), ne = at(['ne', 'ny', 'نے'])
+  let how = ne >= 0 && has(OUT) ? 'mile' : has(IN) ? 'mile' : has(OUT) ? 'diye' : ko >= 0 ? 'diye' : se >= 0 ? 'mile' : ''
+  const spend = find('kharcha', t), put = find('gullak', t), earn = find('kamai', t)
+  let who = people.find((p) => t.some((w) => p.name.toLowerCase().split(' ').includes(w) || w === NICK[p.id])), name = ''
+  const mark = ne >= 0 ? ne : ko >= 0 ? ko : se
+  if (!who && mark > 0 && !used.has(mark - 1)) { const w = t[mark - 1]; if (!find('kharcha', [w]) && !find('gullak', [w]) && !find('kamai', [w]) && w.length > 1) name = w[0].toUpperCase() + w.slice(1) }
+  a = Math.round(a)
+  if (who || name) return { a, how: how || 'diye', id: who?.id, name: who ? who.name : name, why: spend || '' }
+  if (how === 'mile') return put && !earn ? { a, how, id: 'gullak', why: put } : { a, how, id: 'kharcha', why: earn || '' }
+  if (earn && !put) return { a, how: 'mile', id: 'kharcha', why: earn }
+  if (put) return { a, how: 'diye', id: 'gullak', why: put }
+  return spend || how ? { a, how: 'diye', id: 'kharcha', why: spend || '' } : { a, how: '', why: '' }
+}
+//END
+function write() {
+  openPanel('<span></span><span><h2>Bas ek line likho</h2><small>Ya keyboard ke mic se bolo</small></span>', `<input class="field line" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Kya hua?" placeholder="Ali ko 500 diye" /><div class="got" aria-live="polite"></div><div class="chips">${['Petrol 500', 'Chai 150', 'Committee 5 hazar', 'Salary 45000 aayi'].map((t) => `<button data-t="${t}">${t}</button>`).join('')}</div><div class="acts"><button class="wide main" data-do="ok" disabled>Phenko</button></div>`)
+  const f = panel.querySelector('.field'), got = panel.querySelector('.got'), go = panel.querySelector('[data-do]')
+  let g = null
+  const see = () => {
+    g = read(f.value, S.people); go.disabled = !g.a; go.textContent = g.a && !g.how ? `${fmt(g.a)} ka note banao` : 'Phenko'
+    const pic = !g.a ? '' : !g.how ? '' : g.name ? av(person(g.id)?.seed || 63, 40, 'happy') : thing(g.id === 'kharcha' && g.how === 'mile' ? 'kamai' : g.id, true)
+    const p = person(g.id), back = p && p.b * (g.how === 'diye' ? 1 : -1) < 0
+    got.innerHTML = !g.a ? '<span>Raqam aur naam, bas</span>' : !g.how ? `<span>${fmt(g.a)}, phir jahan gaya wahan phenk dena</span>` : `<i>${pic}</i><span>${g.id ? verb(g.id, back ? Math.min(g.a, Math.abs(p.b)) : g.a, g.how, g.why, back, back && g.a >= Math.abs(p.b)) : `${esc(g.name)} ${g.how === 'diye' ? 'ko' : 'se'} ${fmt(g.a)} udhaar ${g.how === 'diye' ? 'diya' : 'liya'}`}</span>`
+  }
+  const ok = () => {
+    if (!g?.a) return f.focus()
+    closePanel()
+    if (!g.how) { custom = g.a; if (mode === 'mile') mile = g.a; else picked = 4; drawNotes(); for (const x of look.values()) face(x); say('Note tayyar hai, ab phenko'); return sfx.lift() }
+    if (g.how !== mode) setMode(g.how)
+    const v = g.id ? look.get(g.id) : newcomer(g.name)
+    setTimeout(() => g.how === 'diye' ? give(v, g.a, { x: cx, y: H - 170 }, g.why) : take(v, g.a, null, g.why), 260)
+  }
+  f.oninput = see; f.onkeydown = (e) => { if (e.key === 'Enter') ok() }; see()
+  panel.onclick = (e) => { const t = e.target.closest('[data-t]'); if (t) { f.value = t.dataset.t; see() } else if (e.target.closest('[data-do]')) ok() }
+  setTimeout(() => f.focus({ preventScroll: true }), 320)
+}
+
+/* ---------- Touch: pick up, aim, throw ---------- */
+let hold = null
+const near = (x, y, reach) => { let best = null, far = reach; for (const v of look.values()) { const d = Math.hypot(v.at.x - x, v.at.y - y); if (d < far) { far = d; best = v } } return best }
+function aim(h) {
+  const fast = Math.hypot(h.vx, h.vy)
+  if (fast > 420 && h.vy < -200) { // A flick: whoever stands closest to the line it was thrown along.
+    let best = null, score = 130
+    for (const v of look.values()) { const dx = v.at.x - h.x, dy = v.at.y - h.y, along = (dx * h.vx + dy * h.vy) / fast; if (along < 0) continue; const off = Math.abs(dx * h.vy - dy * h.vx) / fast + along * 0.05; if (off < score) { score = off; best = v } }
+    if (best) return best
+  }
+  return near(h.x, h.y, 96)
+}
+function mark(v) { for (const o of look.values()) { const on = o === v; if (o.node.classList.contains('target') !== on) { o.node.classList.toggle('target', on); face(o, on ? 'happy' : undefined) } } }
+const point = (e) => ({ x: e.clientX - R.left, y: e.clientY - R.top })
+stage.addEventListener('pointerdown', (e) => {
+  if (hold || e.button) return
+  const note = e.target.closest('.note'), who = e.target.closest('.who')
+  if (!note && !who) { if (!e.target.closest('#panel')) closePanel(); return }
+  const p = point(e)
+  hold = { id: e.pointerId, sx: p.x, sy: p.y, x: p.x, y: p.y, vx: 0, vy: 0, at: performance.now(), note, v: who && look.get(who.dataset.id) }
+  try { stage.setPointerCapture(e.pointerId) } catch { /* A made-up pointer in a test has nothing to capture. */ }
+})
+stage.addEventListener('pointermove', (e) => {
+  const h = hold
+  if (!h || e.pointerId !== h.id) return
+  const p = point(e), now = performance.now(), dt = Math.max(1, now - h.at) / 1000
+  h.vx = h.vx * 0.6 + ((p.x - h.x) / dt) * 0.4; h.vy = h.vy * 0.6 + ((p.y - h.y) / dt) * 0.4; h.x = p.x; h.y = p.y; h.at = now
+  if (!h.moved) {
+    if (Math.hypot(p.x - h.sx, p.y - h.sy) < 8) return
+    h.moved = true; touched = true; closePanel()
+    if (h.note) {
+      h.value = values()[+h.note.dataset.i]
+      if (!h.value) { hold = null; write(); return }
+      if (mode === 'mile') { hold = null; return }
+      h.loose = loose(h.value); h.note.classList.add('gone'); sfx.lift()
+    } else if (mode === 'mile' || h.v.id === 'naya') { if (mode === 'mile') { h.value = mile; h.loose = loose(h.value); sfx.lift() } }
+    else { h.v.held = true; h.v.tween = null; face(h.v); sfx.hey(person(h.v.id)?.seed || 4) }
+  }
+  if (h.loose) {
+    h.r = Math.max(-28, Math.min(28, h.vx * 0.03))
+    h.loose.style.transform = `translate(${p.x}px, ${p.y - 26}px) rotate(${h.r}deg) scale(1.08)`
+    if (h.note) mark(p.y < H - $('#pocket').offsetHeight - 70 ? aim(h) : null)
+  } else if (h.v?.held) { const at = home(h.v); h.v.ox = p.x - at.x; h.v.oy = p.y - at.y + h.v.size / 2; h.v.rot = Math.max(-35, Math.min(35, h.vx * 0.04)) - at.r; wake() }
+})
+function release(e) {
+  const h = hold
+  if (!h || e.pointerId !== h.id) return
+  hold = null
+  if (performance.now() - h.at > 90) h.vx = h.vy = 0
+  if (!h.moved) return tap(h)
+  if (h.loose) {
+    h.loose.remove()
+    const from = { x: h.x, y: h.y - 26, r: h.r }
+    if (h.note) {
+      const v = h.y < H - $('#pocket').offsetHeight - 40 || h.vy < -420 ? aim(h) : null
+      mark(null)
+      if (v) { give(v, h.value, from); picked = null; setTimeout(drawNotes, 180) }
+      else { h.note.classList.remove('gone'); if (h.y < H - $('#pocket').offsetHeight - 70) say('Kisi ke paas le ja kar chhoro') }
+    } else if (h.vy > 300 || h.y > benchY + 30) take(h.v, h.value, from)
+    else say('Note neeche apni jeb mein kheencho')
+  } else if (h.v?.held) {
+    const v = h.v; v.held = false; v.vx = h.vx * 0.4; v.vy = Math.max(-1100, Math.min(900, h.vy)); v.vr = h.vx * 0.5
+    if (v.oy > 0) { const x = v.ox, y = v.oy; hop(v, x, y, v.seat.on) }
+    face(v); wake()
+  }
+}
+stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release)
+function tap(h) {
+  touched = true
+  if (h.note) pick(+h.note.dataset.i); else if (h.v) press(h.v)
+}
+function pick(i) {
+  const v = values()[i]
+  closePanel()
+  if (!v) return write()
+  if (i === 4 && (mode === 'mile' ? mile === v : picked === 4)) return write()
+  sfx.lift()
+  if (mode === 'mile') { mile = v; for (const x of look.values()) face(x) } else picked = picked === i ? null : i
+  drawNotes(); say(mode === 'mile' ? 'Ab jahan se aaya, us par tap karo' : picked === null ? 'Paisa jahan gaya, note wahan phenko' : 'Ab jahan gaya, us par tap karo')
+}
+function press(v) {
+  if (mode === 'mile') return take(v, mile)
+  if (picked !== null) { const i = picked, n = notesRow.children[i].getBoundingClientRect(); picked = null; give(v, values()[i], { x: n.left - R.left + n.width / 2, y: n.top - R.top + 20 }); notesRow.children[i].classList.add('gone'); setTimeout(drawNotes, 180); return }
+  if (v.id === 'naya') return say('Is par koi note phenko, naya dost aa jayega')
+  sfx.hey(person(v.id)?.seed || 4); glad(v, 700); if (!calm) { v.vy = -420; v.oy = -1; v.vr = 160; wake() } about(v.id)
+}
+// Keyboard: Enter on a note, then Enter on a person.
+stage.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return closePanel()
+  if (e.key !== 'Enter' && e.key !== ' ') return
+  const note = e.target.closest?.('.note'), who = e.target.closest?.('.who')
+  if (!note && !who) return
+  e.preventDefault()
+  if (note) { const i = +note.dataset.i; pick(i); notesRow.children[i]?.focus() } else press(look.get(who.dataset.id))
+})
+
+/* ---------- Start ---------- */
+const hour = new Date().getHours() + new Date().getMinutes() / 60, day = hour >= 6 && hour < 18
+document.documentElement.dataset.sky = day ? 'day' : 'night'
+$('.orb').style.left = 44 + (((hour - (day ? 6 : 18) + 24) % 24) / 12) * 12 + '%'
+for (let i = 0; i < 16; i++) { const s = el('i', 'star'); s.style.cssText = `left:${(i * 61.8) % 100}%;top:${4 + ((i * 37) % 44)}%`; $('#world').prepend(s) }
+$('#again').innerHTML = icon(I.again, 20); $('#sound').innerHTML = icon(I.off, 20)
+$('[data-mode-to=diye]').innerHTML = icon(I.up, 18) + 'Maine diye'; $('[data-mode-to=mile]').innerHTML = icon(I.down, 18) + 'Mujhe mile'
+for (const b of document.querySelectorAll('.switch button')) b.onclick = () => { closePanel(); setMode(b.dataset.modeTo) }
+$('#where').onclick = where; $('#when').onclick = when
+$('#sound').onclick = () => { loud = !loud; $('#sound').innerHTML = icon(loud ? I.on : I.off, 20); $('#sound').setAttribute('aria-pressed', loud); sfx.hey(3) }
+$('#again').onclick = () => { S = start(); last = null; custom = 0; mile = 1000; closePanel(); setMode('diye'); draw(); placeKites() }
+setMode('diye'); layout(); draw(); layout(); addEventListener('resize', layout); document.fonts?.ready.then(layout)
+if (!calm) {
+  [...look.values()].forEach((v, i) => { v.oy = -260 - i * 46; v.vy = 0 })
+  setTimeout(() => {
+    if (touched) return
+    const n = notesRow.children[2], a = look.get('ali').at, b = n.getBoundingClientRect(), x = b.left - R.left + b.width / 2, y = b.top - R.top
+    n.classList.add('nudge')
+    $('#arc path').setAttribute('d', `M${x} ${y - 20}Q${(x + a.x) / 2 + 10} ${Math.min(a.y, y) - 30} ${a.x + 24} ${a.y - 8}`); $('#arc').classList.add('show')
+  }, 1900)
+}
+</script>
+</body>
+</html>
