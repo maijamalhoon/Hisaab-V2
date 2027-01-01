@@ -109,6 +109,11 @@ export function People({ open }: { open: OpenRecord }) {
           </Empty>
         )}
       </div>
+      {data.people.length > 0 && (
+        <Button tone="quiet mobile-transfer" icon="plus" onClick={() => open({ type: 'person' })}>
+          Add person
+        </Button>
+      )}
     </div>
   );
 }
