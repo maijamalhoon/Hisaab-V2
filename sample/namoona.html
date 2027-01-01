@@ -55,7 +55,9 @@ header b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; b
 .who .hold { position: absolute; z-index: -1; right: -3px; top: -6px; width: 44%; height: 58%; border-radius: 4px; background: var(--note); transform: rotate(14deg) translateY(60%); opacity: 0; transition: transform 260ms var(--spring), opacity 120ms; }
 [data-mode='mile'] .who .hold { transform: rotate(14deg); opacity: 1; }
 .tag { position: absolute; z-index: 2; left: 0; top: 0; width: 84px; margin-left: -42px; text-align: center; font-size: 13px; line-height: 1.2; pointer-events: none; will-change: transform; }
-.tag b { display: block; font-weight: 700; }
+.tag b { display: block; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.tag.slim { font-size: 12px; letter-spacing: -.03em; }
+.tag.slim span { padding: 0; }
 .tag span { font-variant-numeric: tabular-nums; }
 .tag.late span { padding: 0 7px 1px; border-radius: 9px; background: var(--mango); color: var(--ink); font-weight: 700; }
 .plus { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 3px dashed var(--lilac); border-radius: 46% 54% 50% 50%; }
@@ -68,7 +70,7 @@ header b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; b
 @keyframes loop { 50% { transform: translateY(-26px) rotate(200deg); } to { transform: rotate(360deg); } }
 
 #say { position: absolute; z-index: 4; left: 16px; right: 16px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 16px; font-weight: 600; text-align: center; }
-#say p { min-width: 0; }
+#say p { min-width: 0; line-height: 1.15; text-wrap: balance; }
 #say.new p { animation: say 260ms var(--spring); }
 @keyframes say { from { opacity: 0; transform: translateY(10px); } }
 #say button { min-height: 44px; padding: 0 10px; font-weight: 700; color: var(--mango); white-space: nowrap; }
@@ -123,7 +125,7 @@ header b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; b
 #panel { position: absolute; z-index: 12; left: 10px; right: 10px; bottom: 0; padding: 16px 18px max(18px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--card); color: var(--ink); transform: translateY(105%); visibility: hidden; transition: transform 300ms var(--out), visibility 0s 300ms; }
 #panel.open { transform: none; visibility: visible; transition: transform 300ms var(--out); }
 #panel .head { display: flex; align-items: center; gap: 12px; min-height: 52px; }
-#panel .head > span:nth-child(2) { flex: 1; min-width: 0; }
+#panel .head > span:nth-last-child(2) { flex: 1; min-width: 0; }
 #panel h2 { font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
 #panel small { font-size: 15px; color: var(--mute); }
 #panel .head svg { display: block; }
@@ -276,7 +278,7 @@ function seats() {
   for (const sign of [1, -1]) {
     const side = S.people.filter((p) => p.b * sign > 0).sort((a, b) => Math.abs(b.b) - Math.abs(a.b))
     const step = (L - 30) / Math.max(3, side.length)
-    side.forEach((p, i) => out.set(p.id, { on: true, d: -sign * (L - step / 2 - 2 - i * step), size: Math.min(step * 1.3, 84) * (0.74 + 0.26 * Math.sqrt(Math.abs(p.b) / heavy)) }))
+    side.forEach((p, i) => out.set(p.id, { on: true, step, d: -sign * (L - step / 2 - 2 - i * step), size: Math.min(step * 1.3, 84) * (0.74 + 0.26 * Math.sqrt(Math.abs(p.b) / heavy)) }))
   }
   const bench = [{ id: 'kharcha' }, { id: 'gullak' }, ...S.people.filter((p) => !p.b), { id: 'naya' }], gap = Math.min(82, (W - 24) / bench.length)
   bench.forEach((p, i) => out.set(p.id, { on: false, x: cx + (i - (bench.length - 1) / 2) * gap, size: Math.min(place(p.id) ? 54 : 46, gap - 8) }))
@@ -319,6 +321,7 @@ function draw() {
       face(v)
     }
   }
+  for (const v of look.values()) { const w = v.seat.on ? Math.min(84, v.seat.step + 4) : 84; v.tag.style.width = w + 'px'; v.tag.style.marginLeft = -w / 2 + 'px'; v.tag.classList.toggle('slim', w < 46) }
   for (const [id, v] of look) if (!seat.has(id)) { v.node.remove(); v.tag.remove(); look.delete(id) }
   const put = (id, n) => { const t = `${fmt(n)}`, box = $(id); if (box.textContent && box.textContent !== t) { const w = box.parentElement; w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump') } box.textContent = t }
   put('#lena', sum(1)); put('#dena', sum(-1))
@@ -572,12 +575,12 @@ function inside(id) {
 }
 function where() {
   const list = [['Jeb mein cash', S.cash, 'var(--get)'], ['HBL bank', S.bank, 'var(--blue)'], ['Gullak mein lagaya', all(S.places.gullak.items), '#c98257'], ['Logon se lena hai', sum(1), 'var(--mango)']], owe = sum(-1)
-  openPanel(`<span></span><span><h2>Rs ${fmt(list.reduce((t, x) => t + x[1], 0) - owe)}</h2><small>Mera paisa kahan hai</small></span>`, bar(list) + `<ul>${list.map(([k, n, c]) => row(dot(c), k, fmt(n))).join('')}${owe ? row(dot('var(--owe)'), 'Logon ko dena hai', '−' + fmt(owe)) : ''}</ul>`)
+  openPanel(`<span><h2>Rs ${fmt(list.reduce((t, x) => t + x[1], 0) - owe)}</h2><small>Mera paisa kahan hai</small></span>`, bar(list) + `<ul>${list.map(([k, n, c]) => row(dot(c), k, fmt(n))).join('')}${owe ? row(dot('var(--owe)'), 'Logon ko dena hai', '−' + fmt(owe)) : ''}</ul>`)
   panel.onclick = null
 }
 function when() {
   const day = (n) => (n ? (n === 1 ? 'Kal' : `${n} din pehle`) : 'Aaj')
-  openPanel('<span></span><span><h2>Kab gaya, kab aaya</h2><small>Sab se naya upar</small></span>', `<ul class="log">${S.log.slice(0, 30).map((l) => row(place(l.id) ? thing(l.id) : av(person(l.id)?.seed || 7, 34), esc(l.text[0].toUpperCase() + l.text.slice(1)), `${l.a > 0 ? '+' : '−'}${fmt(l.a)}`, day(l.ago))).join('')}</ul>`)
+  openPanel('<span><h2>Kab gaya, kab aaya</h2><small>Sab se naya upar</small></span>', `<ul class="log">${S.log.slice(0, 30).map((l) => row(place(l.id) ? thing(l.id) : av(person(l.id)?.seed || 7, 34), esc(l.text[0].toUpperCase() + l.text.slice(1)), `${l.a > 0 ? '+' : '−'}${fmt(l.a)}`, day(l.ago))).join('')}</ul>`)
   panel.onclick = null
 }
 function about(id) {
@@ -669,14 +672,14 @@ function read(text, people) {
 }
 //END
 function write() {
-  openPanel('<span></span><span><h2>Bas ek line likho</h2><small>Ya keyboard ke mic se bolo</small></span>', `<input class="field line" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Kya hua?" placeholder="Ali ko 500 diye" /><div class="got" aria-live="polite"></div><div class="chips">${['Petrol 500', 'Chai 150', 'Committee 5 hazar', 'Salary 45000 aayi'].map((t) => `<button data-t="${t}">${t}</button>`).join('')}</div><div class="acts"><button class="wide main" data-do="ok" disabled>Phenko</button></div>`)
+  openPanel('<span><h2>Bas ek line likho</h2><small>Ya keyboard ke mic se bolo</small></span>', `<input class="field line" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Kya hua?" placeholder="Ali ko 500 diye" /><div class="got" aria-live="polite"></div><div class="chips">${['Petrol 500', 'Chai 150', 'Committee 5 hazar', 'Salary 45000 aayi'].map((t) => `<button data-t="${t}">${t}</button>`).join('')}</div><div class="acts"><button class="wide main" data-do="ok" disabled>Phenko</button></div>`)
   const f = panel.querySelector('.field'), got = panel.querySelector('.got'), go = panel.querySelector('[data-do]')
   let g = null
   const see = () => {
     g = read(f.value, S.people); go.disabled = !g.a; go.textContent = g.a && !g.how ? `${fmt(g.a)} ka note banao` : 'Phenko'
     const pic = !g.a ? '' : !g.how ? '' : g.name ? av(person(g.id)?.seed || 63, 40, 'happy') : thing(g.id === 'kharcha' && g.how === 'mile' ? 'kamai' : g.id, true)
     const p = person(g.id), back = p && p.b * (g.how === 'diye' ? 1 : -1) < 0
-    got.innerHTML = !g.a ? '<span>Raqam aur naam, bas</span>' : !g.how ? `<span>${fmt(g.a)}, phir jahan gaya wahan phenk dena</span>` : `<i>${pic}</i><span>${g.id ? verb(g.id, back ? Math.min(g.a, Math.abs(p.b)) : g.a, g.how, g.why, back, back && g.a >= Math.abs(p.b)) : `${esc(g.name)} ${g.how === 'diye' ? 'ko' : 'se'} ${fmt(g.a)} udhaar ${g.how === 'diye' ? 'diya' : 'liya'}`}</span>`
+    got.innerHTML = !g.a ? '<span>Raqam aur naam, bas</span>' : !g.how ? `<span>${fmt(g.a)}, phir jahan gaya wahan phenk dena</span>` : `<i>${pic}</i><span>${g.id ? verb(g.id, back ? Math.min(g.a, Math.abs(p.b)) : g.a, g.how, g.why, back, back && g.a >= Math.abs(p.b)) : `${esc(g.name)} ${g.how === 'diye' ? 'ko' : 'se'} ${fmt(g.a)} udhaar ${g.how === 'diye' ? 'diya' : 'liya'}`}${g.why && (p || !g.id) ? `, ${g.why}` : ''}</span>`
   }
   const ok = () => {
     if (!g?.a) return f.focus()
