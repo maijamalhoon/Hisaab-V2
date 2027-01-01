@@ -168,11 +168,12 @@
   gap: 12px;
   min-height: 56px;
   width: 100%;
+  padding-inline: 0;
   text-align: left;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
-.settings-row > span {
+.settings-row > span:not(.icon) {
   flex: 1;
 }
 .settings-row small {
@@ -1031,6 +1032,12 @@
   }
 }
 @media (max-width: 360px) {
+  .review-person-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-person-card .review-person-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .landing-opening {
     padding-inline: 18px;
   }

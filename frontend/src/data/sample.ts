@@ -6,7 +6,9 @@ export function sample(): Snapshot {
       const d = new Date(date + 'T00:00');
       d.setDate(d.getDate() + offset);
       return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    };
+    },
+    // Early in a month, recent sample spending would fall into last month and leave Spending empty.
+    spent = (offset: number) => (day(offset).slice(0, 7) === date.slice(0, 7) ? day(offset) : date);
   return {
     ...emptySnapshot(),
     onboarded: true,
@@ -58,11 +60,11 @@ export function sample(): Snapshot {
       { id: 't7', pid: 'zoya', k: 'received', a: 200000, d: day(-4), ac: 'bank' },
     ],
     sp: [
-      { id: 's1', c: 'food', a: 180000, d: day(-1), ac: 'cash', n: 'Dinner' },
-      { id: 's2', c: 'shopping', a: 650000, d: day(-3), ac: 'bank', n: 'Shoes' },
-      { id: 's3', c: 'home', a: 420000, d: day(-5), ac: 'cash', n: 'Gas cylinder' },
-      { id: 's4', c: 'transport', a: 150000, d: day(-2), ac: 'cash', n: 'Fuel' },
-      { id: 's5', c: 'bills', a: 980000, d: day(-8), ac: 'bank', n: 'Electricity' },
+      { id: 's1', c: 'food', a: 180000, d: spent(-1), ac: 'cash', n: 'Dinner' },
+      { id: 's2', c: 'shopping', a: 650000, d: spent(-3), ac: 'bank', n: 'Shoes' },
+      { id: 's3', c: 'home', a: 420000, d: spent(-5), ac: 'cash', n: 'Gas cylinder' },
+      { id: 's4', c: 'transport', a: 150000, d: spent(-2), ac: 'cash', n: 'Fuel' },
+      { id: 's5', c: 'bills', a: 980000, d: spent(-8), ac: 'bank', n: 'Electricity' },
     ],
   };
 }
