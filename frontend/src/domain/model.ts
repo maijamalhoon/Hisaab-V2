@@ -14,6 +14,8 @@ export interface Account {
   name: string;
   type: AccountType;
   open: number;
+  /** Money put aside: savings, a committee, a business. Still yours, but not for spending. */
+  gullak?: boolean;
 }
 export interface Entry {
   id: string;
@@ -41,12 +43,22 @@ export interface Spending {
   n?: string;
   ac?: string;
 }
+/** Money that came in and is nobody’s loan: a salary, a sale, a gift. */
+export interface Income {
+  id: string;
+  a: number;
+  d: string;
+  n?: string;
+  ac?: string;
+}
 export interface Snapshot extends Record<string, unknown> {
   people: Person[];
   tx: Entry[];
   accts: Account[];
   xf: Transfer[];
   sp: Spending[];
+  /** Absent until the first income, so copies made before it existed stay byte-for-byte the same. */
+  inc?: Income[];
   la: string;
   theme: 'auto' | 'light' | 'dark';
   v: number;
@@ -110,6 +122,7 @@ export function accountBalance(data: Snapshot, id: string): number {
     if (t.t === id) balance = exact(balance + t.a);
   }
   for (const s of data.sp) if (s.ac === id) balance = exact(balance - s.a);
+  for (const i of data.inc || []) if (i.ac === id) balance = exact(balance + i.a);
   return balance;
 }
 export function totals(data: Snapshot) {
@@ -161,6 +174,8 @@ export const monthSpending = (data: Snapshot, month: string) =>
   data.sp.filter((s) => s.d.slice(0, 7) === month);
 export const spendingTotal = (data: Snapshot, month: string) =>
   monthSpending(data, month).reduce((sum, s) => exact(sum + s.a), 0);
+export const incomeTotal = (data: Snapshot, month: string) =>
+  (data.inc || []).filter((i) => i.d.slice(0, 7) === month).reduce((sum, i) => exact(sum + i.a), 0);
 /** The previous month up to the same day, so a month in progress is not compared with a full one. */
 export function previousSpending(data: Snapshot, month: string, now: string) {
   const previous = shiftMonth(month, -1),
@@ -202,6 +217,7 @@ export const hasRecords = (data: Snapshot) =>
     data.tx.length ||
     data.sp.length ||
     data.xf.length ||
+    data.inc?.length ||
     data.accts.length > 1 ||
     data.accts.some((a) => a.open || a.name !== 'Cash' || a.type !== 'cash')
   );

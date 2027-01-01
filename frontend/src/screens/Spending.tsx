@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useFinance } from '../data/context';
 import {
   categories,
+  incomeTotal,
   money,
   monthSpending,
   previousSpending,
@@ -20,6 +21,7 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
     [month, setMonth] = useState(today().slice(0, 7)),
     rows = monthSpending(data, month),
     total = spendingTotal(data, month);
+  const income = (data.inc || []).filter((i) => i.d.slice(0, 7) === month);
   const before = previousSpending(data, month, today()),
     difference = total - before,
     current = month === today().slice(0, 7),
@@ -108,6 +110,15 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
                 </Button>
               }
             />
+          )}
+          {income.length > 0 && (
+            <>
+              <div className="review-section-header spending-income">
+                <h2>Kamai</h2>
+                <small>{money(incomeTotal(data, month))}</small>
+              </div>
+              <ActivityRows rows={income} open={open} />
+            </>
           )}
         </section>
       </div>

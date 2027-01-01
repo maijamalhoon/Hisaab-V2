@@ -3,8 +3,11 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { design } from './design';
 import { useFinance } from './data/context';
 import type { Draft } from './domain/records';
+import { toss, tossLine, type Toss } from './domain/toss';
 import { RecordForm } from './components/RecordForm';
-import { Dialog, Icon, Wordmark } from './components/ui';
+import { WriteSheet } from './components/WriteSheet';
+import type { Catcher } from './components/Toss';
+import { Icon, Wordmark } from './components/ui';
 import { Pin } from './components/Pin';
 import { Celebration } from './components/Party';
 import { People } from './screens/People';
@@ -26,7 +29,8 @@ const destinations = [
 export function App() {
   const finance = useFinance(),
     location = useLocation(),
-    main = useRef<HTMLElement>(null);
+    main = useRef<HTMLElement>(null),
+    catcher: Catcher = useRef(null);
   const [draft, setDraft] = useState<Draft | null>(null),
     [add, setAdd] = useState(false),
     [dark, setDark] = useState(matchMedia('(prefers-color-scheme: dark)').matches);
@@ -50,6 +54,19 @@ export function App() {
     setAdd(false);
     setDraft(d);
   };
+  // On the home screen the note flies to where it belongs. Elsewhere it is saved with a short word and Undo.
+  const write = (t: Toss) => {
+    setAdd(false);
+    if (catcher.current) return catcher.current(t);
+    try {
+      const landed = toss(finance.data, t),
+        name = landed.next.people.find((p) => p.id === landed.to)?.name.split(' ')[0];
+      finance.save(landed.next, tossLine(landed, name));
+    } catch (e) {
+      finance.announce(e instanceof Error ? e.message : 'Save nahi hua. Dobara koshish karein.');
+    }
+  };
+  const home = <Overview open={open} onWrite={() => setAdd(true)} catcher={catcher} />;
   const nav = (mobile = false) => (
     <nav className={mobile ? 'review-bottom-nav' : ''} aria-label="Main navigation">
       {destinations.map(([url, label, icon]) => (
@@ -121,14 +138,14 @@ export function App() {
                 ) : (
                   <div className="page-scene" key={location.pathname}>
                     <Routes>
-                      <Route path="/app" element={<Overview open={open} />} />
+                      <Route path="/app" element={home} />
                       <Route path="/app/people" element={<People open={open} />} />
                       <Route path="/app/people/:id" element={<PersonPage open={open} />} />
                       <Route path="/app/accounts" element={<Accounts open={open} />} />
                       <Route path="/app/accounts/:id" element={<Accounts open={open} />} />
                       <Route path="/app/spending" element={<SpendingPage open={open} />} />
                       <Route path="/app/settings" element={<Settings />} />
-                      <Route path="*" element={<Overview open={open} />} />
+                      <Route path="*" element={home} />
                     </Routes>
                   </div>
                 )}
@@ -158,32 +175,19 @@ export function App() {
             </Routes>
           )}
           {add && (
-            <Dialog title="What happened?" onClose={() => setAdd(false)}>
-              <div className="add-tiles">
-                {(
-                  [
-                    [{ type: 'entry', k: 'lent' }, 'I lent', 'up', 'get'],
-                    [{ type: 'entry', k: 'borrowed' }, 'I borrowed', 'down', 'pink'],
-                    [{ type: 'spending' }, 'I spent', 'bag', 'mango'],
-                    [{ type: 'transfer' }, 'I moved money', 'swap', 'sky'],
-                  ] as [Draft, string, string, string][]
-                ).map(([next, label, icon, color]) => (
-                  <button
-                    key={label}
-                    className="add-tile"
-                    style={{ background: `var(--${color})` }}
-                    onClick={() => open(next)}
-                  >
-                    <Icon name={icon} size={34} />
-                    <b>{label}</b>
-                  </button>
-                ))}
-              </div>
-              <button className="add-account" onClick={() => open({ type: 'account' })}>
-                <Icon name="wallet" />
-                Add an account
-              </button>
-            </Dialog>
+            <WriteSheet
+              open={open}
+              onToss={write}
+              onHold={
+                catcher.current
+                  ? (hold) => {
+                      setAdd(false);
+                      catcher.current?.({ hold });
+                    }
+                  : undefined
+              }
+              onClose={() => setAdd(false)}
+            />
           )}
           {draft && (
             <RecordForm

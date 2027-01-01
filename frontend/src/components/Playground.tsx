@@ -13,20 +13,42 @@ export interface Rider {
   balance: number;
   late?: boolean;
 }
-type Side = 'left' | 'right';
-const SEATS = 3;
+export type Side = 'left' | 'right';
+export const SEATS = 3;
 // The characters drop in once per visit. Repeating it on every return would slow down a daily glance.
 let arrived = false;
 
 function daylight(hour = new Date().getHours() + new Date().getMinutes() / 60) {
   const day = hour >= 6 && hour < 18,
     progress = (((hour - (day ? 6 : 18) + 24) % 24) / 12) % 1;
-  return { day, x: 8 + progress * 84, y: 62 - Math.sin(progress * Math.PI) * 48 };
+  // Keeps clear of the beam at dawn and dusk, when it stands lowest.
+  return { day, x: 8 + progress * 84, y: 16 - Math.sin(progress * Math.PI) * 8 };
 }
 const owes = (r: Rider) =>
   r.balance > 0
     ? `${r.name} owes you ${money(r.balance)}`
     : `You owe ${r.name} ${money(-r.balance)}`;
+const lena = (r: Rider) =>
+  r.balance > 0
+    ? `${r.name} se ${money(r.balance)} lena hai`
+    : `${r.name} ko ${money(-r.balance)} dena hai`;
+/** First names, with an initial where two people share one. */
+export function nickname(name: string, all: string[]) {
+  const [first, second] = name.trim().split(/\s+/);
+  return second && all.filter((n) => n.trim().split(/\s+/)[0] === first).length > 1
+    ? `${first} ${second[0]}`
+    : first;
+}
+/** Fits under a rider: full up to five digits, then in lakh or crore. */
+export function short(paisa: number) {
+  const n = Math.abs(paisa) / 100,
+    text = (value: number) => value.toLocaleString('en-IN', { maximumFractionDigits: 1 });
+  return n >= 1e7
+    ? `${text(n / 1e7)} cr`
+    : n >= 1e5
+      ? `${text(n / 1e5)} lakh`
+      : text(Math.round(n));
+}
 
 /** The seesaw holds the people themselves. Heavier balances make bigger riders and a steeper beam. */
 export function Playground({
@@ -36,6 +58,9 @@ export function Playground({
   note,
   onSeat,
   onRider,
+  scene = false,
+  hit,
+  children,
 }: {
   riders: Rider[];
   get: number;
@@ -45,6 +70,11 @@ export function Playground({
   onSeat?: (side: Side) => void;
   /** Replaces the default reaction, which shows the rider’s balance and a link to them. */
   onRider?: (rider: Rider) => void;
+  /** The home version: names and amounts under each rider, totals in the sky, and the rest of the cast below. */
+  scene?: boolean;
+  /** The rider something just landed on. A new count repeats the hop. */
+  hit?: { id: string; count: number } | null;
+  children?: React.ReactNode;
 }) {
   const { data } = useFinance(),
     [sky] = useState(() => daylight()),
@@ -56,6 +86,15 @@ export function Playground({
     const timer = setTimeout(() => setArriving(false), 1600);
     return () => clearTimeout(timer);
   }, []);
+  const landed = riders.find((r) => r.id === hit?.id),
+    side = landed && (landed.balance > 0 ? 'left' : 'right');
+  useEffect(() => {
+    if (!hit || !side) return;
+    setChosen('');
+    setHop((old) => ({ id: hit.id, side, count: (old?.count || 0) + 1 }));
+    // Only a new landing hops; a balance that changes side later does not.
+  }, [hit]);
+  const say = scene ? lena : owes;
   const heaviest = Math.max(...riders.map((r) => Math.abs(r.balance)), 1),
     tilt = ((owe - get) / Math.max(get, owe, 1)) * 9,
     picked = riders.find((r) => r.id === chosen);
@@ -65,7 +104,7 @@ export function Playground({
     if (onRider) onRider(rider);
     else setChosen(rider.id);
   };
-  const side = (name: Side) => {
+  const seats = (name: Side) => {
     const all = riders
         .filter((r) => (name === 'left' ? r.balance > 0 : r.balance < 0))
         .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance)),
@@ -76,14 +115,15 @@ export function Playground({
         {seated.map((r, i) => (
           <button
             key={r.id}
-            className="play-rider"
+            className={`play-rider ${r.late ? 'is-late' : ''}`}
+            data-drop={r.id}
             style={
               {
                 '--weight': 0.72 + 0.28 * Math.sqrt(Math.abs(r.balance) / heaviest),
                 '--i': i,
               } as CSSProperties
             }
-            aria-label={`${owes(r)}${r.late ? ', overdue' : ''}`}
+            aria-label={`${say(r)}${r.late ? (scene ? ', late' : ', overdue') : ''}`}
             onClick={() => tap(r, name)}
           >
             <span
@@ -96,9 +136,20 @@ export function Playground({
                 mood={hop?.id === r.id ? 'happy' : r.late ? 'worried' : 'ok'}
               />
             </span>
+            {scene && (
+              <span className="play-tag">
+                <b>
+                  {nickname(
+                    r.name,
+                    data.people.map((p) => p.name),
+                  )}
+                </b>
+                <span>{short(r.balance)}</span>
+              </span>
+            )}
           </button>
         ))}
-        {waiting > 0 && (
+        {waiting > 0 && !scene && (
           <Link
             className="play-more"
             to={`/app/people?filter=${name === 'left' ? 'get' : 'owe'}`}
@@ -133,22 +184,29 @@ export function Playground({
       </div>
     );
   };
+  const figures = (
+    <div className="play-figures">
+      {figure(scene ? 'Lena hai' : 'Owed to you', get)}
+      {figure(scene ? 'Dena hai' : 'You owe', owe)}
+    </div>
+  );
   return (
     <section
-      className="play"
+      className={`play ${scene ? 'is-scene' : ''}`}
       data-sky={sky.day ? 'day' : 'night'}
       data-arriving={arriving || undefined}
       aria-label="People balance"
     >
       <i
         className="play-light"
-        style={{ left: `${sky.x}%`, top: `${sky.y}%` }}
+        style={scene ? undefined : { left: `${sky.x}%`, top: `${sky.y}%` }}
         aria-hidden="true"
       />
+      {scene && figures}
       <div className="play-say" role="status">
         {picked && (
           <Link key={picked.id + hop?.count} to={`/app/people/${picked.id}`}>
-            {owes(picked)}
+            {say(picked)}
             <Icon name="chevron" size={15} />
           </Link>
         )}
@@ -157,18 +215,16 @@ export function Playground({
         <div className="play-beam" style={{ transform: `rotate(${tilt}deg)` }}>
           {/* Two identical keyframes take turns so a repeated tap restarts without remounting the riders. */}
           <div className="play-plank" data-bump={hop ? `${hop.side}-${hop.count % 2}` : undefined}>
-            {side('left')}
-            {side('right')}
+            {seats('left')}
+            {seats('right')}
           </div>
         </div>
         <i className="play-pivot" aria-hidden="true" />
       </div>
       <div className="play-hill">
-        <div className="play-figures">
-          {figure('Owed to you', get)}
-          {figure('You owe', owe)}
-        </div>
+        {!scene && figures}
         {note && <div className="play-note">{note}</div>}
+        {children}
       </div>
     </section>
   );

@@ -78,7 +78,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       playFeedback(settled ? 'settled' : 'saved', saved.feedback || defaultFeedback, settled?.seed);
     setUndoData(data);
     setData(saved);
-    announce(settled ? `${settled.name} · all settled!` : message);
+    // A quiet save tells its own story on the screen that made it.
+    announce(message && settled ? `${settled.name} · all settled!` : message);
   };
   const undo = undoData
     ? () => {

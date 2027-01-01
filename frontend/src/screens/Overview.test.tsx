@@ -8,19 +8,19 @@ import { DATA_KEY } from '../data/device';
 import { Overview } from './Overview';
 import fixture from '../../../test/fixtures/representative.json';
 afterEach(cleanup);
-it('shows reconciled money summaries without repeating the people list', () => {
+it('shows reconciled money summaries and who stands behind them', () => {
   localStorage.setItem(DATA_KEY, JSON.stringify(fixture));
   render(
     <MemoryRouter>
       <FinanceProvider>
-        <Overview open={() => {}} />
+        <Overview open={() => {}} onWrite={() => {}} />
       </FinanceProvider>
     </MemoryRouter>,
   );
   expect(screen.getByRole('heading', { name: 'Overview' })).toBeTruthy();
-  expect(screen.getByText('612.84')).toBeTruthy();
-  expect(screen.getByText('400')).toBeTruthy();
+  expect(screen.getAllByText('612.84').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('400').length).toBeGreaterThan(0);
   expect(screen.getByText('Rs 29,676.05')).toBeTruthy();
-  expect(screen.queryByText(fixture.people[0].name)).toBeNull();
+  expect(screen.getByRole('button', { name: /lena hai/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Accounts' }).getAttribute('href')).toBe('/app/accounts');
 });

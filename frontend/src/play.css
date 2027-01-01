@@ -1333,3 +1333,528 @@ body[data-review] .amount-line input:focus-visible {
     transition: none;
   }
 }
+
+/* ---------- Home scene: throw a note where the money went ---------- */
+.play.is-scene {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(440px, calc(100svh - 190px), 620px);
+}
+.demo-strip ~ .page-scene .play.is-scene {
+  min-height: clamp(440px, calc(100svh - 248px), 620px);
+}
+.is-scene .play-pivot {
+  width: 50px;
+  margin-left: -25px;
+}
+.is-scene .play-figures {
+  padding: 18px 22px 0;
+}
+.is-scene .play-figure span {
+  color: var(--onHero);
+}
+.is-scene .play-figure strong {
+  font-size: clamp(15px, calc(100cqi / (var(--length) * 0.53)), 32px);
+}
+.is-scene .play-light {
+  top: 30px;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 0 -20px;
+}
+.is-scene[data-sky='night'] .play-light {
+  box-shadow: inset -11px -3px 0 0 var(--mango);
+}
+.is-scene .play-stage {
+  z-index: 1;
+  flex: 1 0 150px;
+  height: auto;
+  margin-top: 6px;
+}
+.is-scene .play-side {
+  width: 43.5%;
+  left: 4px;
+}
+.is-scene .play-side.right {
+  right: 4px;
+  left: auto;
+}
+.is-scene .play-rider {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 33.33%;
+  margin: 0;
+}
+.is-scene .play-body {
+  width: calc(min(122%, 78px) * var(--weight));
+}
+.is-scene .is-hopping {
+  animation-duration: 560ms;
+}
+.play-tag {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: calc(100% + 2px);
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+.play-tag b {
+  display: block;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.play-tag > span {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.is-late .play-tag > span {
+  padding: 0 7px 1px;
+  border-radius: 9px;
+  background: var(--mango);
+  color: var(--onMango);
+  font-weight: 700;
+}
+.is-scene .play-hill {
+  padding: 24px 0 0;
+}
+.is-scene .play-say {
+  inset: 70px 12px auto;
+}
+.toss-bench {
+  display: flex;
+  gap: 2px;
+  padding: 6px 12px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toss-bench::-webkit-scrollbar {
+  display: none;
+}
+.toss-who {
+  display: grid;
+  flex: 1 0 64px;
+  justify-items: center;
+  align-content: start;
+  max-width: 84px;
+  min-height: 88px;
+  padding: 2px 0;
+  border-radius: var(--r-md);
+  color: var(--onHero);
+  font-size: 13px;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Centred while everyone fits, scrolling from the first place when they do not. */
+.toss-who:first-child {
+  margin-left: auto;
+}
+.toss-who:last-child {
+  margin-right: auto;
+}
+.toss-who > span,
+.play-rider {
+  transition: transform 180ms var(--ease-spring);
+}
+.toss-who > span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  margin-bottom: 4px;
+  transform-origin: 50% 90%;
+}
+.toss-who svg {
+  display: block;
+  overflow: visible;
+}
+.toss-who b {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.play .toss-who small {
+  color: var(--heroMuted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.toss-new {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 3px dashed var(--heroMuted);
+  border-radius: 46% 54% 50% 50%;
+}
+.toss-who[data-aim] > span {
+  transform: scale(1.24);
+}
+.play-rider[data-aim] {
+  transform: scale(1.16);
+  transform-origin: 50% 100%;
+}
+.toss-who .is-hit {
+  animation: toss-hit 460ms var(--ease-out);
+}
+.is-holding .toss-who > span,
+.is-holding .play-body {
+  animation: toss-ready 900ms ease-in-out infinite alternate;
+}
+.toss-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+.toss-line p {
+  min-width: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+  animation: say 260ms var(--ease-spring);
+}
+.toss-line button,
+.toss-line a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 9px;
+  color: var(--mango);
+  font-weight: 700;
+}
+.toss-notes {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  height: 66px;
+  padding: 6px 16px 0;
+}
+.toss-note {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 72px;
+  height: 100px;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.paper {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  padding-top: 12px;
+  border-radius: 9px;
+  color: var(--onMango);
+  line-height: 1;
+  transition: transform 260ms var(--ease-spring);
+}
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px solid rgb(27 18 53 / 0.25);
+  border-radius: 6px;
+}
+.paper b {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.toss-note:nth-child(odd) .paper {
+  transform: rotate(-3deg);
+}
+.toss-note:nth-child(even) .paper {
+  transform: rotate(2.5deg) translateY(5px);
+}
+.toss-note[aria-pressed='true'] .paper {
+  transform: translateY(-20px) scale(1.06);
+}
+.toss-note.is-away .paper {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: none;
+}
+.is-calling .toss-note:nth-child(2) .paper {
+  animation: toss-call 1700ms 900ms var(--ease-out) 3;
+}
+[data-way='in'] .toss-note[aria-pressed='false'] .paper {
+  box-shadow: inset 0 0 0 40px rgb(27 18 53 / 0.18);
+}
+.note-loose {
+  position: fixed;
+  z-index: 130;
+  top: -50px;
+  left: -35px;
+  width: 70px;
+  height: 100px;
+  pointer-events: none;
+  will-change: transform;
+}
+.toss-pocket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  background: var(--heroSurface);
+}
+.toss-pocket::after {
+  content: '';
+  position: absolute;
+  inset: 6px 7px -4px;
+  border: 2px dashed rgb(209 199 230 / 0.45);
+  border-radius: 8px 8px 0 0;
+  pointer-events: none;
+}
+.toss-way {
+  display: flex;
+  flex: 1.9 1 0;
+  gap: 2px;
+}
+.toss-way button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 4px;
+  border-radius: 14px;
+  color: var(--onHero);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.toss-way button[aria-pressed='true'] {
+  background: var(--beam);
+  color: #1b1235;
+}
+.toss-cash {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 8px 0 4px;
+  color: var(--onHero);
+  text-align: right;
+  line-height: 1.2;
+}
+.toss-cash small {
+  display: block;
+  overflow: hidden;
+  color: var(--heroMuted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toss-cash b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+@keyframes toss-hit {
+  25% {
+    transform: scale(1.22, 0.74);
+  }
+  60% {
+    transform: scale(0.92, 1.12);
+  }
+}
+@keyframes toss-ready {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes toss-call {
+  25%,
+  55% {
+    transform: translate(-6px, -40px) rotate(-12deg);
+  }
+  40% {
+    transform: translate(2px, -30px) rotate(6deg);
+  }
+}
+
+/* ---------- One plain line ---------- */
+.record-form:focus {
+  outline: 0;
+}
+.write-form {
+  display: grid;
+  gap: 14px;
+}
+.write-line {
+  width: 100%;
+  min-height: 62px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+}
+.write-line::placeholder {
+  color: var(--mute);
+  opacity: 0.75;
+}
+.write-heard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 17px;
+}
+.write-heard span:not(.avatar) {
+  color: var(--mute);
+  font-size: 15px;
+}
+.write-forms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.write-forms button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-height: 76px;
+  padding: 8px 2px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.write-forms i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  color: #1b1235;
+}
+.pocket-gullak {
+  /* Lighter than the clay, so the pot itself stands out. */
+  --pocket: #f0c8a6;
+  color: #1b1235;
+}
+.spending-income {
+  margin-top: 28px;
+}
+
+/* ---------- Comfortable reading and touch sizes ---------- */
+.demo-strip {
+  margin-bottom: 14px;
+  padding-block: 2px;
+}
+.overview-section-heading a {
+  min-height: 44px;
+}
+.app-toast {
+  pointer-events: none;
+}
+.app-toast button {
+  min-height: 44px;
+  pointer-events: auto;
+}
+.pwa-update {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 10px auto 0;
+  transform: none;
+}
+.pwa-update button,
+.demo-strip button,
+.review-dialog-header .review-icon-button,
+.review-month-switch button,
+.review-filter {
+  min-width: 44px;
+  min-height: 44px;
+}
+.review-bottom-nav a span {
+  font-size: 12px;
+}
+.review-main .review-row-main small,
+.review-main .review-money small,
+.review-main .review-person-card small,
+.review-main .review-due {
+  font-size: 13px;
+}
+.people-screen .mobile-transfer {
+  margin-top: 16px;
+}
+.people-screen .review-row > button:first-child {
+  min-height: 44px;
+}
+@media (max-width: 380px) {
+  .toss-way button {
+    gap: 2px;
+    font-size: 14px;
+  }
+  .toss-pocket {
+    padding-inline: 13px;
+  }
+  .toss-notes {
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 720px) {
+  .is-scene .play-figures {
+    padding-top: 12px;
+  }
+  .is-scene .play-figure strong {
+    font-size: clamp(15px, calc(100cqi / (var(--length) * 0.53)), 27px);
+  }
+  .is-scene .play-stage {
+    flex-basis: 116px;
+    margin-top: 2px;
+  }
+  .is-scene .play-light {
+    top: 22px;
+    width: 34px;
+    height: 34px;
+  }
+  .is-scene .play-hill {
+    padding-top: 18px;
+  }
+  .toss-who {
+    min-height: 84px;
+  }
+  .toss-notes {
+    height: 58px;
+  }
+  .toss-pocket {
+    padding-block: 11px 9px;
+  }
+  .toss-line {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toss *,
+  .toss-note .paper {
+    animation: none !important;
+    transition: none !important;
+  }
+}

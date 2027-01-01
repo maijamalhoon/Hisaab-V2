@@ -33,7 +33,6 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   }, []);
   return (
     <InstallContext.Provider value={install}>
-      {children}
       {refresh && (
         <div className="pwa-update" role="status">
           <span>Update ready</span>
@@ -53,6 +52,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
           </button>
         </div>
       )}
+      {children}
     </InstallContext.Provider>
   );
 }

@@ -39,9 +39,19 @@ export function ledgerCsv(data: Snapshot): string {
     text(s.n),
     text(account(s.ac)),
   ]);
+  const income = (data.inc || []).map((i) => [
+    i.d,
+    text(i.n || 'Income'),
+    'Income',
+    (i.a / 100).toFixed(2),
+    '0.00',
+    '',
+    '',
+    text(account(i.ac)),
+  ]);
   return (
     '\uFEFFDate,Person or category,Type,Amount (Rs),People balance effect (Rs),Due,Note,Account\r\n' +
-    [...entries, ...transfers, ...spending]
+    [...entries, ...transfers, ...spending, ...income]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map((row) => row.join(','))
       .join('\r\n')

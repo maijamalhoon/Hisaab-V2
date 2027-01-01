@@ -6,6 +6,14 @@ This file records verified status only. The detailed phase sequence and release 
 
 **Not production-ready yet.** A first hosted version is live for the owner’s own testing. Hosted Auth flows, email delivery, staging acceptance and release gates remain open. The repository is published at [Hisaab-V2](https://github.com/maijamalhoon/Hisaab-V2).
 
+## Part 1: writing money down in one gesture — 1 January 2027 (not live)
+
+- Built on `feature/note-phenko`: thrown notes on the home screen, one plain line, income (`inc`), savings accounts (`gullak`), names and amounts on the seesaw, a first-note hint, adding a person without money, and larger small print and touch targets. See `DESIGN.md`.
+- No migration. Income travels in the cloud metadata and `gullak` inside the account record, both of which the hosted functions already store unchanged by their source. This was read from the SQL, not exercised against the hosted project.
+- `npm test`: 37 legacy/API/design and 82 typed app checks pass; type check and build pass.
+- Rendered from a Vercel preview at 390x844, 390x664, 360x640 and 1440x860 with sample data, and an empty device at 390x664: no horizontal overflow. Dark theme seen at 390x844. Drag and two-tap entry, one line, reason sheet, new person, pocket correction, income, savings and undo were used there.
+- Not checked: a real phone, sound, screen readers, Safari or Firefox, and cloud saving of income from a signed-in account.
+
 ## Hosted account and automatic cloud saving — 1 January 2027
 
 - Hosted signup works: the owner’s account was created, its email confirmed and its session verified through the Vercel API against the hosted project.

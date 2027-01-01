@@ -1,11 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import { useFinance } from '../data/context';
-import { accountBalance, money } from '../domain/model';
+import { accountBalance, money, type Account } from '../domain/model';
 import type { OpenRecord } from '../domain/records';
 import { Button, Empty, Icon } from '../components/ui';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ActivityRows } from '../components/Activity';
 import { EmptyPocket, Pocket } from '../components/Pocket';
+
+/** What can be spent comes first; savings follow. */
+export const savingsLast = (a: Account, b: Account) => Number(!!a.gullak) - Number(!!b.gullak);
 
 export function Accounts({ open }: { open: OpenRecord }) {
   const { data } = useFinance(),
@@ -18,6 +21,7 @@ export function Accounts({ open }: { open: OpenRecord }) {
       ...data.tx.filter((t) => t.ac === a.id),
       ...data.sp.filter((s) => s.ac === a.id),
       ...data.xf.filter((t) => t.f === a.id || t.t === a.id),
+      ...(data.inc || []).filter((i) => i.ac === a.id),
     ];
     return (
       <>
@@ -76,7 +80,7 @@ export function Accounts({ open }: { open: OpenRecord }) {
         {money(data.accts.reduce((sum, a) => sum + accountBalance(data, a.id), 0))}
       </div>
       <div className="pockets pockets-wide">
-        {data.accts.map((a) => (
+        {[...data.accts].sort(savingsLast).map((a) => (
           <Pocket key={a.id} account={a} />
         ))}
         <EmptyPocket onClick={() => open({ type: 'account' })} />
