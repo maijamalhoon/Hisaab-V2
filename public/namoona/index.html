@@ -103,7 +103,7 @@ header b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; b
 .switch button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; border-radius: 14px; font-weight: 700; color: #fff; }
 .switch button[aria-pressed='true'] { background: #fff; color: var(--ink); }
 .cash { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-top: 4px; padding: 0 2px; font-size: 15px; color: var(--lilac); }
-.cash button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; }
+.cash button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; white-space: nowrap; }
 .cash b { color: #fff; font-size: 17px; font-variant-numeric: tabular-nums; }
 .cash span { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--stitch); }
 .bar { display: flex; gap: 3px; height: 30px; margin-top: 14px; }
@@ -151,8 +151,9 @@ header b i { display: inline-block; width: 7px; height: 7px; margin-left: 2px; b
 @keyframes arc { 15%, 75% { opacity: 1; } to { opacity: 0; stroke-dashoffset: -80; } }
 @media (max-height: 700px) {
   #sums { top: 62px; } #sums strong { font-size: 25px; } .orb { top: 66px; width: 32px; height: 32px; }
-  #pocket { padding-top: 10px; } .cash { margin-top: 0; } .switch button { min-height: 44px; } #say { height: 44px; }
+  #pocket { padding-top: 10px; } .cash { margin-top: 0; } .switch button { min-height: 44px; } #say { height: 38px; } #say button { min-height: 38px; }
 }
+@media (max-width: 380px) { .cash { font-size: 14px; } .cash b { font-size: 15px; } .cash button { gap: 6px; padding: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .pop, .sign { display: none; } }
 </style>
 </head>
@@ -273,7 +274,7 @@ const stage = $('#stage'), folk = $('#folk'), beam = $('#beam'), notesRow = $('#
 let W = 390, H = 844, cx = 195, beamY = 400, L = 170, benchY = 520, R = null
 function layout() {
   R = stage.getBoundingClientRect(); W = R.width; H = R.height; cx = W / 2; L = W / 2 - 22
-  const pocketH = $('#pocket').offsetHeight, top = H - pocketH - 66
+  const pocketH = $('#pocket').offsetHeight, top = H - pocketH - (H < 700 ? 54 : 66)
   notesRow.style.top = top + 'px'
   const sayH = $('#say').offsetHeight
   $('#say').style.top = top - sayH - 30 + 'px'
