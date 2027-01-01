@@ -37,6 +37,7 @@ const backup = (() => {
     const accts = rows(value.accts, 'Accounts', true);
     const xf = rows(value.xf, 'Transfers', true);
     const sp = rows(value.sp, 'Spending', true);
+    const inc = rows(value.inc, 'Income', true);
     const peopleIds = new Set(people.map(row => row.id));
     const accountIds = new Set(accts.map(row => row.id));
     const accountRef = (id, name) => {
@@ -52,6 +53,7 @@ const backup = (() => {
       text(row.name, 'Account name');
       if (!row.name.trim() || !accounts.has(row.type)) fail('An account has an invalid name or type.');
       amount(row.open, 'Opening balance', true);
+      if (row.gullak !== undefined && typeof row.gullak !== 'boolean') fail('An account has an invalid savings setting.');
     }
     for (const row of tx) {
       if (!peopleIds.has(row.pid)) fail('An entry refers to a missing person.');
@@ -74,6 +76,13 @@ const backup = (() => {
       date(row.d, 'Spending date');
       accountRef(row.ac, 'Spending');
       if (row.n !== undefined) text(row.n, 'Spending note');
+    }
+    for (const row of inc) {
+      amount(row.a, 'Income amount');
+      date(row.d, 'Income date');
+      if (row.n !== undefined) text(row.n, 'Income note');
+      // An older copy of the app keeps income but cannot see that it uses an account, so a missing one is not an error.
+      if (row.ac !== undefined) text(row.ac, 'Income account');
     }
     if (value.la !== undefined) accountRef(value.la, 'Last-used account');
     if (value.theme !== undefined && !['auto', 'light', 'dark'].includes(value.theme)) fail('The theme setting is invalid.');

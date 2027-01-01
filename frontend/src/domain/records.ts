@@ -7,7 +7,7 @@ import {
   type AccountType,
 } from './model';
 
-export type RecordType = 'entry' | 'spending' | 'transfer' | 'account' | 'person';
+export type RecordType = 'entry' | 'spending' | 'income' | 'transfer' | 'account' | 'person';
 export type OpenRecord = (draft: Draft) => void;
 export interface Draft {
   type: RecordType;
@@ -19,6 +19,7 @@ export interface Draft {
   k?: Kind;
   c?: Category;
   accountType?: AccountType;
+  gullak?: boolean;
   amount?: string;
   d?: string;
   due?: string;
@@ -35,7 +36,11 @@ export function applyDraft(
 ): Snapshot {
   const next = structuredClone(data);
   const text = (value = '') => value.trim();
-  const put = (key: 'people' | 'accts' | 'tx' | 'sp' | 'xf', row: Record<string, unknown>) => {
+  const put = (
+    key: 'people' | 'accts' | 'tx' | 'sp' | 'xf' | 'inc',
+    row: Record<string, unknown>,
+  ) => {
+    if (key === 'inc') next.inc ??= [];
     const rows = next[key] as unknown as Record<string, unknown>[];
     if (draft.id && !rows.some((r) => r.id === draft.id))
       throw new Error('This record changed. Reload before editing.');
@@ -58,6 +63,7 @@ export function applyDraft(
       name: text(draft.name),
       type: draft.accountType || 'cash',
       open: parseAmount(draft.amount || '0', true),
+      ...(draft.gullak ? { gullak: true } : {}),
     });
   } else {
     const a = parseAmount(draft.amount || ''),
@@ -88,6 +94,8 @@ export function applyDraft(
         n: text(draft.n),
         ac: draft.ac || '',
       });
+    else if (draft.type === 'income')
+      put('inc', { id: draft.id || id, a, d, n: text(draft.n), ac: draft.ac || '' });
     else
       put('xf', { id: draft.id || id, f: draft.f || '', t: draft.t || '', a, d, n: text(draft.n) });
   }
@@ -106,6 +114,7 @@ export function deleteRecord(data: Snapshot, type: RecordType, id: string): Snap
     if (
       next.tx.some((t) => t.ac === id) ||
       next.sp.some((t) => t.ac === id) ||
+      next.inc?.some((t) => t.ac === id) ||
       next.xf.some((t) => t.f === id || t.t === id)
     )
       throw new Error('This account has records. Keep it to preserve their balances.');
@@ -113,6 +122,7 @@ export function deleteRecord(data: Snapshot, type: RecordType, id: string): Snap
     if (next.la === id) next.la = next.accts[0]?.id || '';
   } else if (type === 'entry') next.tx = next.tx.filter((t) => t.id !== id);
   else if (type === 'spending') next.sp = next.sp.filter((t) => t.id !== id);
+  else if (type === 'income') next.inc = next.inc?.filter((t) => t.id !== id);
   else next.xf = next.xf.filter((t) => t.id !== id);
   return decode(JSON.stringify(next));
 }
