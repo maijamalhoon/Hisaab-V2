@@ -466,8 +466,8 @@ const verb = (id, a, how, why, back, whole) => {
   const n = esc(person(id)?.name || ''), x = fmt(a)
   if (id === 'kharcha') return how === 'diye' ? `${why ? `${why} par ` : ''}${x} kharch` : `${why ? `${why} se ` : ''}${x} kamai aayi`
   if (id === 'gullak') return how === 'diye' ? `${x} ${why ? `${why} mein` : 'gullak mein'} lagaya` : `${x} ${why ? `${why} se` : 'gullak se'} nikala`
-  const w = whole ? 'pura ' : ''
-  return how === 'diye' ? (back ? `${n} ko ${w}${x} wapas diya` : `${n} ko ${x} udhaar diya`) : back ? `${n} se ${w}${x} wapas mila` : `${n} se ${x} udhaar liya`
+  const w = whole ? 'pura ' : '', y = why ? `, ${why}` : ''
+  return (how === 'diye' ? (back ? `${n} ko ${w}${x} wapas diya` : `${n} ko ${x} udhaar diya`) : back ? `${n} se ${w}${x} wapas mila` : `${n} se ${x} udhaar liya`) + y
 }
 function apply(id, a, how, why = '') {
   const p = person(id), box = place(id), sign = how === 'diye' ? 1 : -1, was = p ? p.b : 0, back = was * sign < 0
@@ -696,7 +696,7 @@ function write() {
     g = read(f.value, S.people); go.disabled = !g.a; go.textContent = g.a && !g.how ? `${fmt(g.a)} ka note banao` : 'Phenko'
     const pic = !g.a ? '' : !g.how ? '' : g.name ? av(person(g.id)?.seed || 63, 40, 'happy') : thing(g.id === 'kharcha' && g.how === 'mile' ? 'kamai' : g.id, true)
     const p = person(g.id), back = p && p.b * (g.how === 'diye' ? 1 : -1) < 0
-    got.innerHTML = !g.a ? '<span>Raqam aur naam, bas</span>' : !g.how ? `<span>${fmt(g.a)}, phir jahan gaya wahan phenk dena</span>` : `<i>${pic}</i><span>${g.id ? verb(g.id, back ? Math.min(g.a, Math.abs(p.b)) : g.a, g.how, g.why, back, back && g.a >= Math.abs(p.b)) : `${esc(g.name)} ${g.how === 'diye' ? 'ko' : 'se'} ${fmt(g.a)} udhaar ${g.how === 'diye' ? 'diya' : 'liya'}`}${g.why && (p || !g.id) ? `, ${g.why}` : ''}</span>`
+    got.innerHTML = !g.a ? '<span>Raqam aur naam, bas</span>' : !g.how ? `<span>${fmt(g.a)}, phir jahan gaya wahan phenk dena</span>` : `<i>${pic}</i><span>${g.id ? verb(g.id, back ? Math.min(g.a, Math.abs(p.b)) : g.a, g.how, g.why, back, back && g.a >= Math.abs(p.b)) : `${esc(g.name)} ${g.how === 'diye' ? 'ko' : 'se'} ${fmt(g.a)} udhaar ${g.how === 'diye' ? 'diya' : 'liya'}`}${g.why && !g.id ? `, ${g.why}` : ''}</span>`
   }
   const ok = () => {
     if (!g?.a) return f.focus()
