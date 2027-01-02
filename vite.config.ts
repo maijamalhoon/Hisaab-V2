@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
       react(),
       localApi(),
       VitePWA({
+        selfDestroying: true,
         registerType: 'prompt',
         injectRegister: null,
         includeAssets: ['fonts/*.woff2', 'fonts/font.css', 'icons/*.svg', 'icons/*.png'],
