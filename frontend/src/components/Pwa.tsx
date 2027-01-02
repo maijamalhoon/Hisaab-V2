@@ -16,7 +16,9 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisterError: () =>
-      announce('Offline setup couldn’t finish. Reconnect and reload to try again.'),
+      announce(
+        'Internet ke baghair chalne ki tayyari nahi ho saki. Internet chala kar dobara kholo.',
+      ),
   });
   useEffect(() => {
     const ready = (e: Event) => {
@@ -35,19 +37,19 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     <InstallContext.Provider value={install}>
       {refresh && (
         <div className="pwa-update" role="status">
-          <span>Update ready</span>
+          <span>Naya version aa gaya</span>
           <button
             onClick={() => {
               if (document.querySelector('dialog[open]')) {
-                announce('Save or close your draft before updating.');
+                announce('Pehle jo likh rahe ho woh save ya band karo.');
                 return;
               }
               void updateServiceWorker(true);
             }}
           >
-            Reload
+            Dobara kholo
           </button>
-          <button onClick={() => setRefresh(false)} aria-label="Update later">
+          <button onClick={() => setRefresh(false)} aria-label="Baad mein">
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -76,20 +78,20 @@ export function InstallButton() {
         }}
       >
         <Icon name="download" size={20} />
-        <span>Install Hisaab</span>
+        <span>Hisaab phone par lagao</span>
         <Icon name="chevron" size={17} />
       </button>
       {help && (
-        <Dialog title="Install Hisaab" onClose={() => setHelp(false)}>
+        <Dialog title="Hisaab phone par lagao" onClose={() => setHelp(false)}>
           <div className="install-guide">
             <Icon name="share" size={36} />
             <Icon name="arrow" size={20} />
             <Icon name="plus" size={36} />
             <p>
-              Open your browser’s Share or menu button, then choose <b>Add to Home Screen</b> or{' '}
+              Browser ka Share ya menu button dabao, phir chuno <b>Add to Home Screen</b> ya{' '}
               <b>Install</b>.
             </p>
-            <small>Install from Safari on iPhone or Chrome on Android.</small>
+            <small>iPhone par Safari se, Android par Chrome se.</small>
           </div>
         </Dialog>
       )}

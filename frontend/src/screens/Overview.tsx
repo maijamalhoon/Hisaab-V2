@@ -50,7 +50,7 @@ export function Overview({
     .sort((a, b) => b.value - a.value);
   return (
     <>
-      <h1 className="sr-only">Overview</h1>
+      <h1 className="sr-only">Home</h1>
       <div className="overview-layout">
         <div className="overview-balance">
           <TossScene riders={riders} get={get} owe={owe} onWrite={onWrite} catcher={catcher} />

@@ -32,7 +32,7 @@ describe('device durability', () => {
     const disk = storage('{broken'),
       store = new DeviceStore(disk);
     expect(store.read()).toMatchObject({ raw: '{broken', error: expect.any(String) });
-    expect(() => store.save(decode(JSON.stringify(fixture)))).toThrow(/Export or restore/);
+    expect(() => store.save(decode(JSON.stringify(fixture)))).toThrow(/Pehle save wali copy/);
     expect(disk.getItem(DATA_KEY)).toBe('{broken');
   });
   it('does not report a rejected write as saved', () => {
@@ -43,14 +43,14 @@ describe('device durability', () => {
     disk.reject(DATA_KEY);
     expect(() => store.save({ ...decode(raw), people: [] })).toThrow();
     expect(disk.getItem(DATA_KEY)).toBe(raw);
-    expect(() => store.save({ ...decode(raw), theme: 'dark' })).toThrow(/draft is still here/);
+    expect(() => store.save({ ...decode(raw), theme: 'dark' })).toThrow(/abhi yahin hai/);
   });
   it('refuses to overwrite another tab’s changes', () => {
     const disk = storage(null),
       store = new DeviceStore(disk);
     const { data } = store.read();
     disk.setItem(DATA_KEY, JSON.stringify(fixture));
-    expect(() => store.save(data)).toThrow(/Another tab/);
+    expect(() => store.save(data)).toThrow(/Doosre tab/);
     expect(disk.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
   });
   it('preserves the exact previous copy and pauses sync before restore', () => {
@@ -68,7 +68,7 @@ describe('device durability', () => {
     store.read();
     disk.reject(RECOVERY_KEY);
     expect(() => store.replace(JSON.stringify(fixture), 'Before restore')).toThrow(
-      /could not be preserved/,
+      /mehfooz nahi ho saki/,
     );
     expect(disk.getItem(DATA_KEY)).toBe('{broken');
   });

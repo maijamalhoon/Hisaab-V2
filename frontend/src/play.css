@@ -1866,14 +1866,20 @@ body[data-review] .amount-line input:focus-visible {
 .pocket-owe {
   --pocket: var(--pink);
 }
-.pocket-wallet + .pocket-owe,
 .pocket-wallet ~ .pocket-owe {
   --pocket: var(--orchid);
+}
+.overview-details .pockets-2 {
+  gap: 34px 12px;
+  padding-top: 26px;
+}
+.pockets-wide {
+  row-gap: 34px;
 }
 /* Faces look over the edge, where a note would. */
 .pocket-faces {
   position: absolute;
-  top: -20px;
+  top: -31px;
   right: 14px;
   display: flex;
 }

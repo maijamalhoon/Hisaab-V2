@@ -22,10 +22,10 @@ import { Landing } from './screens/Landing';
 import { AuthPage } from './screens/Auth';
 
 const destinations = [
-  ['/app', 'Overview', 'home'],
-  ['/app/people', 'People', 'people'],
-  ['/app/accounts', 'Accounts', 'wallet'],
-  ['/app/spending', 'Spending', 'chart'],
+  ['/app', 'Home', 'home'],
+  ['/app/people', 'Log', 'people'],
+  ['/app/accounts', 'Paisa', 'wallet'],
+  ['/app/spending', 'Kharcha', 'chart'],
 ];
 export function App() {
   const finance = useFinance(),
@@ -49,7 +49,7 @@ export function App() {
   useEffect(() => {
     main.current?.focus();
     scrollTo({ top: 0, behavior: 'instant' });
-    document.title = inApp ? 'Hisaab · Your money' : 'Hisaab';
+    document.title = inApp ? 'Hisaab · Aap ka paisa' : 'Hisaab';
   }, [location.pathname]);
   const open = (d: Draft) => {
     setAdd(false);
@@ -69,7 +69,7 @@ export function App() {
   };
   const home = <Overview open={open} onWrite={() => setAdd(true)} catcher={catcher} />;
   const nav = (mobile = false) => (
-    <nav className={mobile ? 'review-bottom-nav' : ''} aria-label="Main navigation">
+    <nav className={mobile ? 'review-bottom-nav' : ''} aria-label="Menu">
       {destinations.map(([url, label, icon]) => (
         <NavLink
           key={url}
@@ -100,7 +100,7 @@ export function App() {
                   main.current?.focus();
                 }}
               >
-                Skip to content
+                Seedha andar jao
               </a>
               <header className="review-sidebar">
                 <Wordmark />
@@ -116,22 +116,22 @@ export function App() {
                 id="main"
                 ref={main}
                 tabIndex={-1}
-                aria-label="Your money"
+                aria-label="Aap ka paisa"
               >
                 {finance.demo && (
                   <div className="demo-strip">
                     <span>
                       <Icon name="people" size={16} />
-                      Demo · in memory only
+                      Demo · kuch save nahi hota
                     </span>
-                    <button onClick={finance.leaveDemo}>Leave demo</button>
+                    <button onClick={finance.leaveDemo}>Demo band karo</button>
                   </div>
                 )}
                 {!finance.demo && <SyncBanner />}
                 {finance.external && !finance.demo && (
                   <p role="alert" className="review-state-banner">
-                    Another tab changed your records. Export any draft details, then reload before
-                    saving.<button onClick={() => locationReload()}>Reload</button>
+                    Doosre tab mein hisaab badal gaya hai. Jo likh rahe the woh note kar lo, phir
+                    page dobara kholo.<button onClick={() => locationReload()}>Dobara kholo</button>
                   </p>
                 )}
                 {finance.recovery && !finance.demo ? (
@@ -159,13 +159,13 @@ export function App() {
                     className="review-add ts-button"
                     onClick={() => setAdd(true)}
                     aria-expanded={add}
-                    aria-label="Add a record"
+                    aria-label="Naya likho"
                   >
                     <Icon name="plus" size={24} />
                   </button>
                   <button className="desktop-add review-btn" onClick={() => setAdd(true)}>
                     <Icon name="plus" size={18} />
-                    Add
+                    Likho
                   </button>
                 </>
               )}

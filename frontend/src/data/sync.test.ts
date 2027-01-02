@@ -80,7 +80,7 @@ it('rechecks the reviewed copy and links only after the local write succeeds', a
   expect(store.map.has(SYNC_KEY)).toBe(false);
   const changed = vi.fn().mockResolvedValue({ ...cloud, revision: 3 });
   await expect(new SyncClient(store, changed).useCloud('u1', cloud, apply)).rejects.toThrow(
-    /changed during review/,
+    /badal gaya/,
   );
   expect(apply).toHaveBeenCalledTimes(1);
 });
@@ -98,9 +98,7 @@ it('cannot re-enable sync after a restore or pause during an in-flight request',
       );
       return { revision: 1 };
     });
-  await expect(new SyncClient(store, request).connect('u1', original)).rejects.toThrow(
-    /paused while/,
-  );
+  await expect(new SyncClient(store, request).connect('u1', original)).rejects.toThrow(/ruk gaya/);
   expect(JSON.parse(store.getItem(SYNC_KEY)!).linked).toBe(false);
 });
 
@@ -128,7 +126,7 @@ it('will not apply an unreviewed copy changed during a legacy import', async () 
     .mockResolvedValueOnce({ revision: 1 })
     .mockResolvedValueOnce({ payload: { ...data(), theme: 'dark' }, revision: 2, legacy: false });
   await expect(new SyncClient(disk(), request).useCloud('u1', reviewed, apply)).rejects.toThrow(
-    /changed during import/,
+    /badal gaya/,
   );
   expect(apply).not.toHaveBeenCalled();
 });

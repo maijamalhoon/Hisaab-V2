@@ -1,3 +1,4 @@
+import { sayIt } from './say';
 import { decode, type Snapshot } from '../domain/model';
 import { authRequest, readSession, saveSession } from './auth';
 
@@ -41,7 +42,7 @@ export async function fingerprint(data: Snapshot): Promise<string> {
 function cloudCopy(value: unknown): CloudCopy {
   const copy = value as CloudCopy;
   if (!copy || !Number.isSafeInteger(copy.revision) || copy.revision < 0)
-    throw new Error('The cloud revision could not be read. Your device copy is kept.');
+    throw new Error('Cloud ki copy nahi khuli. Phone ka hisaab mehfooz hai.');
   return {
     ...copy,
     payload: copy.payload === null ? null : decode(JSON.stringify(copy.payload)),
@@ -69,7 +70,7 @@ export class SyncClient {
       typeof link.fingerprint !== 'string' ||
       typeof link.linked !== 'boolean'
     )
-      throw new Error('Cloud sync settings need attention. Your device records are kept.');
+      throw new Error('Cloud ki setting mein masla hai. Phone ka hisaab mehfooz hai.');
     return link.userId === userId ? link : null;
   }
   pause(userId: string) {
@@ -84,9 +85,7 @@ export class SyncClient {
   ) {
     const link: Link = { userId, revision, fingerprint: await fingerprint(data), linked: true };
     if (this.disk.getItem(SYNC_KEY) !== expected)
-      throw new Error(
-        'Sync was paused while this request was running. Your current device copy is kept.',
-      );
+      throw new Error('Beech mein cloud par save karna ruk gaya. Phone ka hisaab mehfooz hai.');
     this.disk.setItem(SYNC_KEY, JSON.stringify(link));
   }
   async connect(userId: string, device: Snapshot): Promise<SyncResult> {
@@ -100,7 +99,7 @@ export class SyncClient {
         await this.request('POST', { action: 'importLegacy' });
         const imported = cloudCopy(await this.request('GET'));
         if (imported.legacy || !imported.payload)
-          throw new Error('The legacy import could not be confirmed. Your device copy is kept.');
+          throw new Error('Purana hisaab cloud par pakka nahi gaya. Phone ka hisaab mehfooz hai.');
         if ((await fingerprint(imported.payload)) !== localFingerprint)
           return { kind: 'review', cloud: imported };
         await this.checkpoint(userId, device, imported.revision, expected);
@@ -132,12 +131,14 @@ export class SyncClient {
       revision: number;
     };
     if (!Number.isSafeInteger(result.revision) || result.revision <= revision)
-      throw new Error('The cloud save could not be confirmed. Keep your device copy and retry.');
+      throw new Error(
+        'Cloud par save pakka nahi hua. Phone ka hisaab rakho aur dobara koshish karo.',
+      );
     await this.checkpoint(userId, device, result.revision, expected);
     return { kind: 'synced', revision: result.revision };
   }
   async adopt(userId: string, cloud: CloudCopy, apply: (data: Snapshot) => void): Promise<void> {
-    if (!cloud.payload) throw new Error('This cloud copy is empty. Your device copy is kept.');
+    if (!cloud.payload) throw new Error('Cloud par kuch nahi hai. Phone ka hisaab mehfooz hai.');
     const expected = this.disk.getItem(SYNC_KEY);
     apply(cloud.payload);
     await this.checkpoint(userId, cloud.payload, cloud.revision, expected);
@@ -149,14 +150,14 @@ export class SyncClient {
       cloud.legacy !== reviewed.legacy ||
       JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload))
     )
-      throw new Error('The cloud copy changed during review. Review the latest copy again.');
+      throw new Error('Is dauran cloud wala hisaab badal gaya. Naya wala dobara dekho.');
     if (cloud.legacy) {
       await this.request('POST', { action: 'importLegacy' });
       cloud = cloudCopy(await this.request('GET'));
       if (JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload)))
-        throw new Error('The cloud copy changed during import. Review the latest copy again.');
+        throw new Error('Is dauran cloud wala hisaab badal gaya. Naya wala dobara dekho.');
     }
-    if (!cloud.payload) throw new Error('This cloud copy is empty. Your device copy is kept.');
+    if (!cloud.payload) throw new Error('Cloud par kuch nahi hai. Phone ka hisaab mehfooz hai.');
     apply(JSON.stringify(cloud.payload)); // Must preserve/write the device copy before linking.
     await this.checkpoint(userId, cloud.payload, cloud.revision, this.disk.getItem(SYNC_KEY));
   }
@@ -172,12 +173,12 @@ export class SyncClient {
       cloud.legacy !== reviewed.legacy ||
       JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload))
     )
-      throw new Error('The cloud copy changed during review. Review the latest copy again.');
+      throw new Error('Is dauran cloud wala hisaab badal gaya. Naya wala dobara dekho.');
     if (cloud.legacy) {
       await this.request('POST', { action: 'importLegacy' });
       cloud = cloudCopy(await this.request('GET'));
       if (JSON.stringify(canonical(cloud.payload)) !== JSON.stringify(canonical(reviewed.payload)))
-        throw new Error('The cloud copy changed during import. Review the latest copy again.');
+        throw new Error('Is dauran cloud wala hisaab badal gaya. Naya wala dobara dekho.');
     }
     if (cloud.payload) preserve(JSON.stringify(cloud.payload));
     await this.upload(userId, device, cloud.revision);
@@ -188,14 +189,14 @@ let refreshing: Promise<string> | null = null;
 export async function accessToken(expectedUser: string, force = false): Promise<string> {
   const session = readSession();
   if (!session || session.user.id !== expectedUser)
-    throw new Error('Your account changed. Sign in again before syncing.');
+    throw new Error('Account badal gaya. Dobara sign in karo.');
   if (!force && (session.expires_at || 0) * 1000 > Date.now() + 60000) return session.access_token;
-  if (!session.refresh_token) throw new Error('Sign in again to renew your cloud session.');
+  if (!session.refresh_token) throw new Error('Sign in purana ho gaya. Dobara sign in karo.');
   if (!refreshing)
     refreshing = authRequest('refresh', { refreshToken: session.refresh_token })
       .then((fresh) => {
         if (readSession()?.access_token !== session.access_token)
-          throw new Error('Your session changed. Sync has stopped.');
+          throw new Error('Sign in badal gaya, is liye cloud par save karna ruk gaya.');
         saveSession(fresh);
         return fresh.access_token;
       })
@@ -219,10 +220,10 @@ export function recordsRequest(userId: string): Request {
     if (response.status === 401) response = await send(true);
     const data = await response.json();
     if (readSession()?.user.id !== userId)
-      throw new Error('Your account changed. Sync has stopped.');
+      throw new Error('Account badal gaya, is liye cloud par save karna ruk gaya.');
     if (!response.ok)
       throw Object.assign(
-        new Error(data.error || 'Cloud sync couldn’t finish. Your device copy is kept.'),
+        new Error(sayIt(data.error || 'Cloud par save nahi ho saka. Phone ka hisaab mehfooz hai.')),
         { status: response.status },
       );
     return data;

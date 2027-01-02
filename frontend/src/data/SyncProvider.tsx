@@ -103,13 +103,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         if (manual)
           setError(
             f.demo
-              ? 'Leave the demo before connecting real records.'
-              : 'Review your device copy before syncing.',
+              ? 'Pehle demo band karo, phir apna asli hisaab jorho.'
+              : 'Cloud se milane se pehle is phone ka hisaab dekh lo.',
           );
         return;
       }
       if (!navigator.onLine) {
-        if (manual) setError('You’re offline. Your records are saved on this device.');
+        if (manual) setError('Internet nahi hai. Aap ka hisaab is phone mein save hai.');
         return;
       }
       active.current = true;
@@ -121,7 +121,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         const first = client.untouched();
         let result = await client.connect(userId, f.data);
         if (readSession()?.user.id !== userId)
-          throw new Error('Your account changed. Sync has stopped.');
+          throw new Error('Account badal gaya, is liye cloud par save karna ruk gaya.');
         const unchanged = latest.current.data === f.data;
         if (result.kind === 'newer') {
           // An edit made during the request starts another run, which then asks for a choice.
@@ -133,8 +133,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           if (isBlank(f.data)) {
             await client.useCloud(userId, cloud, (raw) =>
               latest.current.replace(raw, {
-                reason: 'Before opening the cloud copy',
-                message: 'Your records are here',
+                reason: 'Cloud wala hisaab kholne se pehle',
+                message: 'Aap ka hisaab aa gaya',
               }),
             );
             result = { kind: 'synced', revision: cloud.revision };
@@ -153,9 +153,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           setLinked(true);
           setPending(null);
           setStatus('synced');
-          if (manual) latest.current.announce('In sync');
+          if (manual) latest.current.announce('Cloud par save hai');
           else if (first && hasRecords(latest.current.data))
-            latest.current.announce('Your records now save to your account');
+            latest.current.announce('Ab aap ka hisaab account mein save hota rahega');
         }
       } catch (e) {
         setError((e as Error).message);
@@ -262,7 +262,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const choose = async (choice: 'device' | 'cloud') => {
     if (!client || !pending || active.current) return;
     if (latest.current.demo || latest.current.recovery || latest.current.external) {
-      setError('Leave the demo or review your device copy before syncing.');
+      setError('Pehle demo band karo ya is phone ka hisaab dekh lo.');
       return;
     }
     active.current = true;
@@ -274,15 +274,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       } else
         await client.useCloud(userId, pending, (raw) =>
           latest.current.replace(raw, {
-            reason: 'Before choosing the cloud copy',
-            message: 'Cloud copy saved on this device',
+            reason: 'Cloud wala hisaab chunne se pehle',
+            message: 'Cloud wala hisaab is phone mein aa gaya',
           }),
         );
       setPending(null);
       setOpen(false);
       setLinked(true);
       setStatus('synced');
-      latest.current.announce('In sync');
+      latest.current.announce('Cloud par save hai');
     } catch (e) {
       setError((e as Error).message);
       setStatus('review');
@@ -307,8 +307,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       dispatchEvent(new Event('hisaab-auth-changed'));
       latest.current.announce(
         revoked
-          ? 'Signed out. Device records kept.'
-          : 'Signed out on this device. Cloud session revocation could not be confirmed.',
+          ? 'Sign out ho gaya. Phone ka hisaab yahin hai.'
+          : 'Is phone se sign out ho gaya. Cloud se pakka hona baqi hai.',
       );
     } catch (e) {
       setError((e as Error).message);
@@ -335,19 +335,21 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       {children}
       {open && pending && (
         <Dialog
-          title="Choose your copy"
+          title="Kaunsa hisaab rakhna hai?"
           onClose={() => {
             if (!busy) setOpen(false);
           }}
         >
           <div className="record-form">
             <div className="sync-copies">
-              <CopySummary title="This device" data={finance.data} />
+              <CopySummary title="Yeh phone" data={finance.data} />
               <CopySummary title="Cloud" data={pending.payload} />
             </div>
-            <p>The other copy will be preserved before replacement. Copies are not merged.</p>
+            <p>
+              Doosra hisaab mitne se pehle alag mehfooz ho jayega. Dono aapas mein milaye nahi jate.
+            </p>
             <div className="sync-export-actions">
-              <button onClick={finance.exportData}>Export device</button>
+              <button onClick={finance.exportData}>Phone wala download karo</button>
               {pending.payload && (
                 <button
                   onClick={() =>
@@ -357,7 +359,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
                     )
                   }
                 >
-                  Export cloud
+                  Cloud wala download karo
                 </button>
               )}
             </div>
@@ -372,7 +374,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
                 void choose('cloud');
               }}
             >
-              Use cloud copy
+              Cloud wala rakho
             </Button>
             <Button
               tone="secondary"
@@ -381,9 +383,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
                 void choose('device');
               }}
             >
-              Keep this device
+              Phone wala rakho
             </Button>
-            {busy && <p role="status">Saving your choice…</p>}
+            {busy && <p role="status">Aap ki pasand save ho rahi hai…</p>}
           </div>
         </Dialog>
       )}
@@ -396,11 +398,11 @@ function CopySummary({ title, data }: { title: string; data: Snapshot | null }) 
     <section>
       <h3>{title}</h3>
       <strong>{money(total.get - total.owe)}</strong>
-      <small>People balance</small>
+      <small>Logon ka hisaab</small>
       <p>
-        {data?.people.length || 0} people · {data?.tx.length || 0} entries
+        {data?.people.length || 0} log · {data?.tx.length || 0} entries
         <br />
-        {data?.accts.length || 0} accounts · {data?.sp.length || 0} spending
+        {data?.accts.length || 0} jebein · {data?.sp.length || 0} kharche
       </p>
     </section>
   );
@@ -414,7 +416,7 @@ export function CloudPanel() {
   const cloud = useCloud();
   return (
     <section className="settings-section">
-      <h2>Cloud copy</h2>
+      <h2>Cloud par copy</h2>
       {cloud.session ? (
         <>
           <p>{cloud.session.user.email}</p>
@@ -422,23 +424,27 @@ export function CloudPanel() {
             <Icon name="cloud" />
             <b>
               {cloud.busy
-                ? 'Syncing…'
+                ? 'Cloud par save ho raha hai…'
                 : cloud.pending
-                  ? 'Review copies'
+                  ? 'Dono hisaab dekho'
                   : !cloud.online && cloud.linked
-                    ? 'Offline'
+                    ? 'Internet nahi'
                     : cloud.linked
-                      ? 'Connected'
-                      : 'Paused'}
+                      ? 'Cloud se jura hai'
+                      : 'Ruka hua hai'}
             </b>
           </div>
           <div className="cloud-actions">
             <Button disabled={cloud.busy} onClick={cloud.pending ? cloud.review : cloud.sync}>
-              {cloud.pending ? 'Review copies' : cloud.linked ? 'Sync now' : 'Connect'}
+              {cloud.pending
+                ? 'Dono hisaab dekho'
+                : cloud.linked
+                  ? 'Abhi save karo'
+                  : 'Cloud se jorho'}
             </Button>
             {cloud.linked && (
               <Button tone="quiet" disabled={cloud.busy} onClick={cloud.pause}>
-                Pause
+                Roko
               </Button>
             )}
             <Button tone="quiet" disabled={cloud.busy} onClick={cloud.signout}>
@@ -447,16 +453,16 @@ export function CloudPanel() {
           </div>
           <p className="review-soft-note">
             {cloud.linked
-              ? 'Saves by itself. Your records also stay on this device, even offline.'
-              : 'Your records are on this device only. Connect to save them to your account.'}
+              ? 'Khud save hota hai. Hisaab is phone mein bhi rehta hai, internet ke baghair bhi.'
+              : 'Aap ka hisaab sirf is phone mein hai. Account mein save karne ke liye cloud se jorho.'}
           </p>
           <DeleteCloudAccount />
         </>
       ) : (
         <>
           <p className="review-soft-note">
-            Sign in to keep a copy safe and open it on another phone. Without an account, your
-            records stay on this device only.
+            Sign in karo to copy mehfooz rahegi aur doosre phone par bhi khulegi. Account ke baghair
+            hisaab sirf isi phone mein rehta hai.
           </p>
           <Link className="review-btn secondary" to="/auth/signin">
             Sign in
@@ -499,7 +505,7 @@ function DeleteCloudAccount() {
   }, []);
   const prepare = async () => {
     if (!cloud.session || finance.demo) {
-      finance.announce('Leave the demo before changing your real account.');
+      finance.announce('Pehle demo band karo, phir asli account badlo.');
       return;
     }
     setOpen(true);
@@ -526,7 +532,7 @@ function DeleteCloudAccount() {
       if (copy.payload)
         finance.preserveCloud(
           JSON.stringify(copy.payload),
-          'Cloud copy before deleting cloud account',
+          'Cloud account mitane se pehle ki copy',
         );
       cloud.pause();
       const response = await fetch('/api/account', {
@@ -539,13 +545,11 @@ function DeleteCloudAccount() {
       });
       const result = await response.json();
       if (!response.ok || result.deleted !== true)
-        throw new Error(
-          result.error || 'Deletion could not be confirmed. Your device copy is kept.',
-        );
+        throw new Error(result.error || 'Mitna pakka nahi ho saka. Phone ka hisaab mehfooz hai.');
       localStorage.removeItem(AUTH_KEY);
       dispatchEvent(new Event('hisaab-auth-changed'));
       setOpen(false);
-      finance.announce('Cloud account deleted. Device records kept.');
+      finance.announce('Cloud account mit gaya. Phone ka hisaab yahin hai.');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -563,11 +567,11 @@ function DeleteCloudAccount() {
         }}
       >
         <Icon name="trash" />
-        <span>Delete cloud account</span>
+        <span>Cloud account mitao</span>
       </button>
       {open && (
         <Dialog
-          title="Delete cloud account"
+          title="Cloud account mitao"
           onClose={() => {
             if (!busy) setOpen(false);
           }}
@@ -580,12 +584,11 @@ function DeleteCloudAccount() {
             }}
           >
             <p>
-              Your cloud records and sign-in will be permanently deleted. Your device copy stays
-              here.
+              Cloud ka hisaab aur sign in hamesha ke liye mit jayega. Phone ka hisaab yahin rahega.
             </p>
             <div className="sync-export-actions">
               <button type="button" onClick={finance.exportData}>
-                Export device
+                Phone wala download karo
               </button>
               {copy?.payload && (
                 <button
@@ -594,7 +597,7 @@ function DeleteCloudAccount() {
                     download(`hisaab-cloud-${today()}.json`, JSON.stringify(copy.payload, null, 2))
                   }
                 >
-                  Export cloud
+                  Cloud wala download karo
                 </button>
               )}
             </div>
@@ -605,7 +608,7 @@ function DeleteCloudAccount() {
                 onChange={(e) => setBackedUp(e.target.checked)}
                 required
               />
-              I saved the backups I need
+              Maine zaroori backup rakh liye hain
             </label>
             <label className="review-field">
               Password
@@ -618,7 +621,7 @@ function DeleteCloudAccount() {
               />
             </label>
             <label className="review-field">
-              Type DELETE
+              DELETE likho
               <input
                 autoComplete="off"
                 required
@@ -637,7 +640,7 @@ function DeleteCloudAccount() {
               tone="danger"
               type="submit"
             >
-              {busy ? 'Please wait…' : 'Delete cloud account'}
+              {busy ? 'Zara ruko…' : 'Cloud account mitao'}
             </Button>
           </form>
         </Dialog>
@@ -651,14 +654,14 @@ export function SyncBanner() {
     return (
       <div className="sync-banner" role="status">
         <Icon name="cloud" size={18} />
-        <span>Offline · saved on device</span>
+        <span>Internet nahi · phone mein save hai</span>
       </div>
     );
   return cloud.session && (cloud.pending || cloud.status === 'error') ? (
     <div className="sync-banner" role="status">
       <Icon name="cloud" size={18} />
-      <span>Device saved · cloud paused</span>
-      <Link to="/app/settings">{cloud.pending ? 'Review' : 'Details'}</Link>
+      <span>Phone mein save hai · cloud ruka hua hai</span>
+      <Link to="/app/settings">{cloud.pending ? 'Dekho' : 'Tafseel'}</Link>
     </div>
   ) : null;
 }

@@ -63,7 +63,8 @@ export function When({ open }: { open: OpenRecord }) {
       {all.length > 0 && (
         <>
           <p className="where-sum">
-            Is mahine {money(sum('in'))} aaya, {money(sum('out'))} gaya
+            Is mahine {sum('in') > 0 && `${money(sum('in'))} aaya, `}
+            {money(sum('out'))} gaya
           </p>
           <label className="review-search">
             <Icon name="search" size={18} />

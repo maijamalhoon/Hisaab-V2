@@ -76,7 +76,7 @@ export function Landing() {
       {party && <Party seed={party.seed} line="Everyone is settled" />}
       <header className="public-header">
         <Wordmark />
-        <nav aria-label="Main navigation">
+        <nav aria-label="Menu">
           <a
             href="#features"
             onClick={(e) => {
@@ -88,7 +88,7 @@ export function Landing() {
               });
             }}
           >
-            Take a look
+            Dekh lo
           </a>
           <Link to="/auth/signin">Sign in</Link>
         </nav>
@@ -96,13 +96,13 @@ export function Landing() {
       <main>
         <section className="landing-opening">
           <div className="landing-intro">
-            <h1>Keep it even.</h1>
+            <h1>Hisaab barabar.</h1>
             <p className="landing-lead">
-              Hisaab remembers who owes you, who you owe, and where the month went.
+              Kis se lena hai, kis ko dena hai, aur paisa kahan gaya. Hisaab sab yaad rakhta hai.
             </p>
             <div className="landing-actions">
               <Button icon="plus" onClick={start}>
-                Open Hisaab
+                Hisaab kholo
               </Button>
               <button
                 className="text-action"
@@ -111,11 +111,11 @@ export function Landing() {
                   navigate('/app');
                 }}
               >
-                Try the demo
+                Demo dekho
                 <Icon name="arrow" size={18} />
               </button>
             </div>
-            <p className="landing-note">No account needed.</p>
+            <p className="landing-note">Account ki zaroorat nahi.</p>
           </div>
           <div className="toy">
             <SoundToggle compact />
@@ -125,12 +125,14 @@ export function Landing() {
               owe={sum(-1)}
               note={
                 <span>
-                  {riders.length ? 'A sample. Tap a friend to settle up.' : 'Nobody owes anybody.'}
+                  {riders.length
+                    ? 'Yeh misal hai. Dost par tap karo, hisaab barabar.'
+                    : 'Kisi ka kisi par kuch nahi.'}
                 </span>
               }
               onRider={settle}
             />
-            <div className="toy-friends" role="group" aria-label="Sample friends">
+            <div className="toy-friends" role="group" aria-label="Misal ke dost">
               {friends.map((f) => {
                 const done = settled.includes(f.id);
                 return (
@@ -141,7 +143,7 @@ export function Landing() {
                       mood={done ? 'happy' : f.late ? 'worried' : 'ok'}
                     />
                     <b>{f.name}</b>
-                    <small>{done ? 'Settled' : money(Math.abs(f.balance))}</small>
+                    <small>{done ? 'Barabar' : money(Math.abs(f.balance))}</small>
                   </button>
                 );
               })}
@@ -151,11 +153,12 @@ export function Landing() {
         <section className="landing-people" id="features">
           <div>
             <h2>
-              A face. <br />A name.
+              Ek chehra. <br />
+              Ek naam.
               <br />
-              <span>A clear balance.</span>
+              <span>Saaf hisaab.</span>
             </h2>
-            <p>Lent it. Borrowed it. Remember it.</p>
+            <p>Diya ya liya, sab yaad.</p>
           </div>
           <div className="landing-person-stack">
             {[
@@ -167,9 +170,9 @@ export function Landing() {
                 <Avatar seed={p.seed} size={68} happy={!p.amount} />
                 <b>{p.name}</b>
                 <span className={p.amount < 0 ? 'review-owe' : p.amount > 0 ? 'review-get' : ''}>
-                  {p.amount ? money(Math.abs(p.amount)) : 'Settled'}
+                  {p.amount ? money(Math.abs(p.amount)) : 'Barabar'}
                   <small>
-                    {p.amount < 0 ? 'you owe' : p.amount > 0 ? 'owes you' : 'A clean slate'}
+                    {p.amount < 0 ? 'dena hai' : p.amount > 0 ? 'lena hai' : 'Hisaab saaf'}
                   </small>
                 </span>
               </div>
@@ -177,7 +180,7 @@ export function Landing() {
           </div>
         </section>
         <section className="landing-accounts">
-          <div className="landing-wallets" aria-label="Sample accounts">
+          <div className="landing-wallets" aria-label="Misal ki jebein">
             {[
               { id: 'cash', label: 'Cash', icon: 'cash', amount: 2850000 },
               { id: 'bank', label: 'Bank', icon: 'bank', amount: 12000000 },
@@ -197,32 +200,32 @@ export function Landing() {
           </div>
           <div>
             <h2>
-              Every pocket.
+              Har jeb.
               <br />
-              <span>One picture.</span>
+              <span>Ek nazar.</span>
             </h2>
-            <p>Cash, bank, wallet. Move between them.</p>
-            <small className="sample-label">Sample accounts · records only</small>
+            <p>Cash, bank, wallet. Sab ek jagah.</p>
+            <small className="sample-label">Yeh misal hai, asli bank nahi</small>
           </div>
         </section>
         <section className="landing-spending">
           <div>
             <h2>
-              Small spends.
+              Chhote kharche.
               <br />
-              <span>Now you see them.</span>
+              <span>Ab nazar aayenge.</span>
             </h2>
-            <p>Spot where this month went.</p>
+            <p>Dekho mahina kahan gaya.</p>
           </div>
           <div className="landing-spending-visual">
             <header>
-              <span>This month</span>
+              <span>Is mahine</span>
               <b>Rs 12,800</b>
             </header>
             {[
-              { title: 'Food', value: 60, color: 'orange', money: '7,680' },
-              { title: 'Transport', value: 25, color: 'mango', money: '3,200' },
-              { title: 'Other', value: 15, color: 'orchid', money: '1,920' },
+              { title: 'Khana', value: 60, color: 'orange', money: '7,680' },
+              { title: 'Safar', value: 25, color: 'mango', money: '3,200' },
+              { title: 'Baqi', value: 15, color: 'orchid', money: '1,920' },
             ].map((c) => (
               <div className="landing-spend-row" key={c.title}>
                 <span>{c.title}</span>
@@ -230,7 +233,7 @@ export function Landing() {
                 <i style={{ width: `${c.value}%`, background: `var(--${c.color})` }} />
               </div>
             ))}
-            <small className="sample-label">Sample spending</small>
+            <small className="sample-label">Misal ka kharcha</small>
           </div>
         </section>
         <section className="landing-close">
@@ -239,17 +242,17 @@ export function Landing() {
             <Avatar seed={47} size={120} happy />
             <Avatar seed={29} size={100} happy />
           </div>
-          <h2>A little lighter.</h2>
-          <p>Start on your device. Keep your own backup.</p>
+          <h2>Dimagh halka.</h2>
+          <p>Apne phone par shuru karo. Backup apne paas rakho.</p>
           <Button onClick={start} icon="plus">
-            Open Hisaab
+            Hisaab kholo
           </Button>
         </section>
       </main>
       <footer className="public-footer">
         <Wordmark />
-        <span>Your everyday money companion.</span>
-        <Link to="/app/settings">Privacy & data</Link>
+        <span>Roz ke paise ka saathi.</span>
+        <Link to="/app/settings">Aap ka data</Link>
       </footer>
     </div>
   );

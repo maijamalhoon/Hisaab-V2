@@ -34,18 +34,19 @@ export class DeviceStore {
       return {
         data: emptySnapshot(),
         raw,
-        error: error instanceof Error ? error.message : 'Device storage could not be read.',
+        error: error instanceof Error ? error.message : 'Is phone ka data nahi khul saka.',
       };
     }
   }
   private checkCurrent() {
     if (this.storage.getItem(DATA_KEY) !== this.expected)
       throw new Error(
-        'Another tab changed your records. Reload before saving. Your draft is still here.',
+        'Doosre tab mein hisaab badal gaya hai. Page dobara kholo, phir save karo. Jo likha hai woh abhi yahin hai.',
       );
   }
   save(data: Snapshot): Snapshot {
-    if (this.blocked) throw new Error('Export or restore the saved copy before making changes.');
+    if (this.blocked)
+      throw new Error('Pehle save wali copy download karo ya backup wapas lao, phir badlo.');
     const raw = JSON.stringify(data),
       validated = decode(raw);
     this.checkCurrent();
@@ -53,7 +54,7 @@ export class DeviceStore {
       this.storage.setItem(DATA_KEY, raw);
     } catch {
       throw new Error(
-        'Couldn’t save on this device. Free some storage and try again. Your draft is still here.',
+        'Phone mein jagah kam hai, save nahi hua. Jagah bana kar dobara koshish karo. Jo likha hai woh abhi yahin hai.',
       );
     }
     this.expected = raw;
@@ -72,7 +73,7 @@ export class DeviceStore {
           typeof c.reason !== 'string',
       )
     )
-      throw new Error('Previous copies could not be read. They have been kept.');
+      throw new Error('Purani copies nahi khulin. Woh mehfooz hain.');
     return parsed;
   }
   preserve(raw: string | null, reason: string) {
@@ -84,7 +85,7 @@ export class DeviceStore {
           this.storage.setItem(RECOVERY_KEY, JSON.stringify(copies));
         } catch {
           throw new Error(
-            'The previous copy could not be preserved. Download an export and free storage before restoring.',
+            'Purani copy mehfooz nahi ho saki. Pehle backup download karo aur phone mein jagah banao.',
           );
         }
       }
@@ -105,9 +106,7 @@ export class DeviceStore {
     try {
       this.storage.setItem(DATA_KEY, next);
     } catch {
-      throw new Error(
-        'The restored copy could not be saved. Your previous records are still on this device.',
-      );
+      throw new Error('Backup save nahi ho saka. Aap ka purana hisaab isi phone mein hai.');
     }
     this.expected = next;
     this.blocked = false;

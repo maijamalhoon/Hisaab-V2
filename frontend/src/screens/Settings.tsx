@@ -17,19 +17,17 @@ export function Recovery() {
   return (
     <section className="recovery-screen">
       <Icon name="shield" size={44} />
-      <h1>Let’s keep your copy safe</h1>
+      <h1>Pehle aap ka hisaab mehfooz karein</h1>
       <p>{recovery}</p>
       {original !== null && (
         <Button
           icon="download"
           onClick={() => download(`hisaab-original-${today()}.json`, original)}
         >
-          Export original
+          Asli copy download karo
         </Button>
       )}
-      <p>
-        Nothing has been replaced. Restore a valid backup below or keep the original for recovery.
-      </p>
+      <p>Kuch nahi mita. Neeche se sahi backup wapas lao, ya asli copy sambhal kar rakho.</p>
       <BackupTools recovery />
     </section>
   );
@@ -57,12 +55,12 @@ function BackupTools({ recovery = false }: { recovery?: boolean }) {
       <div className="backup-actions">
         {!recovery && (
           <Button tone="secondary" icon="download" onClick={finance.exportData}>
-            Export backup
+            Backup download karo
           </Button>
         )}
         <label className="review-btn secondary file-button">
           <Icon name="swap" size={18} />
-          Restore backup
+          Backup wapas lao
           <input type="file" accept=".json,application/json" onChange={read} />
         </label>
       </div>
@@ -72,16 +70,16 @@ function BackupTools({ recovery = false }: { recovery?: boolean }) {
         </p>
       )}
       {pending && counts && (
-        <Dialog title="Restore backup" onClose={() => setPending(null)}>
+        <Dialog title="Backup wapas lao" onClose={() => setPending(null)}>
           <div className="record-form">
             <p className="file-name">{pending.name}</p>
             <div className="restore-counts">
               {[
-                ['People', counts.people.length],
+                ['Log', counts.people.length],
                 ['Entries', counts.tx.length],
-                ['Accounts', counts.accts.length],
-                ['Transfers', counts.xf.length],
-                ['Spending', counts.sp.length],
+                ['Jebein', counts.accts.length],
+                ['Jeb badli', counts.xf.length],
+                ['Kharche', counts.sp.length],
               ].map(([label, value]) => (
                 <span key={label}>
                   <b>{value}</b>
@@ -90,8 +88,8 @@ function BackupTools({ recovery = false }: { recovery?: boolean }) {
               ))}
             </div>
             <p>
-              This replaces your device copy. Your previous copy will be preserved and cloud sync
-              paused.
+              Phone ka hisaab is backup se badal jayega. Purani copy mehfooz rahegi aur cloud par
+              save karna ruk jayega.
             </p>
             {error && (
               <p className="review-form-error" role="alert">
@@ -108,7 +106,7 @@ function BackupTools({ recovery = false }: { recovery?: boolean }) {
                 }
               }}
             >
-              Restore
+              Wapas lao
             </Button>
           </div>
         </Dialog>
@@ -137,18 +135,18 @@ export function Settings() {
   };
   const clear = () => {
     if (finance.demo) {
-      announce('Leave the demo before clearing device records.');
+      announce('Pehle demo band karo, phir phone ka data mitao.');
       return;
     }
     if (
       prompt(
-        'Type CLEAR to clear this device. A previous copy will be kept. Cloud data stays unchanged.',
+        'Phone ka hisaab mitane ke liye CLEAR likho. Ek purani copy rahegi. Cloud wala waisa hi rahega.',
       ) !== 'CLEAR'
     )
       return;
     try {
       finance.replace(JSON.stringify({ ...emptySnapshot(), onboarded: true }));
-      announce('Device cleared. Previous copy kept.');
+      announce('Phone ka hisaab mit gaya. Purani copy mehfooz hai.');
     } catch (e) {
       announce((e as Error).message);
     }
@@ -158,12 +156,12 @@ export function Settings() {
       <ScreenHeader title="Settings" />
       <div className="settings-layout">
         <section className="settings-section">
-          <h2>Make it yours</h2>
-          <div className="theme-options" aria-label="Appearance">
+          <h2>Apni marzi ka</h2>
+          <div className="theme-options" aria-label="Rang">
             {(['auto', 'light', 'dark'] as const).map((t) => (
               <button key={t} aria-pressed={data.theme === t} onClick={() => theme(t)}>
                 <Icon name={t === 'dark' ? 'moon' : t === 'light' ? 'sun' : 'other'} />
-                <span>{t === 'auto' ? 'System' : t === 'dark' ? 'Dark' : 'Light'}</span>
+                <span>{t === 'auto' ? 'Phone jaisa' : t === 'dark' ? 'Dark' : 'Roshan'}</span>
               </button>
             ))}
           </div>
@@ -186,60 +184,60 @@ export function Settings() {
             }}
           >
             <Icon name="vibrate" />
-            <span>Haptics</span>
-            <small>{data.feedback?.haptics ? 'On' : 'Off'}</small>
+            <span>Halki vibration</span>
+            <small>{data.feedback?.haptics ? 'Chalu' : 'Band'}</small>
           </button>
           <button className="settings-row" onClick={() => setPin(true)}>
             <Icon name="shield" />
             <span>PIN lock</span>
-            <small>{data.pin ? 'On' : 'Off'}</small>
+            <small>{data.pin ? 'Chalu' : 'Band'}</small>
             <Icon name="chevron" size={17} />
           </button>
           <button className="settings-row" onClick={finance.startDemo}>
             <Icon name="people" />
-            <span>Explore demo</span>
+            <span>Demo dekho</span>
             <Icon name="chevron" size={17} />
           </button>
           <Link className="settings-row" to="/">
             <Icon name="home" />
-            <span>About Hisaab</span>
+            <span>Hisaab ke baare mein</span>
             <Icon name="chevron" size={17} />
           </Link>
         </section>
         <section className="settings-section">
-          <h2>Your data</h2>
+          <h2>Aap ka data</h2>
           <BackupTools />
           <button
             className="settings-row"
             onClick={() => {
               download(`hisaab-ledger-${today()}.csv`, ledgerCsv(data), 'text/csv;charset=utf-8');
-              announce('CSV download requested');
+              announce('CSV download ho raha hai');
             }}
           >
             <Icon name="download" />
-            <span>Export CSV</span>
+            <span>CSV download karo</span>
           </button>
           <button className="settings-row" onClick={previous}>
             <Icon name="copy" />
-            <span>Previous copies</span>
+            <span>Purani copies</span>
             <Icon name="chevron" size={17} />
           </button>
           <button className="settings-row danger" onClick={clear}>
             <Icon name="trash" />
-            <span>Clear device</span>
+            <span>Phone ka hisaab mitao</span>
           </button>
           <p className="review-soft-note">
-            Records stay in this browser. Export a backup before clearing browser storage or
-            changing devices.
+            Hisaab isi browser mein rehta hai. Browser saaf karne ya phone badalne se pehle backup
+            download karo.
           </p>
         </section>
         <CloudPanel />
       </div>
       {pin && <Pin setup onClose={() => setPin(false)} />}
       {copies && (
-        <Dialog title="Previous copies" onClose={() => setCopies(null)}>
+        <Dialog title="Purani copies" onClose={() => setCopies(null)}>
           <div className="record-form">
-            {!copies.length && <p>No previous copies yet.</p>}
+            {!copies.length && <p>Abhi koi purani copy nahi.</p>}
             {copies.map((copy) => (
               <button
                 key={copy.id}
