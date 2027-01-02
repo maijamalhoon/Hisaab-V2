@@ -361,12 +361,14 @@ export function TossScene({
   const begin = () => {
     if (!first) return;
     // An old loan left the pocket long ago, so today’s cash does not pay for it.
-    const before = {
-      ...now.current.data,
-      accts: now.current.data.accts.map((a) =>
-        a.id === account?.id && first.way === 'out' ? { ...a, open: a.open + firstPaisa } : a,
-      ),
-    };
+    const snap = now.current.data,
+      cash = account || { id: crypto.randomUUID(), name: 'Cash', type: 'cash' as const, open: 0 },
+      rest = snap.accts.filter((a) => a.id !== cash.id),
+      before = {
+        ...snap,
+        accts: [{ ...cash, open: cash.open + (first.way === 'out' ? firstPaisa : 0) }, ...rest],
+        la: cash.id,
+      };
     setFirst(null);
     write(
       before,
