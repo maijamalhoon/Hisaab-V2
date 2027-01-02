@@ -109,13 +109,14 @@
 /* The name sits on its own chip, so it reads on the sky and on the ground. */
 :root:root .play-tag {
   top: calc(100% + 15px);
+  width: calc(100% + 8px);
   color: var(--onHero);
 }
 :root:root .play-tag b {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-  padding: 1px 6px 0;
+  padding: 1px 4px 0;
   border-radius: 6px 6px 0 0;
   background: var(--hill);
 }
