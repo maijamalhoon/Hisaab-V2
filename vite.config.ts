@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
       localApi(),
       VitePWA({
         registerType: 'prompt',
+        selfDestroying: true,
         injectRegister: null,
         includeAssets: ['fonts/*.woff2', 'fonts/font.css', 'icons/*.svg', 'icons/*.png'],
         manifest: {
