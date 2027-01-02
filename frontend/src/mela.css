@@ -732,11 +732,14 @@
   min-height: 44px;
   cursor: pointer;
 }
-.remind-link input {
+:root:root .remind-link input {
   flex: none;
+  appearance: auto;
   width: 24px;
   height: 24px;
+  min-height: 0;
   margin: 0;
+  padding: 0;
   accent-color: var(--tone);
 }
 .remind-link b,
@@ -785,7 +788,12 @@
   padding: 0 20px 40px;
 }
 .dost .public-header {
-  padding-inline: 0;
+  height: 76px;
+  padding: 24px 0 0;
+}
+a.review-btn:not([class*=' ']) {
+  color: var(--onPrimary);
+  text-decoration: none;
 }
 :root:root .dost .review-wordmark {
   color: var(--onSky);
@@ -795,8 +803,8 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  margin-top: -100px;
-  padding: 128px 0 62px;
+  margin-top: -76px;
+  padding: 112px 0 62px;
   background: var(--skyDay);
   box-shadow: 0 0 0 100vmax var(--skyDay);
   clip-path: inset(0 -100vmax);
