@@ -939,7 +939,11 @@ a.review-btn:not([class*=' ']) {
 .pizza > svg g,
 .pizza > span {
   --gap: 3px;
-  transform: translate(calc(var(--x) * var(--gap)), calc(var(--y) * var(--gap)));
+  --own: 0%;
+  transform: translate(
+    calc(var(--own) + var(--x) * var(--gap)),
+    calc(var(--own) + var(--y) * var(--gap))
+  );
   transition: transform 520ms calc(var(--i) * 40ms) var(--ease-spring);
 }
 .pizza > svg g {
@@ -950,11 +954,8 @@ a.review-btn:not([class*=' ']) {
   --gap: 12px;
 }
 .pizza > span {
+  --own: -50%;
   position: absolute;
-  display: grid;
-  place-items: center;
-  width: 0;
-  height: 0;
 }
 .pizza > span > * {
   display: block;
