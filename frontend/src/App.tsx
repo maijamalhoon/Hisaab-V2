@@ -20,6 +20,7 @@ import { SyncBanner } from './data/SyncProvider';
 import { Settings, Recovery } from './screens/Settings';
 import { Landing } from './screens/Landing';
 import { AuthPage } from './screens/Auth';
+import { FriendPage } from './screens/Friend';
 
 const destinations = [
   ['/app', 'Home', 'home'],
@@ -182,6 +183,7 @@ export function App() {
           ) : (
             <Routes>
               <Route path="/auth/:mode" element={<AuthPage />} />
+              <Route path="/dost/:code" element={<FriendPage />} />
               <Route path="*" element={<Landing />} />
             </Routes>
           )}
