@@ -69,7 +69,13 @@
   display: none;
 }
 :root:root .is-scene .play-figures {
-  padding-top: 8px;
+  padding: 8px 20px 0;
+}
+@media (min-width: 951px) {
+  /* Here the flags hang inside the scene, so the figures start under them. */
+  :root:root .is-scene .play-figures {
+    padding-top: 50px;
+  }
 }
 :root:root .is-scene .play-figure span {
   color: var(--onSky);
@@ -308,13 +314,34 @@
 .first {
   display: grid;
   gap: 14px;
-  padding: 2px 18px 20px;
+  padding: 2px 20px 20px;
 }
 .first h2 {
+  margin-top: 8px;
   font-size: 26px;
   line-height: 1.1;
   letter-spacing: -0.035em;
   text-align: center;
+}
+/* An empty seat waits for the first friend, on the side that is being asked about. */
+.is-scene:has(.first label:first-child input:placeholder-shown) .play-stage::after {
+  content: '?';
+  position: absolute;
+  bottom: 59px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px dashed var(--onSky);
+  border-radius: 24px;
+  color: var(--onSky);
+  font-size: 28px;
+  font-weight: 800;
+}
+.is-scene:has(.first-way button:last-child[aria-pressed='true']) .play-stage::after {
+  right: 10px;
+  left: auto;
 }
 .first-way {
   display: grid;
@@ -518,4 +545,16 @@
 :root:root .amount-quick button,
 :root:root .play .play-more {
   border-radius: 10px;
+}
+
+@media (min-width: 951px) {
+  :root:root .review-sidebar .review-nav-link {
+    border-radius: 10px;
+  }
+  :root:root .review-add {
+    border-radius: 10px;
+    background: var(--go);
+    color: var(--onGo);
+    box-shadow: none;
+  }
 }
