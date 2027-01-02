@@ -87,7 +87,7 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null),
     invoker = useRef<HTMLElement | null>(document.activeElement as HTMLElement);
   const close = () => {
-    if (!dirty || confirm('Discard this draft?')) onClose();
+    if (!dirty || confirm('Jo likha hai woh chhor dein?')) onClose();
   };
   useEffect(() => {
     if (!dirty) return;
@@ -129,7 +129,7 @@ export function Dialog({
     >
       <header className="review-dialog-header">
         <h2 id="dialog-title">{title}</h2>
-        <button className="review-icon-button" aria-label="Close" onClick={close}>
+        <button className="review-icon-button" aria-label="Band karo" onClick={close}>
           <Icon name="close" />
         </button>
       </header>

@@ -65,8 +65,8 @@ describe('repayment form durability', () => {
       throw new Error('QuotaExceeded');
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByRole('alert').textContent).toContain('draft is still here');
-    expect((screen.getByRole('textbox', { name: 'Amount' }) as HTMLInputElement).value).toBe(
+    expect(screen.getByRole('alert').textContent).toContain('abhi yahin hai');
+    expect((screen.getByRole('textbox', { name: 'Raqam' }) as HTMLInputElement).value).toBe(
       '112.84',
     );
     expect(screen.getByTestId('count').textContent).toBe('5');
@@ -120,7 +120,7 @@ describe('repayment form durability', () => {
     fireEvent.click(screen.getByRole('button', { name: '+1,000' }));
     fireEvent.click(screen.getByRole('button', { name: '+500' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByRole('alert').textContent).toBe('Choose who this is with.');
+    expect(screen.getByRole('alert').textContent).toBe('Pehle banda chuno.');
     fireEvent.click(screen.getByRole('radio', { name: fixture.people[1].name }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(JSON.parse(screen.getByTestId('last').textContent!)).toMatchObject({

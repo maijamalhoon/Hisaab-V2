@@ -35,13 +35,13 @@ export function PersonPick({
     );
   return (
     <fieldset className="pick">
-      <legend>Who</legend>
+      <legend>Kaun</legend>
       {data.people.length > 8 && (
         <input
           type="search"
           className="pick-find"
-          aria-label="Find a person"
-          placeholder="Find a person"
+          aria-label="Naam dhoondo"
+          placeholder="Naam dhoondo"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -60,7 +60,7 @@ export function PersonPick({
           <span className="pick-new">
             <Icon name="plus" size={24} />
           </span>
-          <span>New</span>
+          <span>Naya</span>
         </label>
         {people.map((p) => (
           <label className="pick-face" key={p.id}>
@@ -88,7 +88,7 @@ export function CategoryPick({
   const group = useId();
   return (
     <fieldset className="pick">
-      <legend>What for</legend>
+      <legend>Kis cheez ka</legend>
       <div className="pick-categories">
         {Object.entries(categories).map(([id, c]) => (
           <label
@@ -152,7 +152,7 @@ export function AccountPick({
         {optional && (
           <label className="pick-chip">
             <input type="radio" name={group} checked={!value} onChange={() => onChange('')} />
-            <span>No account</span>
+            <span>Koi jeb nahi</span>
           </label>
         )}
       </div>
@@ -169,7 +169,7 @@ export function TypePick({
   const group = useId();
   return (
     <fieldset className="pick">
-      <legend>Type</legend>
+      <legend>Qism</legend>
       <div className="pick-chips">
         {(['cash', 'bank', 'wallet', 'other'] as AccountType[]).map((type) => (
           <label className={`pick-chip pocket-${type}`} key={type}>

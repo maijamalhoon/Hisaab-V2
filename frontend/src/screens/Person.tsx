@@ -12,29 +12,29 @@ export function PersonPage({ open }: { open: OpenRecord }) {
   const { id } = useParams(),
     { data, announce } = useFinance(),
     p = data.people.find((p) => p.id === id);
-  if (!p) return <Empty title="Person not found" action={<Link to="/app">All people</Link>} />;
+  if (!p) return <Empty title="Yeh banda nahi mila" action={<Link to="/app">Sab log</Link>} />;
   const balance = personBalance(data, p.id),
     history = data.tx.filter((t) => t.pid === p.id),
     due = dueDate(data, p.id);
   const reminder = async () => {
-    const text = `Hi ${p.name}, a reminder about the ${money(balance)} remaining in our Hisaab. Thank you!`;
+    const text = `${p.name}, hamare hisaab mein ${money(balance)} baqi hain. Jab aasani ho bhej dena. Shukriya!`;
     try {
       await navigator.clipboard.writeText(text);
-      announce('Reminder copied. You choose where to send it.');
+      announce('Message copy ho gaya. Jahan chaho wahan bhejo.');
     } catch {
-      announce('Couldn’t copy. Check your browser’s clipboard permission.');
+      announce('Copy nahi hua. Browser mein copy ki ijazat dekho.');
     }
   };
   return (
     <>
       <ScreenHeader title={p.name}>
         <Button tone="quiet" icon="edit" onClick={() => open({ type: 'person', ...p })}>
-          Edit
+          Badlo
         </Button>
       </ScreenHeader>
       <Link className="review-back" to="/app/people">
         <Icon name="back" size={16} />
-        People
+        Log
       </Link>
       <div className="review-person-layout">
         <section className="review-person-card">
@@ -48,9 +48,9 @@ export function PersonPage({ open }: { open: OpenRecord }) {
             className={`balance ${balance > 0 ? 'review-get' : balance < 0 ? 'review-owe' : ''}`}
             style={{ '--length': money(Math.abs(balance)).length + 1 } as CSSProperties}
           >
-            {balance ? money(Math.abs(balance)) : 'All settled'}
+            {balance ? money(Math.abs(balance)) : 'Hisaab barabar'}
           </div>
-          <small>{balance > 0 ? 'owes you' : balance < 0 ? 'you owe' : ''}</small>
+          <small>{balance > 0 ? 'lena hai' : balance < 0 ? 'dena hai' : ''}</small>
           {due && (
             <span className={`due-chip ${due < today() ? 'is-late' : ''}`}>{dueLabel(due)}</span>
           )}
@@ -69,15 +69,15 @@ export function PersonPage({ open }: { open: OpenRecord }) {
                   })
                 }
               >
-                {balance > 0 ? 'Got paid' : 'I paid back'}
+                {balance > 0 ? 'Wapas mila' : 'Wapas diya'}
               </Button>
             )}
             <Button tone="secondary" icon="plus" onClick={() => open({ type: 'entry', pid: p.id })}>
-              Add entry
+              Naya likho
             </Button>
             {balance > 0 && (
               <Button tone="quiet" icon="bell" onClick={reminder}>
-                Remind
+                Yaad dilao
               </Button>
             )}
             <Button
@@ -85,13 +85,13 @@ export function PersonPage({ open }: { open: OpenRecord }) {
               icon="edit"
               onClick={() => open({ type: 'person', ...p })}
             >
-              Edit person
+              Naam badlo
             </Button>
           </div>
         </section>
         <section className="review-section">
           <div className="review-section-header">
-            <h2>History</h2>
+            <h2>Kab kya hua</h2>
             <small>
               {history.length} {history.length === 1 ? 'record' : 'records'}
             </small>
@@ -99,7 +99,7 @@ export function PersonPage({ open }: { open: OpenRecord }) {
           {history.length ? (
             <ActivityRows rows={history} open={open} />
           ) : (
-            <Empty title="A clean slate" />
+            <Empty title="Hisaab saaf" />
           )}
         </section>
       </div>

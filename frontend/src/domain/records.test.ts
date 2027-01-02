@@ -32,10 +32,10 @@ describe('record changes', () => {
     expect(before.tx[0].due).toBe('2026-01-10');
   });
   it('rejects linked entity deletion and invalid transfers', () => {
-    expect(() => deleteRecord(data(), 'person', 'p1')).toThrow(/entries first/);
-    expect(() => deleteRecord(data(), 'account', 'cash')).toThrow(/has records/);
+    expect(() => deleteRecord(data(), 'person', 'p1')).toThrow(/Pehle is bande ki entries/);
+    expect(() => deleteRecord(data(), 'account', 'cash')).toThrow(/entries hain/);
     expect(() =>
       applyDraft(data(), { type: 'transfer', f: 'cash', t: 'cash', amount: '10', d: '2026-01-01' }),
-    ).toThrow(/different/);
+    ).toThrow(/alag jebein/);
   });
 });

@@ -44,5 +44,5 @@ export function Celebration() {
     const timer = setTimeout(() => setShown(null), 2900);
     return () => clearTimeout(timer);
   }, [celebration]);
-  return shown ? <Party seed={shown.seed} line={`${shown.name} is all settled`} /> : null;
+  return shown ? <Party seed={shown.seed} line={`${shown.name} ka hisaab saaf`} /> : null;
 }

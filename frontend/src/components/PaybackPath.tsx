@@ -34,10 +34,10 @@ export function PaybackPath({
       {balance !== 0 && (
         <p>
           {back
-            ? `${money(back)} of ${money(total)} paid back`
+            ? `${money(total)} mein se ${money(back)} ${balance > 0 ? 'wapas mila' : 'wapas diya'}`
             : balance > 0
-              ? 'Nothing paid back yet'
-              : 'You haven’t paid any back yet'}
+              ? 'Abhi kuch wapas nahi mila'
+              : 'Abhi kuch wapas nahi diya'}
         </p>
       )}
     </div>

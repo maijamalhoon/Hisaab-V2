@@ -43,13 +43,13 @@ export function applyDraft(
     if (key === 'inc') next.inc ??= [];
     const rows = next[key] as unknown as Record<string, unknown>[];
     if (draft.id && !rows.some((r) => r.id === draft.id))
-      throw new Error('This record changed. Reload before editing.');
+      throw new Error('Yeh entry badal chuki hai. Page dobara kholo, phir badlo.');
     const index = rows.findIndex((r) => r.id === row.id);
     if (index < 0) rows.push(row);
     else rows[index] = { ...rows[index], ...row };
   };
   if (draft.type === 'person') {
-    if (!text(draft.name)) throw new Error('Enter a name.');
+    if (!text(draft.name)) throw new Error('Naam likho.');
     put('people', {
       id: draft.id || id,
       name: text(draft.name),
@@ -57,7 +57,7 @@ export function applyDraft(
       seed: draft.seed || 7,
     });
   } else if (draft.type === 'account') {
-    if (!text(draft.name)) throw new Error('Enter an account name.');
+    if (!text(draft.name)) throw new Error('Jeb ka naam likho.');
     put('accts', {
       id: draft.id || id,
       name: text(draft.name),
@@ -71,7 +71,7 @@ export function applyDraft(
     if (draft.type === 'entry') {
       let pid = draft.pid;
       if (!pid || pid === 'new') {
-        if (!text(draft.name)) throw new Error('Enter a name.');
+        if (!text(draft.name)) throw new Error('Naam likho.');
         pid = `${id}-person`;
         next.people.push({ id: pid, name: text(draft.name), seed: draft.seed || 7 });
       }
@@ -106,9 +106,7 @@ export function deleteRecord(data: Snapshot, type: RecordType, id: string): Snap
   const next = structuredClone(data);
   if (type === 'person') {
     if (next.tx.some((t) => t.pid === id))
-      throw new Error(
-        'Remove this person’s entries first. Their account effects must remain visible.',
-      );
+      throw new Error('Pehle is bande ki entries mitao, warna jeb ka hisaab samajh nahi aayega.');
     next.people = next.people.filter((p) => p.id !== id);
   } else if (type === 'account') {
     if (
@@ -117,7 +115,7 @@ export function deleteRecord(data: Snapshot, type: RecordType, id: string): Snap
       next.inc?.some((t) => t.ac === id) ||
       next.xf.some((t) => t.f === id || t.t === id)
     )
-      throw new Error('This account has records. Keep it to preserve their balances.');
+      throw new Error('Is jeb mein entries hain. Hisaab sahi rakhne ke liye ise rehne do.');
     next.accts = next.accts.filter((a) => a.id !== id);
     if (next.la === id) next.la = next.accts[0]?.id || '';
   } else if (type === 'entry') next.tx = next.tx.filter((t) => t.id !== id);

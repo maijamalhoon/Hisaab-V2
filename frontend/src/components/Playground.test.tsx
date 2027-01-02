@@ -25,26 +25,26 @@ afterEach(cleanup);
 describe('playground seesaw', () => {
   it('names each rider’s side, amount and overdue state, then links to the tapped person', () => {
     show([rider('Ali', 500000, true), rider('Sara', -300000)]);
-    fireEvent.click(screen.getByRole('button', { name: 'Ali owes you Rs 5,000, overdue' }));
-    expect(screen.getByRole('link', { name: /Ali owes you Rs 5,000/ }).getAttribute('href')).toBe(
-      '/app/people/Ali',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'You owe Sara Rs 3,000' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ali se Rs 5,000 lena hai, late' }));
+    expect(
+      screen.getByRole('link', { name: /Ali se Rs 5,000 lena hai/ }).getAttribute('href'),
+    ).toBe('/app/people/Ali');
+    fireEvent.click(screen.getByRole('button', { name: 'Sara ko Rs 3,000 dena hai' }));
     expect(screen.queryByRole('link', { name: /Ali/ })).toBeNull();
   });
   it('seats the three heaviest and says how many more there are', () => {
     show([10, 20, 30, 40, 50].map((n) => rider(`P${n}`, n * 100)));
     expect(screen.getAllByRole('button')).toHaveLength(3);
     expect(screen.queryByRole('button', { name: /P10 / })).toBeNull();
-    expect(screen.getByRole('link', { name: '2 more owe you' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: '2 aur, lena hai' }).getAttribute('href')).toBe(
       '/app/people?filter=get',
     );
   });
   it('offers a seat on each empty side', () => {
     const onSeat = vi.fn();
     show([rider('Ali', 100)], onSeat);
-    expect(screen.queryByRole('button', { name: 'Add someone who owes you' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Add someone you owe' }));
+    expect(screen.queryByRole('button', { name: 'Jis se lena hai usay likho' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Jisay dena hai usay likho' }));
     expect(onSeat).toHaveBeenCalledWith('right');
   });
 });

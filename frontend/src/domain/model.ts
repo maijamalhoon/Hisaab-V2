@@ -1,4 +1,5 @@
 import { parseBackup } from '../../../shared/backup.js';
+import { sayIt } from '../data/say';
 
 export type Kind = 'lent' | 'borrowed' | 'received' | 'paid';
 export type AccountType = 'cash' | 'bank' | 'wallet' | 'other';
@@ -69,19 +70,19 @@ export interface Snapshot extends Record<string, unknown> {
   feedback?: { sound: boolean; haptics: boolean };
 }
 export const kinds: Record<Kind, { sign: number; label: string; icon: string }> = {
-  lent: { sign: 1, label: 'I lent', icon: 'up' },
-  borrowed: { sign: -1, label: 'I borrowed', icon: 'down' },
-  received: { sign: -1, label: 'Got paid', icon: 'down' },
-  paid: { sign: 1, label: 'I paid back', icon: 'up' },
+  lent: { sign: 1, label: 'Maine diya', icon: 'up' },
+  borrowed: { sign: -1, label: 'Maine liya', icon: 'down' },
+  received: { sign: -1, label: 'Wapas mila', icon: 'down' },
+  paid: { sign: 1, label: 'Wapas diya', icon: 'up' },
 };
 export const categories: Record<Category, { label: string; color: string; icon: string }> = {
-  food: { label: 'Food', color: 'orange', icon: 'food' },
+  food: { label: 'Khana', color: 'orange', icon: 'food' },
   shopping: { label: 'Shopping', color: 'orchid', icon: 'bag' },
-  home: { label: 'Home', color: 'sky', icon: 'home' },
-  health: { label: 'Health', color: 'owe', icon: 'heart' },
-  transport: { label: 'Transport', color: 'mango', icon: 'bus' },
-  bills: { label: 'Bills', color: 'get', icon: 'bolt' },
-  other: { label: 'Other', color: 'mute', icon: 'other' },
+  home: { label: 'Ghar', color: 'sky', icon: 'home' },
+  health: { label: 'Sehat', color: 'owe', icon: 'heart' },
+  transport: { label: 'Safar', color: 'mango', icon: 'bus' },
+  bills: { label: 'Bill', color: 'get', icon: 'bolt' },
+  other: { label: 'Baqi', color: 'mute', icon: 'other' },
 };
 export const emptySnapshot = (): Snapshot => ({
   people: [],
@@ -98,7 +99,12 @@ export const emptySnapshot = (): Snapshot => ({
   onboarded: false,
 });
 export function decode(raw: string): Snapshot {
-  const data = parseBackup(raw, emptySnapshot()) as Snapshot;
+  let data: Snapshot;
+  try {
+    data = parseBackup(raw, emptySnapshot()) as Snapshot;
+  } catch (e) {
+    throw new Error(sayIt((e as Error).message));
+  }
   // Also reject arithmetic that cannot be represented exactly, without changing the source.
   for (const person of data.people) personBalance(data, person.id);
   for (const account of data.accts) accountBalance(data, account.id);
@@ -107,9 +113,7 @@ export function decode(raw: string): Snapshot {
 }
 function exact(value: number): number {
   if (!Number.isSafeInteger(value))
-    throw new Error(
-      'The combined balance exceeds the supported range. Keep an export of this copy.',
-    );
+    throw new Error('Kul raqam had se bari ho gayi hai. Is copy ka backup rakh lo.');
   return value;
 }
 export const personBalance = (data: Snapshot, id: string): number =>
@@ -188,10 +192,10 @@ export const money = (value: number) =>
   `${value < 0 ? '−' : ''}Rs ${(Math.abs(value) / 100).toLocaleString('en-IN', { minimumFractionDigits: value % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export function parseAmount(text: string, allowZero = false): number {
   if (!/^(\d{1,9})(\.\d{1,2})?$/.test(text.trim()))
-    throw new Error('Enter a valid amount, with up to two decimal places.');
+    throw new Error('Raqam sirf number mein likho.');
   const [whole, fraction = ''] = text.trim().split('.');
   const value = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-  if (!allowZero && value === 0) throw new Error('Enter an amount greater than zero.');
+  if (!allowZero && value === 0) throw new Error('Raqam zero se zyada likho.');
   return exact(value);
 }
 export const iso = (date: Date) =>
@@ -209,7 +213,7 @@ export function dueLabel(date: string) {
   const days = Math.round(
     (new Date(date + 'T00:00').getTime() - new Date(today() + 'T00:00').getTime()) / 86400000,
   );
-  return days < 0 ? `${-days}d overdue` : days === 0 ? 'Due today' : `Due ${dateLabel(date)}`;
+  return days < 0 ? `${-days} din late` : days === 0 ? 'Aaj wapsi hai' : `${dateLabel(date)} tak`;
 }
 export const hasRecords = (data: Snapshot) =>
   !!(

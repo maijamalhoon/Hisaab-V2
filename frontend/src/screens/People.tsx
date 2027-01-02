@@ -29,8 +29,8 @@ function PersonRow({ person }: { person: Person }) {
           </small>
         </span>
         <span className={`review-money ${b > 0 ? 'review-get' : b < 0 ? 'review-owe' : ''}`}>
-          {b ? money(Math.abs(b)) : 'Settled'}
-          <small>{b > 0 ? 'owes you' : b < 0 ? 'you owe' : ''}</small>
+          {b ? money(Math.abs(b)) : 'Barabar'}
+          <small>{b > 0 ? 'lena hai' : b < 0 ? 'dena hai' : ''}</small>
         </span>
       </Link>
     </div>
@@ -57,28 +57,28 @@ export function People({ open }: { open: OpenRecord }) {
     );
   return (
     <div className="people-screen review-home-people">
-      <ScreenHeader title="People">
+      <ScreenHeader title="Log">
         <Button icon="plus" onClick={() => open({ type: 'person' })}>
-          Add person
+          Naya dost
         </Button>
       </ScreenHeader>
       <label className="review-search">
         <Icon name="search" size={18} />
-        <span className="sr-only">Search people</span>
+        <span className="sr-only">Naam dhoondo</span>
         <input
           type="search"
-          placeholder="Search people"
+          placeholder="Naam dhoondo"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      <div className="review-filters" aria-label="Filter people">
+      <div className="review-filters" aria-label="Kaun kaun">
         {[
-          ['all', 'All'],
-          ['get', 'Owe me'],
-          ['owe', 'I owe'],
-          ['settled', 'Settled'],
-          ...(filter === 'late' ? [['late', 'Overdue']] : []),
+          ['all', 'Sab'],
+          ['get', 'Lena hai'],
+          ['owe', 'Dena hai'],
+          ['settled', 'Barabar'],
+          ...(filter === 'late' ? [['late', 'Late']] : []),
         ].map(([id, label]) => (
           <button
             className="review-filter"
@@ -96,22 +96,22 @@ export function People({ open }: { open: OpenRecord }) {
         ))}
         {!people.length && (
           <Empty
-            title={query ? 'No matches' : data.people.length ? 'All clear' : 'Who’s first?'}
+            title={query ? 'Koi nahi mila' : data.people.length ? 'Sab saaf' : 'Pehla dost kaun?'}
             action={
               !data.people.length ? (
                 <Button icon="plus" onClick={() => open({ type: 'person' })}>
-                  Add person
+                  Naya dost
                 </Button>
               ) : undefined
             }
           >
-            {query ? 'Try another name.' : undefined}
+            {query ? 'Koi aur naam likho.' : undefined}
           </Empty>
         )}
       </div>
       {data.people.length > 0 && (
         <Button tone="quiet mobile-transfer" icon="plus" onClick={() => open({ type: 'person' })}>
-          Add person
+          Naya dost
         </Button>
       )}
     </div>

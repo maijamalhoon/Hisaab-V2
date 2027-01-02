@@ -33,7 +33,7 @@ export function EmptyPocket({ onClick }: { onClick: () => void }) {
     <button className="pocket pocket-empty" onClick={onClick}>
       <span className="pocket-front">
         <Icon name="plus" size={22} />
-        <span>Add account</span>
+        <span>Nayi jeb</span>
       </span>
     </button>
   );

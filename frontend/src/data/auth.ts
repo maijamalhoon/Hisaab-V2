@@ -1,3 +1,4 @@
+import { sayIt } from './say';
 export interface Session {
   access_token: string;
   refresh_token: string;
@@ -15,10 +16,11 @@ export async function authRequest(action: string, fields: Record<string, string>
       body: JSON.stringify({ action, ...fields }),
     });
   } catch {
-    throw new Error('Couldn’t connect. Check your connection and try again.');
+    throw new Error('Connect nahi hua. Internet dekh kar dobara koshish karo.');
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Couldn’t complete that request. Try again.');
+  if (!response.ok)
+    throw new Error(sayIt(data.error || 'Yeh kaam nahi ho saka. Dobara koshish karo.'));
   return data;
 }
 export function readSession(): Session | null {
@@ -26,12 +28,12 @@ export function readSession(): Session | null {
   if (!raw) return null;
   const value = JSON.parse(raw);
   if (!value?.access_token || !value?.user?.id)
-    throw new Error('The saved session could not be read. Sign in again.');
+    throw new Error('Purana sign in nahi khula. Dobara sign in karo.');
   return value;
 }
 export function saveSession(value: Session) {
   if (!value.access_token || !value.user?.id)
-    throw new Error('The session could not be verified. Sign in again.');
+    throw new Error('Sign in pakka nahi ho saka. Dobara sign in karo.');
   localStorage.setItem(
     AUTH_KEY,
     JSON.stringify({

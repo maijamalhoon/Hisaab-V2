@@ -32,7 +32,7 @@ export function SpendingBars({
     }).filter((p) => p.period >= first || p.period === month),
     highest = Math.max(...points.map((p) => p.value), 1);
   return (
-    <div className="bars" role="group" aria-label="Spending by month">
+    <div className="bars" role="group" aria-label="Har mahine ka kharcha">
       {points.map((p, i) => (
         <button
           key={p.period}
