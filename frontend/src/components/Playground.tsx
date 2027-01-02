@@ -24,10 +24,6 @@ function daylight(hour = new Date().getHours() + new Date().getMinutes() / 60) {
   // Keeps clear of the beam at dawn and dusk, when it stands lowest.
   return { day, x: 8 + progress * 84, y: 16 - Math.sin(progress * Math.PI) * 8 };
 }
-const owes = (r: Rider) =>
-  r.balance > 0
-    ? `${r.name} owes you ${money(r.balance)}`
-    : `You owe ${r.name} ${money(-r.balance)}`;
 const lena = (r: Rider) =>
   r.balance > 0
     ? `${r.name} se ${money(r.balance)} lena hai`
@@ -94,7 +90,7 @@ export function Playground({
     setHop((old) => ({ id: hit.id, side, count: (old?.count || 0) + 1 }));
     // Only a new landing hops; a balance that changes side later does not.
   }, [hit]);
-  const say = scene ? lena : owes;
+  const say = lena;
   const heaviest = Math.max(...riders.map((r) => Math.abs(r.balance)), 1),
     tilt = ((owe - get) / Math.max(get, owe, 1)) * 9,
     picked = riders.find((r) => r.id === chosen);
@@ -123,7 +119,7 @@ export function Playground({
                 '--i': i,
               } as CSSProperties
             }
-            aria-label={`${say(r)}${r.late ? (scene ? ', late' : ', overdue') : ''}`}
+            aria-label={`${say(r)}${r.late ? ', late' : ''}`}
             onClick={() => tap(r, name)}
           >
             <span
@@ -153,7 +149,7 @@ export function Playground({
           <Link
             className="play-more"
             to={`/app/people?filter=${name === 'left' ? 'get' : 'owe'}`}
-            aria-label={`${waiting} more ${name === 'left' ? 'owe you' : 'you owe'}`}
+            aria-label={`${waiting} aur, ${name === 'left' ? 'lena hai' : 'dena hai'}`}
           >
             +{waiting}
           </Link>
@@ -162,7 +158,9 @@ export function Playground({
           <button
             className="play-seat"
             onClick={() => onSeat(name)}
-            aria-label={name === 'left' ? 'Add someone who owes you' : 'Add someone you owe'}
+            aria-label={
+              name === 'left' ? 'Jis se lena hai usay likho' : 'Jisay dena hai usay likho'
+            }
           >
             <Icon name="plus" size={22} />
           </button>
@@ -186,8 +184,8 @@ export function Playground({
   };
   const figures = (
     <div className="play-figures">
-      {figure(scene ? 'Lena hai' : 'Owed to you', get)}
-      {figure(scene ? 'Dena hai' : 'You owe', owe)}
+      {figure('Lena hai', get)}
+      {figure('Dena hai', owe)}
     </div>
   );
   return (
@@ -195,7 +193,7 @@ export function Playground({
       className={`play ${scene ? 'is-scene' : ''}`}
       data-sky={sky.day ? 'day' : 'night'}
       data-arriving={arriving || undefined}
-      aria-label="People balance"
+      aria-label="Logon ka hisaab"
     >
       <i
         className="play-light"

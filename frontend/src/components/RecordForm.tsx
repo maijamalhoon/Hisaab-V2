@@ -36,7 +36,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
   const title =
     draft.type === 'entry' && !draft.id
       ? kinds[draft.k!].label
-      : `${draft.id ? 'Edit' : 'Add'} ${{ entry: 'entry', spending: 'spending', income: 'income', transfer: 'transfer', account: 'account', person: 'person' }[draft.type]}`;
+      : `${{ entry: 'Entry', spending: 'Kharcha', income: 'Kamai', transfer: 'Jeb', account: 'Jeb', person: 'Dost' }[draft.type]} ${draft.id || draft.type === 'transfer' ? 'badlo' : 'likho'}`;
   const owed = draft.repayment && draft.pid ? Math.abs(personBalance(data, draft.pid)) : 0;
   const plus = (rupees: number) =>
     update({ amount: String(Math.round(((Number(draft.amount) || 0) + rupees) * 100) / 100) });
@@ -50,7 +50,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
   try {
     const next = applyDraft(data, draft, 'preview');
     if (draft.pid && draft.pid !== 'new')
-      effect.push({ label: 'People balance', value: personBalance(next, draft.pid) });
+      effect.push({ label: 'Logon ka hisaab', value: personBalance(next, draft.pid) });
     for (const id of new Set([draft.ac, draft.f, draft.t].filter(Boolean))) {
       const a = next.accts.find((a) => a.id === id);
       if (a) effect.push({ label: a.name, value: accountBalance(next, a.id) });
@@ -62,46 +62,46 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
     e.preventDefault();
     if (busy) return;
     if (draft.type === 'entry' && !draft.pid) {
-      setError('Choose who this is with.');
+      setError('Pehle banda chuno.');
       return;
     }
     if (draft.type === 'transfer' && !(draft.f && draft.t)) {
-      setError('Choose both accounts.');
+      setError('Dono jebein chuno.');
       return;
     }
     if (financial && !draft.d) {
-      setError('Choose a date.');
+      setError('Tareekh chuno.');
       return;
     }
     setBusy(true);
     try {
-      save(applyDraft(data, draft), draft.id ? 'Updated' : 'Saved');
+      save(applyDraft(data, draft), draft.id ? 'Badal diya' : 'Likh diya');
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t save. Try again.');
+      setError(e instanceof Error ? e.message : 'Save nahi hua. Dobara koshish karo.');
       setBusy(false);
     }
   };
   const remove = () => {
-    if (!confirm('Delete this record? Its balance effect will be reversed. You can undo this.'))
+    if (!confirm('Yeh entry mita dein? Hisaab bhi wapas ho jayega. Undo se wapas aa sakti hai.'))
       return;
     try {
-      save(deleteRecord(data, draft.type, draft.id!), 'Deleted');
+      save(deleteRecord(data, draft.type, draft.id!), 'Mita diya');
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t delete.');
+      setError(e instanceof Error ? e.message : 'Mita nahi saka.');
     }
   };
   const amount = draft.type !== 'person' && (
     <div className={`amount-stage ${draft.type === 'entry' ? `is-${draft.k}` : ''}`}>
       <label>
         <span className={draft.type === 'account' ? '' : 'sr-only'}>
-          {draft.type === 'account' ? 'Opening balance' : 'Amount'}
+          {draft.type === 'account' ? 'Shuru mein kitna tha' : 'Raqam'}
         </span>
         <span className="amount-line">
           <span aria-hidden="true">Rs</span>
           <input
-            aria-label={draft.type === 'account' ? 'Opening balance' : 'Amount'}
+            aria-label={draft.type === 'account' ? 'Shuru mein kitna tha' : 'Raqam'}
             inputMode="decimal"
             autoComplete="off"
             required
@@ -118,13 +118,13 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
           {owed ? (
             <>
               <button type="button" onClick={() => update({ amount: String(owed / 100) })}>
-                All of it
+                Pura
               </button>
               <button
                 type="button"
                 onClick={() => update({ amount: String(Math.round(owed / 2) / 100) })}
               >
-                Half
+                Aadha
               </button>
             </>
           ) : (
@@ -155,7 +155,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
               </div>
             ) : initial.k && !initial.id ? null : (
               <fieldset className="review-choices">
-                <legend className="sr-only">Entry kind</legend>
+                <legend className="sr-only">Kya hua</legend>
                 {(['lent', 'borrowed', 'received', 'paid'] as Kind[]).map((k) => (
                   <label className="review-choice" key={k}>
                     <input
@@ -188,11 +188,11 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                 icon="dice"
                 onClick={() => update({ seed: Math.floor(Math.random() * 1e8) + 1 })}
               >
-                Shuffle
+                Chehra badlo
               </Button>
             </div>
             <label className="review-field">
-              Name
+              Naam
               <input
                 required
                 autoComplete="off"
@@ -202,7 +202,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
             </label>
             {draft.type === 'person' && (
               <label className="review-field">
-                Relationship <small>Optional</small>
+                Kya lagte hain <small>Chaho to likho</small>
                 <input value={draft.rel || ''} onChange={(e) => update({ rel: e.target.value })} />
               </label>
             )}
@@ -211,7 +211,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
         {draft.type === 'account' && (
           <>
             <label className="review-field">
-              Name
+              Naam
               <input
                 required
                 value={draft.name || ''}
@@ -234,13 +234,13 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
             {draft.type === 'transfer' ? (
               <>
                 <AccountPick
-                  label="From"
+                  label="Kahan se"
                   data={data}
                   value={draft.f}
                   onChange={(f) => update({ f, ...(f === draft.t ? { t: '' } : {}) })}
                 />
                 <AccountPick
-                  label="To"
+                  label="Kahan"
                   data={data}
                   value={draft.t}
                   exclude={draft.f}
@@ -251,10 +251,10 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
               <AccountPick
                 label={
                   draft.type === 'income'
-                    ? 'Went into'
+                    ? 'Kis jeb mein aaya'
                     : draft.type === 'spending' || kinds[draft.k!].sign > 0
-                      ? 'Paid from'
-                      : 'Went into'
+                      ? 'Kis jeb se gaya'
+                      : 'Kis jeb mein aaya'
                 }
                 data={data}
                 value={draft.ac}
@@ -264,13 +264,13 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
             )}
             {draft.type === 'entry' && ['lent', 'borrowed'].includes(draft.k!) && (
               <fieldset className="pick">
-                <legend>Due back</legend>
+                <legend>Wapas kab tak</legend>
                 <div className="due-row">
                   {(
                     [
-                      ['No date', ''],
-                      ['In a week', dueIn(7)],
-                      ['In a month', dueIn(30)],
+                      ['Koi tareekh nahi', ''],
+                      ['Ek hafte mein', dueIn(7)],
+                      ['Ek mahine mein', dueIn(30)],
                     ] as const
                   ).map(([label, date]) => (
                     <button
@@ -285,7 +285,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                   ))}
                   <input
                     type="date"
-                    aria-label="Due date"
+                    aria-label="Wapsi ki tareekh"
                     value={draft.due || ''}
                     onChange={(e) => update({ due: e.target.value })}
                   />
@@ -296,14 +296,14 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
               <summary>
                 <Icon name="calendar" size={18} />
                 <span>
-                  {draft.d === today() ? 'Today' : draft.d ? dateLabel(draft.d) : 'No date'}
+                  {draft.d === today() ? 'Aaj' : draft.d ? dateLabel(draft.d) : 'Koi tareekh nahi'}
                   {draft.n ? `, ${draft.n}` : ''}
                 </span>
-                <small>Date and note</small>
+                <small>Tareekh aur wajah</small>
               </summary>
               <div>
                 <label className="review-field">
-                  Date
+                  Tareekh
                   <input
                     type="date"
                     value={draft.d || ''}
@@ -311,7 +311,7 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
                   />
                 </label>
                 <label className="review-field">
-                  Note
+                  Wajah
                   <input value={draft.n || ''} onChange={(e) => update({ n: e.target.value })} />
                 </label>
               </div>
@@ -319,17 +319,17 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
           </>
         )}
         {effect.length > 0 && (
-          <div className="review-form-effect" aria-label="Balances after saving">
+          <div className="review-form-effect" aria-label="Save ke baad ka hisaab">
             {effect.map((e) => (
               <span key={e.label} className="review-effect-number">
-                <small>{e.label} after</small>
+                <small>{e.label} baad mein</small>
                 <b>{money(e.value)}</b>
               </span>
             ))}
           </div>
         )}
         {draft.type === 'transfer' && (
-          <p className="review-soft-note">A record only. No bank payment is made.</p>
+          <p className="review-soft-note">Yeh sirf likhna hai. Bank se koi paisa nahi jata.</p>
         )}
         {error && (
           <p className="review-form-error" role="alert">
@@ -339,11 +339,11 @@ export function RecordForm({ initial, onClose }: { initial: Draft; onClose: () =
         <div className="review-dialog-footer">
           {draft.id && (
             <Button type="button" tone="quiet danger" icon="trash" onClick={remove}>
-              Delete
+              Mitao
             </Button>
           )}
           <Button type="submit" disabled={busy} icon="check">
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Save ho raha hai…' : 'Save'}
           </Button>
         </div>
       </form>

@@ -14,11 +14,11 @@ export function Pin({ setup = false, onClose }: { setup?: boolean; onClose?: () 
     [busy, setBusy] = useState(false);
   const title = setup
     ? data.pin
-      ? 'Turn off PIN'
+      ? 'PIN hatao'
       : first
-        ? 'Once more'
-        : 'Choose a PIN'
-    : 'Enter your PIN';
+        ? 'Ek dafa phir'
+        : 'Naya PIN chuno'
+    : 'Apna PIN likho';
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -27,9 +27,9 @@ export function Pin({ setup = false, onClose }: { setup?: boolean; onClose?: () 
     try {
       if (data.pin) {
         if ((await hash(value, data.ps)) !== data.pin)
-          throw new Error('That PIN didn’t match. Try again.');
+          throw new Error('PIN ghalat hai. Dobara likho.');
         if (setup) {
-          save({ ...data, pin: '', ps: '' }, 'PIN turned off');
+          save({ ...data, pin: '', ps: '' }, 'PIN hata diya');
           onClose?.();
         } else unlock();
       } else if (!first) {
@@ -38,10 +38,10 @@ export function Pin({ setup = false, onClose }: { setup?: boolean; onClose?: () 
       } else {
         if (value !== first) {
           setFirst('');
-          throw new Error('The PINs didn’t match. Choose it again.');
+          throw new Error('Dono PIN alag hain. Dobara chuno.');
         }
         const salt = crypto.randomUUID();
-        save({ ...data, ps: salt, pin: await hash(value, salt) }, 'PIN turned on');
+        save({ ...data, ps: salt, pin: await hash(value, salt) }, 'PIN lag gaya');
         onClose?.();
       }
     } catch (e) {
@@ -56,7 +56,7 @@ export function Pin({ setup = false, onClose }: { setup?: boolean; onClose?: () 
       <Avatar seed={63} size={110} />
       <h1>{title}</h1>
       <label className="review-field">
-        <span className="sr-only">4-digit PIN</span>
+        <span className="sr-only">4 number ka PIN</span>
         <input
           type="password"
           inputMode="numeric"
@@ -76,17 +76,17 @@ export function Pin({ setup = false, onClose }: { setup?: boolean; onClose?: () 
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {busy ? 'Checking…' : 'Continue'}
+        {busy ? 'Dekh rahe hain…' : 'Aage'}
       </Button>
       <small>
         {setup
-          ? 'A privacy screen. Your device records are not encrypted.'
-          : 'Forgot your PIN? Keep this device copy and your backups. Recovery is not available yet.'}
+          ? 'Yeh sirf nazar se bachata hai. Phone mein rakha data lock nahi hota.'
+          : 'PIN bhool gaye? Is phone ka data aur backup sambhal kar rakho. PIN wapas lane ka tareeqa abhi nahi hai.'}
       </small>
     </form>
   );
   return setup ? (
-    <Dialog title="Privacy lock" onClose={onClose!}>
+    <Dialog title="PIN lock" onClose={onClose!}>
       {content}
     </Dialog>
   ) : (

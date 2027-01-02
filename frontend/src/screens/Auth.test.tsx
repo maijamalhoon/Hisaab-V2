@@ -44,7 +44,7 @@ it('shows sign-in failures while retaining the email and allowing another attemp
     target: { value: 'test-password' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-  expect((await screen.findByRole('alert')).textContent).toContain('Incorrect email');
+  expect((await screen.findByRole('alert')).textContent).toContain('ghalat hai');
   expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('person@example.test');
 });
 it('verifies a recovery callback under Strict Mode and returns to sign-in after updating', async () => {
@@ -61,13 +61,13 @@ it('verifies a recovery callback under Strict Mode and returns to sign-in after 
     }),
   );
   app('callback');
-  await screen.findByRole('heading', { name: 'New password' });
+  await screen.findByRole('heading', { name: 'Naya password' });
   fireEvent.change(screen.getByLabelText('Password', { exact: true }), {
     target: { value: 'new-test-password' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
-  await screen.findByRole('heading', { name: 'Password updated' });
-  expect(screen.getByRole('link', { name: 'Back to sign in' }).getAttribute('href')).toBe(
+  fireEvent.click(screen.getByRole('button', { name: 'Password save karo' }));
+  await screen.findByRole('heading', { name: 'Password badal gaya' });
+  expect(screen.getByRole('link', { name: 'Sign in par wapas' }).getAttribute('href')).toBe(
     '/auth/signin',
   );
   expect(localStorage.getItem(AUTH_KEY)).toBeNull();

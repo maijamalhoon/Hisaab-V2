@@ -35,7 +35,7 @@ export function Character({
     <button
       className={`character-button ${reaction ? 'character-reacting' : ''}`}
       onClick={hello}
-      aria-label={`Say hi to ${name}`}
+      aria-label={`${name} ko salaam karo`}
     >
       <span key={reaction} className="character-pose">
         <Avatar seed={seed} size={size} mood={reaction ? 'happy' : mood} />
@@ -54,14 +54,14 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
   return (
     <button
       className={compact ? 'sound-toggle' : 'settings-row'}
-      aria-label={feedback.sound ? 'Turn sound off' : 'Turn sound on'}
+      aria-label={feedback.sound ? 'Awaaz band karo' : 'Awaaz kholo'}
       aria-pressed={feedback.sound}
       onClick={() => {
         const next = { ...feedback, sound: !feedback.sound };
         try {
           save({ ...data, feedback: next }, '');
           if (next.sound && !playFeedback('hello', next, 63))
-            announce('Sound isn’t available in this browser.');
+            announce('Is browser mein awaaz nahi chalti.');
         } catch (e) {
           announce((e as Error).message);
         }
@@ -70,8 +70,8 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
       <Icon name={feedback.sound ? 'sound' : 'muted'} size={compact ? 19 : 20} />
       {!compact && (
         <>
-          <span>Sounds</span>
-          <small>{feedback.sound ? 'On' : 'Off'}</small>
+          <span>Awaaz</span>
+          <small>{feedback.sound ? 'Chalu' : 'Band'}</small>
         </>
       )}
     </button>

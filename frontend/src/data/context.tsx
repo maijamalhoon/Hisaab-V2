@@ -63,9 +63,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', changed);
     return () => document.removeEventListener('visibilitychange', changed);
   }, [data.pin, demo]);
-  const save = (next: Snapshot, message = 'Saved') => {
+  const save = (next: Snapshot, message = 'Likh diya') => {
     if (external && !demo)
-      throw new Error('Another tab changed your records. Reload before saving.');
+      throw new Error('Doosre tab mein hisaab badal gaya hai. Page dobara kholo, phir save karo.');
     const saved = demo ? next : device.save(next);
     const settled = data.people.find(
       (p) =>
@@ -79,7 +79,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     setUndoData(data);
     setData(saved);
     // A quiet save tells its own story on the screen that made it.
-    announce(message && settled ? `${settled.name} · all settled!` : message);
+    announce(message && settled ? `${settled.name} ka hisaab barabar!` : message);
   };
   const undo = undoData
     ? () => {
@@ -88,9 +88,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           setData(saved);
           setUndoData(null);
           setCelebration(null);
-          announce('Undone');
+          announce('Wapas ho gaya');
         } catch (e) {
-          announce(e instanceof Error ? e.message : 'Couldn’t undo.');
+          announce(e instanceof Error ? e.message : 'Undo nahi ho saka.');
         }
       }
     : null;
@@ -110,22 +110,25 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         celebration,
         unlock: () => setUnlocked(true),
         replace: (raw, options) => {
-          if (demo) throw new Error('Leave the demo before restoring records.');
-          const next = device.replace(raw, options?.reason || 'Before restoring a backup');
+          if (demo) throw new Error('Pehle demo band karo, phir backup wapas lao.');
+          const next = device.replace(raw, options?.reason || 'Backup wapas lane se pehle');
           setData(next);
           setRecovery('');
           setOriginal(JSON.stringify(next));
           setUndoData(null);
           setUnlocked(!next.pin);
-          announce(options?.message || 'Restored. Cloud sync is paused.');
+          announce(options?.message || 'Backup wapas aa gaya. Cloud par save karna ruka hua hai.');
         },
         adopt: (next) => {
-          if (demo || external) throw new Error('Reload before syncing. Your device copy is kept.');
+          if (demo || external)
+            throw new Error(
+              'Page dobara kholo, phir cloud par save hoga. Phone ka hisaab mehfooz hai.',
+            );
           setData(device.save(next));
           setUndoData(null);
         },
         preserveCloud: (raw, reason) =>
-          device.preserve(raw, reason || 'Cloud copy before choosing this device'),
+          device.preserve(raw, reason || 'Phone wala chunne se pehle ki cloud copy'),
         startDemo: () => {
           if (!demo) setReal(data);
           setData(sample());
@@ -140,7 +143,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         },
         exportData: () => {
           download(`hisaab-${today()}.json`, JSON.stringify(data, null, 2));
-          announce('Backup download requested');
+          announce('Backup download ho raha hai');
         },
       }}
     >

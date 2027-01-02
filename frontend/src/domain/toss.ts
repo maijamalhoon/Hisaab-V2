@@ -100,7 +100,7 @@ export function toss(data: Snapshot, t: Toss, id: string = crypto.randomUUID()):
     return { ...landed, why: why || (box.name === 'Gullak' ? '' : box.name) };
   }
   const person = base.people.find((p) => p.id === t.to);
-  if (t.to && !person) throw new Error('This person changed. Try again.');
+  if (t.to && !person) throw new Error('Yeh banda ab list mein nahi. Dobara koshish karo.');
   const balance = person ? personBalance(base, person.id) : 0,
     back = out ? balance < 0 : balance > 0,
     a = back ? Math.min(t.a, Math.abs(balance)) : t.a;

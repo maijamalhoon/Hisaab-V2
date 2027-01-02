@@ -30,13 +30,13 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
     });
   return (
     <>
-      <ScreenHeader title="Spending">
+      <ScreenHeader title="Kharcha">
         <Button icon="plus" onClick={() => open({ type: 'spending' })}>
-          Add spending
+          Kharcha likho
         </Button>
       </ScreenHeader>
       <div className="review-month-switch">
-        <button aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
+        <button aria-label="Pichla mahina" onClick={() => setMonth(shiftMonth(month, -1))}>
           <Icon name="back" size={16} />
         </button>
         <b>
@@ -46,7 +46,7 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
           })}
         </b>
         <button
-          aria-label="Next month"
+          aria-label="Agla mahina"
           disabled={month >= today().slice(0, 7)}
           onClick={() => setMonth(shiftMonth(month, 1))}
         >
@@ -58,10 +58,10 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
           <div className="review-total">{money(total)}</div>
           {before > 0 && total > 0 && (
             <p className="spend-pace">
+              {lastMonth} {current ? 'mein is din tak ' : ''}
               {difference
-                ? `${money(Math.abs(difference))} ${difference < 0 ? 'less' : 'more'} than `
-                : 'Same as '}
-              {current ? `this point in ${lastMonth}` : lastMonth}
+                ? `se ${money(Math.abs(difference))} ${difference < 0 ? 'kam' : 'zyada'}`
+                : 'jitna hi'}
             </p>
           )}
           <SpendingBars
@@ -96,17 +96,17 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
         </section>
         <section>
           <div className="review-section-header">
-            <h2>Records</h2>
+            <h2>Entries</h2>
             <small>{rows.length}</small>
           </div>
           {rows.length ? (
             <ActivityRows rows={rows} open={open} />
           ) : (
             <Empty
-              title="No spending yet"
+              title="Is mahine koi kharcha nahi"
               action={
                 <Button icon="plus" onClick={() => open({ type: 'spending' })}>
-                  Add spending
+                  Kharcha likho
                 </Button>
               }
             />

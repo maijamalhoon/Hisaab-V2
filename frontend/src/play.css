@@ -1858,3 +1858,47 @@ body[data-review] .amount-line input:focus-visible {
     transition: none !important;
   }
 }
+
+/* ---------- Paisa kahan hai, kab gaya ---------- */
+.pocket-get {
+  --pocket: var(--mango);
+}
+.pocket-owe {
+  --pocket: var(--pink);
+}
+.pocket-wallet ~ .pocket-owe {
+  --pocket: var(--orchid);
+}
+.overview-details .pockets-2 {
+  gap: 34px 12px;
+  padding-top: 26px;
+}
+.pockets-wide {
+  row-gap: 34px;
+}
+/* Faces look over the edge, where a note would. */
+.pocket-faces {
+  position: absolute;
+  top: -31px;
+  right: 14px;
+  display: flex;
+}
+.pocket-faces > * + * {
+  margin-left: -12px;
+}
+.where-sum {
+  margin: 6px 0 18px;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.when-day {
+  margin-top: 26px;
+}
+.when-day h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+.when-more {
+  margin-top: 22px;
+}

@@ -95,9 +95,9 @@ it('never sends demo records to the cloud', async () => {
   vi.stubGlobal('fetch', request);
   app();
   fireEvent.click(screen.getByRole('button', { name: 'Demo' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cloud se jorho' }));
   expect(request.mock.calls.every(([url]) => url === '/api/config')).toBe(true);
-  expect(screen.getByRole('alert').textContent).toContain('Leave the demo');
+  expect(screen.getByRole('alert').textContent).toContain('Pehle demo band karo');
 });
 it('reviews differing copies, preserves the device bytes, and links after using cloud', async () => {
   paused();
@@ -107,16 +107,16 @@ it('reviews differing copies, preserves the device bytes, and links after using 
     vi.fn(async () => Response.json(cloud)),
   );
   app();
-  fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cloud se jorho' }));
   await screen.findByRole('dialog');
   expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
-  fireEvent.click(screen.getByRole('button', { name: 'Use cloud copy' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cloud wala rakho' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(screen.getByTestId('theme').textContent).toBe('dark');
   expect(JSON.parse(localStorage.getItem(RECOVERY_KEY)!)[0].raw).toBe(JSON.stringify(fixture));
   expect(JSON.parse(localStorage.getItem(SYNC_KEY)!).linked).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
-  await waitFor(() => expect(screen.getByText('Paused')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Ruka hua hai')).toBeTruthy());
   expect(JSON.parse(localStorage.getItem(SYNC_KEY)!).linked).toBe(false);
 });
 it('retains a review and the device copy when the cloud save is rejected', async () => {
@@ -131,9 +131,9 @@ it('retains a review and the device copy when the cloud save is rejected', async
     ),
   );
   app();
-  fireEvent.click(screen.getByRole('button', { name: 'Connect' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cloud se jorho' }));
   await screen.findByRole('dialog');
-  fireEvent.click(screen.getByRole('button', { name: 'Keep this device' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Phone wala rakho' }));
   await waitFor(() =>
     expect(screen.getByRole('dialog').textContent).toContain('Cloud copy changed'),
   );
@@ -144,7 +144,7 @@ it('retains a review and the device copy when the cloud save is rejected', async
 it('starts saving by itself after the first sign-in', async () => {
   const cloud = server(null, 0);
   app();
-  await screen.findByText('Connected');
+  await screen.findByText('Cloud se jura hai');
   expect(cloud.state.payload).toEqual(fixture);
   expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
 });
@@ -153,21 +153,21 @@ it('opens the account’s records on a new, blank device without asking', async 
   const cloud = server({ ...fixture, theme: 'dark' }, 3);
   app();
   await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('dark'));
-  await screen.findByText('Connected');
+  await screen.findByText('Cloud se jura hai');
   expect(JSON.parse(localStorage.getItem(DATA_KEY)!).people).toEqual(fixture.people);
   expect(cloud.puts()).toHaveLength(0);
 });
 it('fills a blank cloud copy from a device that has records', async () => {
   const cloud = server(blank, 2);
   app();
-  await screen.findByText('Connected');
+  await screen.findByText('Cloud se jura hai');
   expect(cloud.state).toEqual({ payload: fixture, revision: 3 });
 });
 it('asks when both sides have different records, and changes neither', async () => {
   const other = { ...fixture, theme: 'dark' },
     cloud = server(other, 2);
   app();
-  await screen.findByRole('button', { name: 'Review copies' });
+  await screen.findByRole('button', { name: 'Dono hisaab dekho' });
   expect(cloud.state).toEqual({ payload: other, revision: 2 });
   expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(fixture));
 });
@@ -180,7 +180,7 @@ it('never sends one account’s device records to a second account by itself', a
   app();
   await new Promise((resolve) => setTimeout(resolve, 60));
   expect(cloud.state.payload).toBeNull();
-  expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Cloud se jorho' })).toBeTruthy();
 });
 it('catches up with another device on opening, but asks if this one has unsynced changes', async () => {
   const link = async (data: unknown) =>
@@ -204,7 +204,7 @@ it('catches up with another device on opening, but asks if this one has unsynced
   await link(fixture);
   const cloud = server({ ...fixture, theme: 'dark' }, 5);
   app();
-  await screen.findByRole('button', { name: 'Review copies' });
+  await screen.findByRole('button', { name: 'Dono hisaab dekho' });
   expect(screen.getByTestId('theme').textContent).toBe('light');
   expect(cloud.puts()).toHaveLength(0);
 });

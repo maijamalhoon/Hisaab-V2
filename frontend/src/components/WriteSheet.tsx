@@ -10,10 +10,10 @@ import { Avatar, Button, Dialog, Icon } from './ui';
 
 const examples = ['Petrol 500', 'Chai 150', 'Committee 5 hazar', 'Salary 45000 aayi'];
 const forms = [
-  [{ type: 'entry', k: 'lent' }, 'I lent', 'up', 'get'],
-  [{ type: 'entry', k: 'borrowed' }, 'I borrowed', 'down', 'pink'],
-  [{ type: 'spending' }, 'I spent', 'bag', 'mango'],
-  [{ type: 'transfer' }, 'I moved money', 'swap', 'sky'],
+  [{ type: 'entry', k: 'lent' }, 'Maine diya', 'up', 'get'],
+  [{ type: 'entry', k: 'borrowed' }, 'Maine liya', 'down', 'pink'],
+  [{ type: 'spending' }, 'Kharcha', 'bag', 'mango'],
+  [{ type: 'transfer' }, 'Jeb badli', 'swap', 'sky'],
 ] as const;
 
 /** One plain line, typed or spoken through the phone’s own keyboard. The full form stays one tap away. */

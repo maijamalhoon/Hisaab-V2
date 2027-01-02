@@ -43,7 +43,7 @@ export function AuthPage() {
     const raw = callback;
     sessionStorage.removeItem('hisaab-auth-callback');
     if (!raw) {
-      setError('This link is missing or has expired. Request a new one.');
+      setError('Yeh link purana ho gaya ya adhoora hai. Naya link mangwao.');
       return;
     }
     const params = new URLSearchParams(raw),
@@ -92,7 +92,7 @@ export function AuthPage() {
         try {
           await authRequest('signout', { accessToken: recoveryToken });
         } catch {
-          setError('Your password was updated. Session sign-out could not be confirmed.');
+          setError('Password badal gaya. Purane sign in band hona pakka nahi ho saka.');
         }
         setRecoveryToken('');
         setPasswordUpdated(true);
@@ -108,32 +108,32 @@ export function AuthPage() {
         } else setSent(true);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t continue.');
+      setError(e instanceof Error ? e.message : 'Aage nahi barh saka.');
     } finally {
       setBusy(false);
     }
   };
   const title = passwordUpdated
-    ? 'Password updated'
+    ? 'Password badal gaya'
     : sent
       ? mode === 'callback'
-        ? 'You’re all set'
-        : 'Check your inbox'
+        ? 'Sab tayyar hai'
+        : 'Apni email dekho'
       : recoveryToken
-        ? 'New password'
+        ? 'Naya password'
         : mode === 'signup'
-          ? 'Hello, you.'
+          ? 'Khush aamdeed'
           : mode === 'forgot'
-            ? 'Let’s get you back'
+            ? 'Password wapas lete hain'
             : mode === 'callback'
-              ? 'Opening your link'
-              : 'Welcome back';
+              ? 'Aap ka link khul raha hai'
+              : 'Phir se khush aamdeed';
   return (
     <div className="auth-page">
       <header className="public-header">
         <Wordmark />
         <Link to="/app">
-          Use on device
+          Baghair account chalao
           <Icon name="arrow" size={17} />
         </Link>
       </header>
@@ -154,16 +154,16 @@ export function AuthPage() {
             <>
               <p>
                 {passwordUpdated
-                  ? 'Sign in with your new password.'
+                  ? 'Naye password se sign in karo.'
                   : mode === 'callback'
-                    ? 'Your account is ready.'
-                    : 'Follow the email link to continue. Check spam if it takes a moment.'}
+                    ? 'Aap ka account ban gaya.'
+                    : 'Email mein aaya link kholo. Na mile to spam bhi dekho.'}
               </p>
               <Link
                 className="review-btn"
                 to={mode === 'callback' && !passwordUpdated ? '/app/settings' : '/auth/signin'}
               >
-                {mode === 'callback' && !passwordUpdated ? 'Continue' : 'Back to sign in'}
+                {mode === 'callback' && !passwordUpdated ? 'Aage' : 'Sign in par wapas'}
               </Link>
               {error && (
                 <p className="review-form-error" role="alert">
@@ -173,17 +173,17 @@ export function AuthPage() {
             </>
           ) : mode === 'callback' && !recoveryToken ? (
             <>
-              {busy && <p role="status">Checking your link…</p>}
+              {busy && <p role="status">Link dekh rahe hain…</p>}
               {error && (
                 <p role="alert" className="review-form-error">
                   {error}
                 </p>
               )}
-              <Link to="/auth/forgot">Request a new link</Link>
+              <Link to="/auth/forgot">Naya link mangwao</Link>
             </>
           ) : (
             <form className="record-form" onSubmit={submit}>
-              {mode === 'signup' && <p>One account for your cloud copy.</p>}
+              {mode === 'signup' && <p>Ek account, taake hisaab cloud par mehfooz rahe.</p>}
               {!recoveryToken && (
                 <label className="review-field">
                   Email
@@ -217,12 +217,14 @@ export function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setShow(!show)}
-                      aria-label={show ? 'Hide password' : 'Show password'}
+                      aria-label={show ? 'Password chhupao' : 'Password dikhao'}
                     >
-                      {show ? 'Hide' : 'Show'}
+                      {show ? 'Chhupao' : 'Dikhao'}
                     </button>
                   </div>
-                  {(mode === 'signup' || recoveryToken) && <small>At least 8 characters</small>}
+                  {(mode === 'signup' || recoveryToken) && (
+                    <small>Kam az kam 8 harf ya number</small>
+                  )}
                 </label>
               )}
               {error && (
@@ -232,34 +234,34 @@ export function AuthPage() {
               )}
               {configured === false && (
                 <p className="auth-config-note">
-                  Cloud sign in isn’t configured here yet. You can use Hisaab on this device.
+                  Yahan cloud sign in abhi chalu nahi. Hisaab is phone par chalao.
                 </p>
               )}
               <Button type="submit" disabled={busy || configured !== true}>
                 {busy
-                  ? 'Please wait…'
+                  ? 'Zara ruko…'
                   : recoveryToken
-                    ? 'Save password'
+                    ? 'Password save karo'
                     : mode === 'signup'
-                      ? 'Create account'
+                      ? 'Account banao'
                       : mode === 'forgot'
-                        ? 'Send reset link'
+                        ? 'Link bhejo'
                         : 'Sign in'}
               </Button>
               {mode === 'signin' && (
                 <Link className="auth-secondary" to="/auth/forgot">
-                  Forgot password?
+                  Password bhool gaye?
                 </Link>
               )}
               {!recoveryToken && (
                 <p className="auth-switch">
                   {mode === 'signup'
-                    ? 'Already here?'
+                    ? 'Account pehle se hai?'
                     : mode === 'signin'
-                      ? 'New to Hisaab?'
-                      : 'Remember it?'}{' '}
+                      ? 'Pehli dafa aaye ho?'
+                      : 'Password yaad aa gaya?'}{' '}
                   <Link to={mode === 'signin' ? '/auth/signup' : '/auth/signin'}>
-                    {mode === 'signin' ? 'Create account' : 'Sign in'}
+                    {mode === 'signin' ? 'Account banao' : 'Sign in'}
                   </Link>
                 </p>
               )}
