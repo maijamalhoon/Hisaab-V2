@@ -145,8 +145,14 @@
 
 /* ---------- Scene ---------- */
 :root[data-look][data-home] .review-sidebar {
-  width: 100%;
-  background: var(--skyDay);
+  position: relative;
+  z-index: 2;
+  width: auto;
+  max-width: none;
+  height: 76px;
+  margin: 0;
+  padding-block: 0;
+  background: none;
   color: var(--onSky);
 }
 :root[data-look][data-home] .review-wordmark {
@@ -162,7 +168,7 @@
 }
 :root[data-look] .play.is-scene,
 :root[data-look] .play.is-scene[data-sky] {
-  min-height: clamp(470px, calc(100svh - 196px), 640px);
+  min-height: clamp(540px, calc(100svh - 120px), 720px);
   border-radius: 0;
   background: var(--skyDay);
   color: var(--onSky);
@@ -170,7 +176,8 @@
 }
 @media (max-width: 950px) {
   :root[data-look] .play.is-scene {
-    margin-inline: calc(50% - 50vw);
+    margin: -76px calc(50% - 50vw) 0;
+    padding-top: 76px;
   }
 }
 :root[data-look] .play-light {
@@ -198,8 +205,26 @@
 :root[data-look] .play-pivot {
   background: var(--pivot);
 }
+/* The name sits on its own chip, so it reads on the sky and on the ground. */
 :root[data-look] .play-tag {
+  top: calc(100% + 15px);
   color: var(--onHero);
+}
+:root[data-look] .play-tag b {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 1px 6px 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--hill);
+}
+:root[data-look] .play-tag > span {
+  padding: 0 6px 2px;
+  border-radius: 6px;
+  background: var(--hill);
+}
+:root[data-look] .is-late .play-tag > span {
+  background: var(--mango);
 }
 :root[data-look] .play-hill {
   color: var(--onHero);
@@ -233,7 +258,7 @@
   z-index: -2;
   inset: 0;
   background:
-    var(--rosette) 50% 4px / 280px 280px no-repeat,
+    var(--rosette) 50% 62px / 290px 290px no-repeat,
     var(--waves) 0 0 / 120px 60px;
   opacity: 0.2;
 }
@@ -250,8 +275,10 @@
   height: 46px;
   background: var(--bunting) 50% 0 / 192px 46px repeat-x;
 }
-:root[data-look='mela'] .is-scene .play-figures {
-  padding-top: 50px;
+:root[data-look='mela'][data-home] .review-sidebar,
+:root[data-look='raat'][data-home] .review-sidebar {
+  height: 76px;
+  padding-top: 24px;
 }
 :root[data-look='mela'] .play-body > *,
 :root[data-look='mela'] .toss-who > span > :is(svg, .avatar) {
@@ -281,9 +308,6 @@
   inset: auto -22px 18px;
   height: 90px;
   background: var(--roofs) 50% 100% / 400px 90px repeat-x;
-}
-:root[data-look='raat'] .is-scene .play-figures {
-  padding-top: 46px;
 }
 :root[data-look='raat'] .play-hill {
   border-top: 0;
@@ -473,6 +497,7 @@
 .first-go:disabled {
   background: var(--heroSurface);
   color: var(--heroMuted);
+  opacity: 1;
 }
 .first-go:active {
   transform: scale(0.98);

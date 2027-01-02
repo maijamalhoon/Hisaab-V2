@@ -133,7 +133,7 @@ export function TossScene({
     [sheet, setSheet] = useState<'why' | 'pocket' | null>(null),
     [guest, setGuest] = useState<Toss | null>(null),
     [thrown, setThrown] = useState(false),
-    [first, setFirst] = useState<First | null>(() =>
+    [draftFirst, setFirst] = useState<First | null>(() =>
       demo || hasRecords(data) ? null : { name: '', rupees: '', way: 'out' },
     );
   const root = useRef<HTMLDivElement>(null),
@@ -354,6 +354,7 @@ export function TossScene({
     if (isPlace(id)) return navigate(id === 'kharcha' ? '/app/spending' : '/app/accounts');
     navigate(`/app/people/${id}`);
   };
+  const first = demo || riders.length ? null : draftFirst;
   const firstSeed = [...(first?.name || '')].reduce((n, c) => (n * 7 + c.charCodeAt(0)) % 997, 3),
     firstPaisa = Math.round(Number(first?.rupees || 0) * 100),
     firstSide = first?.way === 'in' ? -1 : 1;
