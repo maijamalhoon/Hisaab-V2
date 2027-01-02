@@ -271,7 +271,7 @@ export function CircleCard({
           <dd>{money(circle.a)}</dd>
         </div>
         <div>
-          <dt>{s.inside < 0 ? 'Abhi aur dena hai' : 'Mere andar hain'}</dt>
+          <dt>{s.inside < 0 ? 'Abhi aur dena hai' : 'Ab tak daale'}</dt>
           <dd>{money(Math.abs(s.inside))}</dd>
         </div>
         <div>
