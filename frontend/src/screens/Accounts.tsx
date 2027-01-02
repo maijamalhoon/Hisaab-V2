@@ -26,35 +26,26 @@ export function Accounts({ open }: { open: OpenRecord }) {
     ];
     return (
       <>
-        <ScreenHeader title={a.name}>
-          <Button
-            tone="secondary"
-            icon="edit"
-            onClick={() =>
-              open({ ...a, type: 'account', accountType: a.type, amount: String(a.open / 100) })
-            }
-          >
-            Badlo
-          </Button>
-        </ScreenHeader>
-        <Link className="review-back" to="/app/accounts">
-          <Icon name="back" size={16} />
-          Sari jebein
-        </Link>
+        <ScreenHeader
+          title={a.name}
+          back={['/app/accounts', 'Sari jebein']}
+          side={
+            <button
+              className="review-icon-button"
+              aria-label="Jeb ka naam badlo"
+              onClick={() =>
+                open({ ...a, type: 'account', accountType: a.type, amount: String(a.open / 100) })
+              }
+            >
+              <Icon name="edit" size={18} />
+            </button>
+          }
+        />
         <span className="review-total-label">Abhi kitne hain</span>
         <div className="review-total">{money(accountBalance(data, a.id))}</div>
         <div className="account-actions">
           <Button tone="secondary" icon="swap" onClick={() => open({ type: 'transfer', f: a.id })}>
             Jeb badlo
-          </Button>
-          <Button
-            tone="quiet"
-            icon="edit"
-            onClick={() =>
-              open({ ...a, type: 'account', accountType: a.type, amount: String(a.open / 100) })
-            }
-          >
-            Jeb ka naam badlo
           </Button>
         </div>
         <div className="review-section-header">

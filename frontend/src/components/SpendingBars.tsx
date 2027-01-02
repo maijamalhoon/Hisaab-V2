@@ -31,6 +31,8 @@ export function SpendingBars({
       return { period, value: spendingTotal(data, period) };
     }).filter((p) => p.period >= first || p.period === month),
     highest = Math.max(...points.map((p) => p.value), 1);
+  // One bar compares with nothing.
+  if (points.length < 2) return null;
   return (
     <div className="bars" role="group" aria-label="Har mahine ka kharcha">
       {points.map((p, i) => (

@@ -21,6 +21,15 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
     [month, setMonth] = useState(today().slice(0, 7)),
     rows = monthSpending(data, month),
     total = spendingTotal(data, month);
+  // The biggest first, the same order as on the home screen.
+  const groups = Object.entries(categories)
+    .map(([key, c]) => ({
+      ...c,
+      key,
+      value: rows.filter((r) => r.c === key).reduce((sum, r) => sum + r.a, 0),
+    }))
+    .filter((g) => g.value > 0)
+    .sort((a, b) => b.value - a.value);
   const income = (data.inc || []).filter((i) => i.d.slice(0, 7) === month);
   const before = previousSpending(data, month, today()),
     difference = total - before,
@@ -70,29 +79,20 @@ export function SpendingPage({ open }: { open: OpenRecord }) {
             mood={total > 0 && before > 0 && difference < 0 ? 'happy' : 'ok'}
             onMonth={setMonth}
           />
-          {Object.entries(categories).map(([key, c]) => {
-            const value = rows.filter((r) => r.c === key).reduce((s, r) => s + r.a, 0);
-            return (
-              value > 0 && (
-                <div
-                  className="review-category"
-                  key={key}
-                  style={{ '--category-color': `var(--${c.color})` } as React.CSSProperties}
-                >
-                  <span className="review-category-label">
-                    <span className="category-tile">
-                      <Icon name={c.icon} size={18} />
-                    </span>
-                    {c.label}
-                  </span>
-                  <b>{money(value)}</b>
-                  <div className="bar" aria-hidden="true">
-                    <i style={{ width: `${(value / total) * 100}%` }} />
-                  </div>
-                </div>
-              )
-            );
-          })}
+          {groups.map(({ key, value, ...c }, i) => (
+            <div className="review-category" key={key} style={{ '--i': i } as React.CSSProperties}>
+              <span className="review-category-label">
+                <span className="category-tile">
+                  <Icon name={c.icon} size={18} />
+                </span>
+                {c.label}
+              </span>
+              <b>{money(value)}</b>
+              <div className="bar" aria-hidden="true">
+                <i style={{ width: `${(value / groups[0].value) * 100}%` }} />
+              </div>
+            </div>
+          ))}
         </section>
         <section>
           <div className="review-section-header">

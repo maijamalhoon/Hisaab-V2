@@ -27,15 +27,19 @@ export function PersonPage({ open }: { open: OpenRecord }) {
   };
   return (
     <>
-      <ScreenHeader title={p.name}>
-        <Button tone="quiet" icon="edit" onClick={() => open({ type: 'person', ...p })}>
-          Badlo
-        </Button>
-      </ScreenHeader>
-      <Link className="review-back" to="/app/people">
-        <Icon name="back" size={16} />
-        Log
-      </Link>
+      <ScreenHeader
+        title={p.name}
+        back={['/app/people', 'Log']}
+        side={
+          <button
+            className="review-icon-button"
+            aria-label="Naam badlo"
+            onClick={() => open({ type: 'person', ...p })}
+          >
+            <Icon name="edit" size={18} />
+          </button>
+        }
+      />
       <div className="review-person-layout">
         <section className="review-person-card">
           <PaybackPath
@@ -80,13 +84,6 @@ export function PersonPage({ open }: { open: OpenRecord }) {
                 Yaad dilao
               </Button>
             )}
-            <Button
-              tone="quiet mobile-edit"
-              icon="edit"
-              onClick={() => open({ type: 'person', ...p })}
-            >
-              Naam badlo
-            </Button>
           </div>
         </section>
         <section className="review-section">

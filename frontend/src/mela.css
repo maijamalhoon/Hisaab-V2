@@ -1,0 +1,561 @@
+/* Mela by day, a rooftop by night. The scene is the page and not a card, colour means one thing
+   (green comes to you, red goes back), and the cards under it stay quiet. */
+:root {
+  --bunting: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22192%22%20height%3D%2246%22%20viewBox%3D%220%200%20192%2046%22%3E%3Cpath%20d%3D%22M0%204Q96%2026%20192%204%22%20fill%3D%22none%22%20stroke%3D%22%2317130B%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M10%206.2L38%2011L25%2032.8Z%22%20fill%3D%22%23E5383B%22%2F%3E%3Cpath%20d%3D%22M58%2013.3L86%2014.9L73%2038.3Z%22%20fill%3D%22%2312A87B%22%2F%3E%3Cpath%20d%3D%22M106%2014.9L134%2013.3L121%2038.3Z%22%20fill%3D%22%232383E2%22%2F%3E%3Cpath%20d%3D%22M154%2011L182%206.2L169%2032.8Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E');
+  --lights: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%2240%22%20viewBox%3D%220%200%20200%2040%22%3E%3Cpath%20d%3D%22M0%203Q100%2034%20200%203%22%20fill%3D%22none%22%20stroke%3D%22%234A5868%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M20%208.6v4%22%20stroke%3D%22%234A5868%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2217.6%22%20rx%3D%224%22%20ry%3D%225.5%22%20fill%3D%22%23FFB020%22%2F%3E%3Cpath%20d%3D%22M60%2016v4%22%20stroke%3D%22%234A5868%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2260%22%20cy%3D%2225%22%20rx%3D%224%22%20ry%3D%225.5%22%20fill%3D%22%23FF6B5E%22%2F%3E%3Cpath%20d%3D%22M100%2018.5v4%22%20stroke%3D%22%234A5868%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2227.5%22%20rx%3D%224%22%20ry%3D%225.5%22%20fill%3D%22%2335D08A%22%2F%3E%3Cpath%20d%3D%22M140%2016v4%22%20stroke%3D%22%234A5868%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22140%22%20cy%3D%2225%22%20rx%3D%224%22%20ry%3D%225.5%22%20fill%3D%22%234DA3FF%22%2F%3E%3Cpath%20d%3D%22M180%208.6v4%22%20stroke%3D%22%234A5868%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%2217.6%22%20rx%3D%224%22%20ry%3D%225.5%22%20fill%3D%22%23FFB020%22%2F%3E%3C%2Fsvg%3E');
+  --roofs: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%2290%22%20viewBox%3D%220%200%20400%2090%22%3E%3Cpath%20d%3D%22M0%2090V52h46V40h34v12h22v-8h60v22h48V34h12V18h40v16h10v22h52V44h76v46Z%22%20fill%3D%22%23101823%22%2F%3E%3Cpath%20d%3D%22M128%2044V20m-9%204h18m-15%206h12M352%2044V26m0%202h34v16%22%20stroke%3D%22%23101823%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M358%2029h7v10h-7zM370%2029h9v8h-9z%22%20fill%3D%22%2322303F%22%2F%3E%3Cpath%20d%3D%22M14%2062h8v9h-8zM60%2054h8v9h-8zM118%2056h8v9h-8zM142%2056h8v9h-8zM226%2060h8v9h-8zM300%2056h8v9h-8zM336%2058h8v9h-8z%22%20fill%3D%22%23FFB020%22%20opacity%3D%22.75%22%2F%3E%3C%2Fsvg%3E');
+}
+
+:root:root body {
+  background: var(--bg);
+  overflow-x: clip;
+}
+
+/* ---------- Scene ---------- */
+@media (max-width: 950px) {
+  :root:root[data-home] .review-sidebar {
+    position: relative;
+    z-index: 2;
+    width: auto;
+    max-width: none;
+    height: 76px;
+    margin: 0;
+    padding-block: 0;
+    background: none;
+    color: var(--onSky);
+  }
+  :root:root[data-home] .review-wordmark {
+    color: var(--onSky);
+  }
+  :root:root[data-home] .review-sidebar .review-icon-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--onSky);
+  }
+  :root:root[data-home] .review-main {
+    padding-top: 0;
+  }
+}
+:root:root .play,
+:root:root .play[data-sky] {
+  background: var(--skyDay);
+  box-shadow: none;
+}
+:root:root .play.is-scene,
+:root:root .play.is-scene[data-sky] {
+  min-height: clamp(540px, calc(100svh - 120px), 720px);
+  border-radius: 0;
+  background: var(--skyDay);
+  color: var(--onSky);
+  box-shadow: none;
+}
+@media (max-width: 950px) {
+  :root:root .play.is-scene {
+    margin-inline: calc(50% - 50vw);
+  }
+  /* Unless a notice stands first, the scene starts behind the header, at the very top of the phone. */
+  :root:root .page-scene:first-child .play.is-scene {
+    margin-top: -76px;
+    padding-top: 76px;
+  }
+}
+@media (min-width: 951px) {
+  :root:root .play.is-scene,
+  :root:root .play.is-scene[data-sky] {
+    border-radius: var(--r-xl);
+  }
+}
+:root:root .play-light {
+  display: none;
+}
+:root:root .is-scene .play-figures {
+  padding: 8px 20px 0;
+}
+@media (min-width: 951px) {
+  /* Here the flags hang inside the scene, so the figures start under them. */
+  :root:root .is-scene .play-figures {
+    padding-top: 50px;
+  }
+}
+:root:root .is-scene .play-figure span {
+  color: var(--onSky);
+  font-size: 15px;
+}
+:root:root .is-scene .play-figure strong {
+  font-size: clamp(15px, calc(100cqi / (var(--length) * 0.53)), 36px);
+}
+:root:root .is-scene .play-figure:first-child strong {
+  color: var(--getSky);
+}
+:root:root .is-scene .play-figure:last-child strong {
+  color: var(--oweSky);
+}
+/* On the front page the figures stand on the dark ground, not on the sky. */
+:root:root .play:not(.is-scene) .play-figure:first-child strong {
+  color: #4fdb9c;
+}
+:root:root .play:not(.is-scene) .play-figure:last-child strong {
+  color: #ff8a7d;
+}
+:root:root .play-figure strong small {
+  color: inherit;
+}
+:root:root .is-scene .play-body {
+  width: calc(min(130%, 94px) * var(--weight));
+}
+:root:root .play-pivot {
+  background: var(--pivot);
+}
+/* The name sits on its own chip, so it reads on the sky and on the ground. */
+:root:root .play-tag {
+  top: calc(100% + 15px);
+  width: calc(100% + 8px);
+  color: var(--onHero);
+}
+:root:root .play-tag b {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 1px 4px 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--hill);
+}
+:root:root .play-tag > span {
+  padding: 0 6px 2px;
+  border-radius: 6px;
+  background: var(--hill);
+}
+:root:root .is-late .play-tag > span {
+  background: var(--mango);
+}
+:root:root .play-hill {
+  color: var(--onHero);
+}
+:root:root .toss-line {
+  font-size: 17px;
+}
+:root:root .toss-notes {
+  justify-content: center;
+  gap: 12px;
+  height: 74px;
+}
+:root:root .toss-note {
+  max-width: 76px;
+}
+:root:root .toss-pocket::after {
+  border-color: color-mix(in srgb, var(--heroMuted) 35%, transparent);
+}
+:root:root .toss-way button {
+  border-radius: 8px;
+}
+:root:root .toss-way button[aria-pressed='true'] {
+  background: #fff;
+  color: #17130b;
+}
+
+/* Mela: flags on a string, and everyone is a cut-out sticker. */
+:root:not([data-theme='dark']) .play::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 46px;
+  background: var(--bunting) 50% 0 / 158px 38px repeat-x;
+}
+:root:not([data-theme='dark'])[data-home] .review-sidebar,
+:root[data-theme='dark'][data-home] .review-sidebar {
+  height: 76px;
+  padding-top: 24px;
+}
+:root:not([data-theme='dark']) .play-body > *,
+:root:not([data-theme='dark']) .toss-who > span > :is(svg, .avatar) {
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff)
+    drop-shadow(0 -2.5px 0 #fff);
+}
+:root:not([data-theme='dark']) .toss-note .paper,
+:root:not([data-theme='dark']) .note-loose .paper {
+  box-shadow: 0 0 0 3px #fff;
+}
+:root:not([data-theme='dark']) .play-pivot {
+  background: repeating-linear-gradient(90deg, var(--pivot) 0 10px, #fff 10px 20px);
+}
+
+/* Raat: a rooftop at night, with a string of lights. */
+:root[data-theme='dark'] .play::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--lights) 50% 0 / 200px 40px repeat-x;
+}
+:root[data-theme='dark'] .play-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -22px 18px;
+  height: 90px;
+  background: var(--roofs) 50% 100% / 400px 90px repeat-x;
+}
+:root[data-theme='dark'] .play-hill {
+  border-top: 0;
+}
+
+/* ---------- Under the scene ---------- */
+:root:root .overview-details {
+  gap: 38px;
+  margin-top: 2px;
+}
+:root:root .overview-details .pockets-2 {
+  gap: 32px 10px;
+  padding-top: 4px;
+}
+:root:root .pocket-front {
+  min-height: 92px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+:root:root .pocket-front::after,
+:root:root .pocket-note {
+  display: none;
+}
+:root:root .pocket-front > .icon {
+  color: var(--mute);
+}
+:root:root .pocket-get .pocket-front > b {
+  color: var(--getT);
+}
+:root:root .pocket-owe .pocket-front > b {
+  color: var(--oweT);
+}
+:root:root .pocket-empty .pocket-front {
+  border: 2px dashed var(--line);
+}
+:root:root .spend-blocks {
+  gap: 3px;
+  height: 48px;
+}
+:root:root .spend-blocks i,
+:root:root .spend-key i {
+  --step: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) calc(100% - var(--step) * 19%), var(--bg)) !important;
+  color: var(--bg);
+}
+:root:root :is(.spend-blocks i, .spend-key > span):nth-child(2),
+:root:root .spend-key > span:nth-child(2) i {
+  --step: 1;
+}
+:root:root :is(.spend-blocks i, .spend-key > span):nth-child(3),
+:root:root .spend-key > span:nth-child(3) i {
+  --step: 2;
+  color: var(--ink);
+}
+:root:root :is(.spend-blocks i, .spend-key > span):nth-child(4),
+:root:root .spend-key > span:nth-child(4) i {
+  --step: 3;
+  color: var(--ink);
+}
+:root:root :is(.spend-blocks i, .spend-key > span):nth-child(n + 5),
+:root:root .spend-key > span:nth-child(n + 5) i {
+  --step: 4;
+  color: var(--ink);
+}
+:root:root .spend-key {
+  font-size: 15px;
+}
+:root:root .review-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root:root .category-tile {
+  border-radius: 8px;
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+
+/* ---------- Menu: a plain bar that belongs to the phone ---------- */
+@media (max-width: 950px) {
+  :root:root .review-bottom-nav {
+    inset: auto 0 0;
+    max-width: none;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root:root .review-bottom-nav a span {
+    font-size: 12px;
+  }
+  :root:root .review-bottom-nav a[aria-current='page'] .icon {
+    background: none;
+  }
+  :root:root .review-bottom-nav a[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  :root:root .review-add {
+    bottom: calc(11px + env(safe-area-inset-bottom, 0px));
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    border-radius: 14px;
+    background: var(--go);
+    color: var(--onGo);
+    box-shadow: none;
+  }
+}
+
+/* ---------- First minute ---------- */
+.first {
+  display: grid;
+  gap: 14px;
+  padding: 2px 20px 20px;
+}
+.first h2 {
+  margin-top: 8px;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+/* An empty seat waits for the first friend, on the side that is being asked about. */
+.is-scene:has(.first label:first-child input:placeholder-shown) .play-stage::after {
+  content: '?';
+  position: absolute;
+  bottom: 59px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px dashed var(--onSky);
+  border-radius: 24px;
+  color: var(--onSky);
+  font-size: 28px;
+  font-weight: 800;
+}
+.is-scene:has(.first-way button:last-child[aria-pressed='true']) .play-stage::after {
+  right: 10px;
+  left: auto;
+}
+.first-way {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--heroSurface);
+}
+.first-way button {
+  min-height: 44px;
+  border-radius: 7px;
+  color: var(--onHero);
+  font-size: 15px;
+  font-weight: 700;
+}
+.first-way button[aria-pressed='true'] {
+  background: #fff;
+  color: #17130b;
+}
+.first-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+.first-row label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.first-row span {
+  color: var(--heroMuted);
+  font-size: 14px;
+}
+.first-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #17130b;
+  font-size: 20px;
+  font-weight: 700;
+}
+.first-row input::placeholder {
+  color: #8b8b85;
+  font-weight: 500;
+}
+.first-go {
+  min-height: 54px;
+  border-radius: 10px;
+  background: var(--mango);
+  color: #17130b;
+  font-size: 17px;
+  font-weight: 800;
+  transition: transform 120ms var(--ease-out);
+}
+.first-go:disabled {
+  background: var(--heroSurface);
+  color: var(--heroMuted);
+  opacity: 1;
+}
+.first-go:active {
+  transform: scale(0.98);
+}
+.first-skip {
+  min-height: 44px;
+  color: var(--heroMuted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Every other screen ---------- */
+.demo-strip {
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 18px;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  font-size: 14px;
+}
+.demo-strip button {
+  color: #fff;
+}
+:root:root .review-header {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 48px;
+  margin-bottom: 14px;
+}
+:root:root .review-header h1 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root:root .review-header .review-icon-button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.header-back {
+  margin-left: -12px;
+}
+:root:root .review-person-card {
+  gap: 8px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+}
+:root:root .review-spending-layout .review-total {
+  margin-bottom: 18px;
+}
+:root:root .review-spending-layout .spend-pace {
+  margin-top: -12px;
+  margin-bottom: 18px;
+}
+:root:root .review-spending-layout > section + section {
+  margin-top: 18px;
+}
+@media (min-width: 951px) {
+  :root:root .review-spending-layout > section + section {
+    margin-top: 0;
+  }
+}
+:root:root .review-category .category-tile {
+  border-radius: 8px;
+}
+:root:root .review-category .bar {
+  height: 10px;
+  border-radius: 4px;
+}
+:root:root .review-category .bar i {
+  border-radius: 4px;
+  background: var(--tone);
+}
+:root:root .review-filter {
+  border-radius: 8px;
+  box-shadow: none;
+}
+:root:root .review-filter[aria-pressed='false'] {
+  background: var(--soft);
+}
+:root:root .review-search {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root:root .bar-space i {
+  border-radius: 6px 6px 0 0;
+  background: var(--soft);
+}
+:root:root .bar-month[aria-pressed='true'] i {
+  background: var(--go);
+}
+:root:root .write-line,
+:root:root .write-forms i {
+  border-radius: 10px;
+}
+
+/* ---------- Landing: the page opens inside the fair ---------- */
+.public-header {
+  position: relative;
+  z-index: 1;
+}
+.landing-opening {
+  position: relative;
+  background: var(--skyDay);
+  box-shadow: 0 0 0 100vmax var(--skyDay);
+  clip-path: inset(-100vh -100vmax 0);
+  color: var(--onSky);
+}
+:root:root .landing-opening .landing-lead,
+:root:root .landing-opening .landing-note,
+:root:root .landing-opening .text-action,
+:root:root .landing .public-header a {
+  color: var(--onSky);
+}
+:root:root .toy .play {
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+}
+:root:root .toy-friends button {
+  border-radius: 10px;
+}
+:root:root .wallet-wallet {
+  background: var(--pink);
+  color: var(--onMango);
+}
+:root:root .landing h1 {
+  letter-spacing: -0.045em;
+}
+
+/* One shape for everything that is pressed: a painted board, not a pill. */
+:root:root .review-btn,
+:root:root .install-action,
+:root:root .pwa-update,
+:root:root .amount-quick button,
+:root:root .play .play-more {
+  border-radius: 10px;
+}
+
+@media (min-width: 951px) {
+  :root:root .review-sidebar .review-nav-link {
+    border-radius: 10px;
+  }
+  :root:root .review-add {
+    border-radius: 10px;
+    background: var(--go);
+    color: var(--onGo);
+    box-shadow: none;
+  }
+}

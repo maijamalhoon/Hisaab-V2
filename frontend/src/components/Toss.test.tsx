@@ -29,7 +29,7 @@ const begin = (data: Partial<Snapshot> = {}) => {
   render(
     <MemoryRouter>
       <FinanceProvider>
-        <Overview open={() => {}} onWrite={() => {}} />
+        <Overview open={() => {}} />
       </FinanceProvider>
     </MemoryRouter>,
   );

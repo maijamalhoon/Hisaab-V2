@@ -69,7 +69,7 @@ test('frontend loads the extracted design system assets', async () => {
   assert.match(html, /src="design-system\/tokens\.js"/);
   const design = { window: {} };
   vm.runInNewContext(designSystemScript, design);
-  assert.equal(design.window.HisaabDesign.TOK.color.light.bg, '#F4EFFF');
+  assert.equal(design.window.HisaabDesign.TOK.color.light.bg, '#ffffff');
   assert.match(design.window.HisaabDesign.ic('plus'), /<svg/);
   const css = await readFile(new URL('../design-system/components.css', import.meta.url), 'utf8');
   assert.match(css, /prefers-reduced-motion/);

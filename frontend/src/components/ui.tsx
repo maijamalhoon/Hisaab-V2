@@ -73,6 +73,31 @@ export function Empty({
     </div>
   );
 }
+/** Gives an open sheet its own step in the history, so the phone’s Back closes it and the screen stays. */
+function useBackCloses(close: () => void) {
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    const sheet = crypto.randomUUID(),
+      step = { ...history.state, sheet };
+    let open = true;
+    // One sheet opening from another takes over its step instead of adding a second.
+    if (history.state?.sheet) history.replaceState(step, '');
+    else history.pushState(step, '');
+    const back = () => {
+      if (history.state?.sheet === sheet) return;
+      latest.current();
+      // Still here: they chose to keep what they were writing.
+      setTimeout(() => open && history.pushState(step, ''));
+    };
+    addEventListener('popstate', back);
+    return () => {
+      open = false;
+      removeEventListener('popstate', back);
+      setTimeout(() => history.state?.sheet === sheet && history.back());
+    };
+  }, []);
+}
 export function Dialog({
   title,
   children,
@@ -89,6 +114,7 @@ export function Dialog({
   const close = () => {
     if (!dirty || confirm('Jo likha hai woh chhor dein?')) onClose();
   };
+  useBackCloses(close);
   useEffect(() => {
     if (!dirty) return;
     const protectDraft = (event: BeforeUnloadEvent) => {

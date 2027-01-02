@@ -5,6 +5,7 @@ import '../../design-system/charts.js';
 declare global {
   interface Window {
     HisaabDesign: {
+      TOK: { color: Record<'light' | 'dark', Record<string, string>> };
       ic: (name: string, size?: number) => string;
       cssVariables: (theme: string) => string;
     };
