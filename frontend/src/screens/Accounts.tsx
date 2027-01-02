@@ -70,11 +70,12 @@ export function Accounts({ open }: { open: OpenRecord }) {
       </ScreenHeader>
       <span className="review-total-label">Kul mera paisa</span>
       <div className="review-total">{money(where.mine)}</div>
-      {(where.get > 0 || where.owe > 0) && (
+      {(where.get > 0 || where.owe + where.ahead > 0) && (
         <p className="where-sum">
           Jeb mein {money(where.pockets + where.saved)}
           {where.get > 0 && `, logon ke paas ${money(where.get)}`}
-          {where.owe > 0 && `, is mein se ${money(where.owe)} wapas dena hai`}
+          {where.owe + where.ahead > 0 &&
+            `, is mein se ${money(where.owe + where.ahead)} wapas dena hai`}
         </p>
       )}
       <div className="pockets pockets-wide">

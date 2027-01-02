@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useFinance } from '../data/context';
-import { personBalance, dueDate, dueLabel, money, today } from '../domain/model';
+import { personBalance, dateLabel, dueDate, dueLabel, money, today } from '../domain/model';
 import type { OpenRecord } from '../domain/records';
 import { Button, Empty, Icon } from '../components/ui';
 import { PaybackPath } from '../components/PaybackPath';
@@ -50,6 +50,12 @@ export function PersonPage({ open }: { open: OpenRecord }) {
           <small>{balance > 0 ? 'lena hai' : balance < 0 ? 'dena hai' : ''}</small>
           {due && (
             <span className={`due-chip ${due < today() ? 'is-late' : ''}`}>{dueLabel(due)}</span>
+          )}
+          {balance !== 0 && p.ok?.a === balance && (
+            <span className="ok-chip">
+              <Icon name="check" size={15} />
+              {p.name.trim().split(/\s+/)[0]} ne {dateLabel(p.ok.d)} ko haan ki
+            </span>
           )}
           <div className="review-person-actions">
             {balance !== 0 && (

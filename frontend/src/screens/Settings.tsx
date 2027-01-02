@@ -10,6 +10,7 @@ import { Pin } from '../components/Pin';
 import { SoundToggle } from '../components/Character';
 import { defaultFeedback, playFeedback } from '../data/feedback';
 import { InstallButton } from '../components/Pwa';
+import { ReminderSheet } from '../components/Reminders';
 import { ScreenHeader } from '../components/ScreenHeader';
 
 export function Recovery() {
@@ -118,6 +119,7 @@ export function Settings() {
   const finance = useFinance(),
     { data, save, announce } = finance;
   const [pin, setPin] = useState(false),
+    [bell, setBell] = useState(false),
     [copies, setCopies] = useState<ReturnType<DeviceStore['copies']> | null>(null);
   const theme = (value: 'auto' | 'light' | 'dark') => {
     try {
@@ -187,6 +189,11 @@ export function Settings() {
             <span>Halki vibration</span>
             <small>{data.feedback?.haptics ? 'Chalu' : 'Band'}</small>
           </button>
+          <button className="settings-row" onClick={() => setBell(true)}>
+            <Icon name="bell" />
+            <span>Tareekh par yaad dilao</span>
+            <Icon name="chevron" size={17} />
+          </button>
           <button className="settings-row" onClick={() => setPin(true)}>
             <Icon name="shield" />
             <span>PIN lock</span>
@@ -233,6 +240,7 @@ export function Settings() {
         </section>
         <CloudPanel />
       </div>
+      {bell && <ReminderSheet onClose={() => setBell(false)} />}
       {pin && <Pin setup onClose={() => setPin(false)} />}
       {copies && (
         <Dialog title="Purani copies" onClose={() => setCopies(null)}>

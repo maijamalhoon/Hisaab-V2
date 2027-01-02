@@ -1,8 +1,16 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useFinance } from '../data/context';
-import { dateLabel, defaultAccount, dueLabel, money, today, type Kind } from '../domain/model';
+import {
+  dateLabel,
+  defaultAccount,
+  dueLabel,
+  money,
+  personBalance,
+  today,
+  type Kind,
+} from '../domain/model';
 import { applyDraft } from '../domain/records';
-import { openShare, whatsapp } from '../domain/share';
+import { openShare, openYes, packYes, whatsapp, whoseYes, yesLink } from '../domain/share';
 import { Avatar, Button, Empty, Icon, Wordmark } from '../components/ui';
 
 /** The sender’s words, turned round for the friend who is reading. */
@@ -104,9 +112,19 @@ export function FriendPage() {
             >
               {balance > 0 ? 'Bhej diye, WhatsApp par batao' : 'WhatsApp par jawab do'}
             </a>
+            <a
+              className="review-btn secondary"
+              href={whatsapp(
+                `Haan${sender && ` ${sender}`}, ${sum} ka hisaab theek hai.\n\nApne Hisaab mein likh lo: ${yesLink(packYes(shared))}`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Haan, hisaab theek hai
+            </a>
             {sender && !recovery && (
               <Button
-                tone="secondary"
+                tone="quiet"
                 icon={written ? 'check' : 'plus'}
                 disabled={!!written}
                 onClick={write}
@@ -142,6 +160,86 @@ export function FriendPage() {
           </span>
           <Icon name="chevron" />
         </Link>
+      </main>
+    </div>
+  );
+}
+
+/** The friend’s yes, back on the phone that keeps the book. Nothing is written until it is pressed. */
+export function YesPage() {
+  const { code = '' } = useParams(),
+    { data, save, announce } = useFinance(),
+    navigate = useNavigate(),
+    yes = openYes(code),
+    person = yes && whoseYes(data, yes);
+  if (!yes || !person)
+    return (
+      <div className="dost">
+        <header className="public-header">
+          <Wordmark />
+        </header>
+        <Empty
+          title={yes ? `${yes.name} is Hisaab mein nahi` : 'Yeh link poora nahi hai'}
+          action={
+            <Link className="review-btn" to="/app">
+              Hisaab kholo
+            </Link>
+          }
+        >
+          {yes
+            ? 'Yeh link wahan kholo jahan aap apna hisaab likhte ho.'
+            : 'Dost se kaho link dobara bhej de.'}
+        </Empty>
+      </div>
+    );
+  const name = person.name.trim().split(/\s+/)[0],
+    now = personBalance(data, person.id),
+    there = person.ok?.a === yes.balance && person.ok.d === yes.on;
+  const write = () => {
+    try {
+      if (!there)
+        save(
+          {
+            ...data,
+            people: data.people.map((p) =>
+              p.id === person.id ? { ...p, ok: { a: yes.balance, d: yes.on } } : p,
+            ),
+          },
+          `${name} ki haan likh li`,
+        );
+      navigate(`/app/people/${person.id}`);
+    } catch (e) {
+      announce((e as Error).message);
+    }
+  };
+  return (
+    <div className="dost">
+      <header className="public-header">
+        <Wordmark />
+      </header>
+      <main>
+        <section className="dost-scene">
+          <p>{name} ne haan ki</p>
+          <h1>{money(Math.abs(yes.balance))}</h1>
+          <p>{dateLabel(yes.on)} ko kaha, hisaab theek hai</p>
+          <span className="dost-me">
+            <Avatar seed={person.seed} size={96} happy />
+          </span>
+        </section>
+        <div className="dost-acts">
+          <Button tone="mint" icon="check" onClick={write}>
+            {there ? `${name} ka hisaab kholo` : 'Likh lo'}
+          </Button>
+        </div>
+        {now !== yes.balance && (
+          <p className="dost-note">
+            Us ke baad hisaab badla hai. Ab{' '}
+            {now
+              ? `${money(Math.abs(now))} ${now > 0 ? 'lena' : 'dena'} hai`
+              : 'hisaab barabar hai'}
+            .
+          </p>
+        )}
       </main>
     </div>
   );

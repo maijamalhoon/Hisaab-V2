@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readBank } from './bank';
+import { bankPocket, readBank, shopKind } from './bank';
 
 const people = [
   { id: 'ali', name: 'Ali Raza' },
@@ -32,7 +32,7 @@ it.each([
   ],
   [
     'PKR 10,000 withdrawn from ATM 0012 MEEZAN BANK on 02-Jan-2027. Bal PKR 4,000',
-    { a: 1000000, way: 'out' },
+    { a: 1000000, way: 'out', cash: true },
   ],
   [
     'Balance Rs 4,000. 1,200 PKR spent using your debit card at Imtiaz Super Market on 2 Jan',
@@ -43,6 +43,28 @@ it.each([
 });
 it('leaves an ordinary line, a code and an advert alone', () => {
   expect(readBank('Ali ko 500 diye', people)).toBeNull();
-  expect(readBank('OTP 445566 for your card payment of Rs 5,000 at Daraz. Do not share it.')).toBeNull();
-  expect(readBank('Main ne Ali ko do hazar rupay diye thay pichle hafte petrol ke liye')).toBeNull();
+  expect(
+    readBank('OTP 445566 for your card payment of Rs 5,000 at Daraz. Do not share it.'),
+  ).toBeNull();
+  expect(
+    readBank('Main ne Ali ko do hazar rupay diye thay pichle hafte petrol ke liye'),
+  ).toBeNull();
+});
+
+it('knows the pocket and the kind of shop', () => {
+  const accounts = [
+    { id: 'c', name: 'Cash', type: 'cash' as const, open: 0 },
+    { id: 'h', name: 'HBL', type: 'bank' as const, open: 0 },
+    { id: 'm', name: 'Meezan', type: 'bank' as const, open: 0 },
+    { id: 'e', name: 'JazzCash', type: 'wallet' as const, open: 0 },
+  ];
+  expect(bankPocket('debited from your MEEZAN account', accounts)?.id).toBe('m');
+  expect(bankPocket('sent from your Easypaisa wallet', accounts)?.id).toBe('e');
+  expect(bankPocket('your account is debited', accounts)?.id).toBe('h');
+  expect(bankPocket('your account is debited', accounts.slice(0, 1))).toBeUndefined();
+  expect([shopKind('Shell Clifton'), shopKind('K-Electric'), shopKind('Ali Raza')]).toEqual([
+    'transport',
+    'bills',
+    'other',
+  ]);
 });

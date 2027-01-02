@@ -26,12 +26,42 @@ export default defineConfig(({ mode }) => {
           start_url: '/#/app',
           scope: '/',
           id: '/',
+          shortcuts: [
+            {
+              name: 'Likho',
+              url: '/#/app?likho',
+              icons: [{ src: '/icons/hisaab-192.png', sizes: '192x192' }],
+            },
+            {
+              name: 'Kharcha baanto',
+              url: '/#/app?baanto',
+              icons: [{ src: '/icons/hisaab-192.png', sizes: '192x192' }],
+            },
+            {
+              name: 'Kis se lena hai',
+              url: '/#/app/people?filter=get',
+              icons: [{ src: '/icons/hisaab-192.png', sizes: '192x192' }],
+            },
+            {
+              name: 'Har mahine',
+              url: '/#/app/mahina',
+              icons: [{ src: '/icons/hisaab-192.png', sizes: '192x192' }],
+            },
+          ],
+          // A bank message shared to the app stays on the phone: public/yaad-sw.js answers this address.
+          share_target: {
+            action: '/bank',
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: { title: 'title', text: 'text', url: 'url' },
+          },
           icons: [
             { src: '/icons/hisaab-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
             { src: '/icons/hisaab-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           ],
         },
         workbox: {
+          importScripts: ['/yaad-sw.js'],
           globPatterns: ['**/*.{js,css,html}'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],

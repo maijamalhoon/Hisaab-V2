@@ -13,6 +13,8 @@ export interface Toss {
   name?: string;
   seed?: number;
   why?: string;
+  /** What it was spent on, when the reason itself does not say. */
+  c?: Category;
   due?: string;
   d?: string;
   ac?: string;
@@ -77,7 +79,7 @@ export function toss(data: Snapshot, t: Toss, id: string = crypto.randomUUID()):
     return land(
       'kharcha',
       out
-        ? { type: 'spending', c: spendReasons[why] || 'other', n: why, ac }
+        ? { type: 'spending', c: spendReasons[why] || t.c || 'other', n: why, ac }
         : { type: 'income', n: why, ac },
     );
   if (t.to === 'gullak') {

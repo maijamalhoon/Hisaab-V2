@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { design } from './design';
 import { useFinance } from './data/context';
 import type { Draft } from './domain/records';
@@ -7,6 +7,8 @@ import { toss, tossLine, type Toss } from './domain/toss';
 import { RecordForm } from './components/RecordForm';
 import { WriteSheet } from './components/WriteSheet';
 import type { Catcher } from './components/Toss';
+import { SplitSheet, type SplitStart } from './components/SplitSheet';
+import { keepReminders, takeShared } from './data/remind';
 import { Icon, Wordmark } from './components/ui';
 import { Pin } from './components/Pin';
 import { Celebration } from './components/Party';
@@ -20,7 +22,8 @@ import { SyncBanner } from './data/SyncProvider';
 import { Settings, Recovery } from './screens/Settings';
 import { Landing } from './screens/Landing';
 import { AuthPage } from './screens/Auth';
-import { FriendPage } from './screens/Friend';
+import { FriendPage, YesPage } from './screens/Friend';
+import { MonthlyPage } from './screens/Monthly';
 
 const destinations = [
   ['/app', 'Home', 'home'],
@@ -31,10 +34,12 @@ const destinations = [
 export function App() {
   const finance = useFinance(),
     location = useLocation(),
+    navigate = useNavigate(),
     main = useRef<HTMLElement>(null),
     catcher: Catcher = useRef(null);
   const [draft, setDraft] = useState<Draft | null>(null),
-    [add, setAdd] = useState(false),
+    [add, setAdd] = useState<{ text: string } | null>(null),
+    [split, setSplit] = useState<SplitStart | null>(null),
     [dark, setDark] = useState(matchMedia('(prefers-color-scheme: dark)').matches);
   const inApp = location.pathname.startsWith('/app');
   useEffect(() => {
@@ -52,6 +57,18 @@ export function App() {
     scrollTo({ top: 0, behavior: 'instant' });
     document.title = inApp ? 'Hisaab · Aap ka paisa' : 'Hisaab';
   }, [location.pathname]);
+  useEffect(() => {
+    // The app’s icon, and a message shared to it, can open straight into writing.
+    const ask = inApp ? location.search.slice(1) : '';
+    if (!['likho', 'baanto', 'bank'].includes(ask)) return;
+    navigate(location.pathname, { replace: true });
+    if (ask === 'baanto') setSplit({});
+    else if (ask === 'likho') setAdd({ text: '' });
+    else void takeShared().then((text) => setAdd({ text }));
+  }, [location.search]);
+  useEffect(() => {
+    if (!finance.demo) keepReminders(finance.data);
+  }, [finance.data, finance.demo]);
   const atHome = location.pathname === '/app';
   useEffect(() => {
     // On the home screen the scene reaches the top of the phone, so the phone’s own bar takes its colour.
@@ -65,12 +82,12 @@ export function App() {
       );
   }, [atHome, dark, finance.data.theme]);
   const open = (d: Draft) => {
-    setAdd(false);
+    setAdd(null);
     setDraft(d);
   };
   // On the home screen the note flies to where it belongs. Elsewhere it is saved with a short word and Undo.
   const write = (t: Toss) => {
-    setAdd(false);
+    setAdd(null);
     if (catcher.current) return catcher.current(t);
     try {
       const landed = toss(finance.data, t),
@@ -125,6 +142,12 @@ export function App() {
                 <Wordmark />
                 {nav()}
                 <div className="review-side-bottom">
+                  {!finance.recovery && (
+                    <button className="desktop-add review-btn" onClick={() => setAdd({ text: '' })}>
+                      <Icon name="plus" size={18} />
+                      Likho
+                    </button>
+                  )}
                   <Link className="review-icon-button" to="/app/settings" aria-label="Settings">
                     <Icon name="gear" />
                   </Link>
@@ -156,6 +179,7 @@ export function App() {
                       <Route path="/app/accounts/:id" element={<Accounts open={open} />} />
                       <Route path="/app/spending" element={<SpendingPage open={open} />} />
                       <Route path="/app/kab" element={<When open={open} />} />
+                      <Route path="/app/mahina" element={<MonthlyPage />} />
                       <Route path="/app/settings" element={<Settings />} />
                       <Route path="*" element={home} />
                     </Routes>
@@ -167,15 +191,11 @@ export function App() {
                   {nav(true)}
                   <button
                     className="review-add ts-button"
-                    onClick={() => setAdd(true)}
-                    aria-expanded={add}
+                    onClick={() => setAdd({ text: '' })}
+                    aria-expanded={!!add}
                     aria-label="Naya likho"
                   >
                     <Icon name="plus" size={24} />
-                  </button>
-                  <button className="desktop-add review-btn" onClick={() => setAdd(true)}>
-                    <Icon name="plus" size={18} />
-                    Likho
                   </button>
                 </>
               )}
@@ -184,24 +204,31 @@ export function App() {
             <Routes>
               <Route path="/auth/:mode" element={<AuthPage />} />
               <Route path="/dost/:code" element={<FriendPage />} />
+              <Route path="/haan/:code" element={<YesPage />} />
               <Route path="*" element={<Landing />} />
             </Routes>
           )}
           {add && (
             <WriteSheet
+              initial={add.text}
+              onSplit={(start) => {
+                setAdd(null);
+                setSplit(start);
+              }}
               open={open}
               onToss={write}
               onHold={
                 catcher.current
                   ? (hold) => {
-                      setAdd(false);
+                      setAdd(null);
                       catcher.current?.({ hold });
                     }
                   : undefined
               }
-              onClose={() => setAdd(false)}
+              onClose={() => setAdd(null)}
             />
           )}
+          {split && <SplitSheet start={split} onClose={() => setSplit(null)} />}
           {draft && (
             <RecordForm
               key={`${draft.type}-${draft.id || 'new'}`}

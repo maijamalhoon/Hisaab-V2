@@ -62,5 +62,9 @@ it('hears a bill that was shared', () => {
     why: 'Khana',
     split: ['ali', 'sara'],
   });
-  expect(hear('petrol 2000 baanto', friends)).toMatchObject({ a: 200000, split: [], why: 'Petrol' });
+  expect(hear('petrol 2000 baanto', friends)).toMatchObject({
+    a: 200000,
+    split: [],
+    why: 'Petrol',
+  });
 });

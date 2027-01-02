@@ -165,7 +165,8 @@ export function payCircle(
   const next = copy(data),
     circle = next.com?.find((c) => c.id === circleId);
   if (!circle) throw new Error('Yeh committee ab list mein nahi.');
-  if (circleState(data, circle).paid >= circle.n) throw new Error('Is ki sari qistein ho chuki hain.');
+  if (circleState(data, circle).paid >= circle.n)
+    throw new Error('Is ki sari qistein ho chuki hain.');
   next.xf.push({ id, f: pocketOf(next, id), t: circle.gid, a: circle.a, d: today(), n: '' });
   return checked(next);
 }
@@ -218,7 +219,9 @@ export function saveBill(
       // A day that has already passed this month is taken as paid, so nothing starts out late.
       since:
         old?.since ||
-        (dayIn(now.slice(0, 7), draft.day) < now ? shiftMonth(now.slice(0, 7), 1) : now.slice(0, 7)),
+        (dayIn(now.slice(0, 7), draft.day) < now
+          ? shiftMonth(now.slice(0, 7), 1)
+          : now.slice(0, 7)),
       ...(of ? { of, done } : {}),
     };
   next.har = old ? next.har!.map((b) => (b === old ? bill : b)) : [...(next.har || []), bill];
@@ -303,8 +306,7 @@ export function monthLeft(data: Snapshot, now = today()) {
     open = bills.filter((b) => !b.paid),
     unpaid = circles.filter((c) => !c.clear);
   return {
-    left:
-      open.reduce((sum, b) => sum + b.a, 0) + unpaid.reduce((sum, c) => sum + c.circle.a, 0),
+    left: open.reduce((sum, b) => sum + b.a, 0) + unpaid.reduce((sum, c) => sum + c.circle.a, 0),
     waiting: open.length + unpaid.length,
     done: bills.length + circles.length - open.length - unpaid.length,
   };

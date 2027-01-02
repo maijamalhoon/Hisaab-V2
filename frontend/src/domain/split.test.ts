@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { accountBalance, emptySnapshot, personBalance, spendingTotal, type Snapshot } from './model';
+import {
+  accountBalance,
+  emptySnapshot,
+  personBalance,
+  spendingTotal,
+  type Snapshot,
+} from './model';
 import { cut, ME, shares, splitBill } from './split';
 import { whereIsIt } from './where';
 
@@ -20,7 +26,10 @@ describe('kharcha baantna', () => {
   it('always adds up to the bill', () => {
     for (const total of [100, 12345, 99900, 700001])
       for (let n = 2; n < 12; n++) {
-        const parts = cut(total, Array.from({ length: n }, (_, i) => String(i)));
+        const parts = cut(
+          total,
+          Array.from({ length: n }, (_, i) => String(i)),
+        );
         expect(Object.values(parts).reduce((a, b) => a + b, 0)).toBe(total);
         expect(Math.min(...Object.values(parts))).toBeGreaterThanOrEqual(0);
       }
@@ -54,7 +63,12 @@ describe('kharcha baantna', () => {
       splitBill(book(), { total: 200000, payer: ME, heads: ['ali', 'sara'] }, 's').next.sp,
     ).toHaveLength(0);
     expect(
-      shares({ total: 300000, payer: ME, heads: ['ali', ME, 'sara'], own: { ali: 50000, sara: 100000 } }),
+      shares({
+        total: 300000,
+        payer: ME,
+        heads: ['ali', ME, 'sara'],
+        own: { ali: 50000, sara: 100000 },
+      }),
     ).toEqual({ main: 150000, ali: 50000, sara: 100000 });
     expect(() =>
       shares({ total: 1000, payer: ME, heads: [ME, 'ali'], own: { ali: 2000 } }),

@@ -32,14 +32,28 @@ describe('bijli, internet, qist', () => {
   const net = { name: 'Internet', amount: '3500', day: 10, c: 'bills' as const };
   it('is open until it is paid, and comes back the next month', () => {
     let data = saveBill(book(), net, 'net');
-    expect(billState(data, data.har![0])).toMatchObject({ paid: false, due: '2027-01-10', late: false });
+    expect(billState(data, data.har![0])).toMatchObject({
+      paid: false,
+      due: '2027-01-10',
+      late: false,
+    });
     data = payBill(data, 'net', undefined, 'p1');
-    expect(data.sp[0]).toMatchObject({ a: 350000, n: 'Internet', h: 'net', hm: '2027-01', ac: 'cash' });
+    expect(data.sp[0]).toMatchObject({
+      a: 350000,
+      n: 'Internet',
+      h: 'net',
+      hm: '2027-01',
+      ac: 'cash',
+    });
     expect(accountBalance(data, 'cash')).toBe(49650000);
     expect(billState(data, data.har![0])).toMatchObject({ paid: true, on: '2027-01-02' });
     expect(() => payBill(data, 'net')).toThrow('pehle hi');
     on('2027-02-11');
-    expect(billState(data, data.har![0])).toMatchObject({ paid: false, late: true, due: '2027-02-10' });
+    expect(billState(data, data.har![0])).toMatchObject({
+      paid: false,
+      late: true,
+      due: '2027-02-10',
+    });
   });
   it('does not start out late when its day has already passed', () => {
     const data = saveBill(book(), { ...net, day: 1 }, 'net');
@@ -73,13 +87,30 @@ describe('bijli, internet, qist', () => {
   });
 });
 describe('committee', () => {
-  const draft = { name: 'Office', amount: '10000', people: '10', day: 5, from: '2026-11', turn: '4', paid: '2' };
+  const draft = {
+    name: 'Office',
+    amount: '10000',
+    people: '10',
+    day: 5,
+    from: '2026-11',
+    turn: '4',
+    paid: '2',
+  };
   it('keeps what is paid in as my own money', () => {
     let data = saveCircle(book(), draft, 'o');
     const before = whereIsIt(data).mine;
-    expect(circleState(data, data.com![0])).toMatchObject({ paid: 2, now: 3, clear: false, due: '2027-01-05' });
+    expect(circleState(data, data.com![0])).toMatchObject({
+      paid: 2,
+      now: 3,
+      clear: false,
+      due: '2027-01-05',
+    });
     data = payCircle(data, 'o');
-    expect(circleState(data, data.com![0])).toMatchObject({ paid: 3, clear: true, inside: 3000000 });
+    expect(circleState(data, data.com![0])).toMatchObject({
+      paid: 3,
+      clear: true,
+      inside: 3000000,
+    });
     expect(whereIsIt(data).mine).toBe(before);
     expect(spendingTotal(data, '2027-01')).toBe(0);
   });
@@ -90,7 +121,11 @@ describe('committee', () => {
     expect(circleState(data, data.com![0]).mine).toBe(true);
     const before = whereIsIt(data).mine;
     data = takeCircle(data, 'o');
-    expect(circleState(data, data.com![0])).toMatchObject({ taken: true, mine: false, inside: -6000000 });
+    expect(circleState(data, data.com![0])).toMatchObject({
+      taken: true,
+      mine: false,
+      inside: -6000000,
+    });
     expect(whereIsIt(data)).toMatchObject({ ahead: 6000000, saved: 0, mine: before });
     expect(() => takeCircle(data, 'o')).toThrow('pehle hi');
     for (let i = 0; i < 6; i++) data = payCircle(data, 'o');
@@ -116,7 +151,15 @@ describe('committee', () => {
 it('puts everything with a day on it in one list, without an amount', () => {
   const data = saveCircle(
     saveBill(book(), { name: 'Internet', amount: '3500', day: 10, c: 'bills' }, 'net'),
-    { name: 'Office', amount: '10000', people: '10', day: 5, from: '2026-11', turn: '4', paid: '2' },
+    {
+      name: 'Office',
+      amount: '10000',
+      people: '10',
+      day: 5,
+      from: '2026-11',
+      turn: '4',
+      paid: '2',
+    },
     'o',
   );
   data.people.push({ id: 'ali', name: 'Ali Raza' });

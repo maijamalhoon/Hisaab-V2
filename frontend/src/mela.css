@@ -918,6 +918,606 @@ a.review-btn:not([class*=' ']) {
   color: var(--mute);
   font-size: 14px;
 }
+/* ---------- Kharcha baanto: the bill is a pizza ---------- */
+.split-top {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.pizza {
+  position: relative;
+  width: min(210px, 54vw);
+  aspect-ratio: 1;
+  margin: 4px 0 2px;
+}
+.pizza svg:first-child {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+/* A little room between the slices; more once it is shared out. */
+.pizza > svg g,
+.pizza > span {
+  --gap: 3px;
+  transform: translate(calc(var(--x) * var(--gap)), calc(var(--y) * var(--gap)));
+  transition: transform 520ms calc(var(--i) * 40ms) var(--ease-spring);
+}
+.pizza > svg g {
+  animation: slice-in 340ms calc(var(--i) * 30ms) var(--ease-spring) backwards;
+}
+.pizza[data-done] > svg g,
+.pizza[data-done] > span {
+  --gap: 12px;
+}
+.pizza > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 0;
+}
+.pizza > span > * {
+  display: block;
+  flex: none;
+}
+@keyframes slice-in {
+  from {
+    transform: translate(calc(var(--x) * 26px), calc(var(--y) * 26px));
+  }
+}
+.split-sum {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: 2px;
+  color: var(--mute);
+  font-size: 15px;
+}
+.split-sum > span:last-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+:root:root .split-sum input {
+  width: 5.2ch;
+  min-width: 0;
+  min-height: 58px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-align: center;
+  field-sizing: content;
+}
+:root:root .split-sum input::placeholder {
+  color: var(--line);
+}
+:root:root .split-sum input:focus-visible {
+  outline: none;
+  border-color: var(--get);
+}
+.split-says {
+  min-height: 24px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+.split-says[data-wrong] {
+  color: var(--oweT);
+}
+.split-new {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.split-new input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.split-own {
+  display: grid;
+}
+.split-own label,
+.split-own p {
+  display: grid;
+  grid-template-columns: 36px 1fr 116px;
+  gap: 12px;
+  align-items: center;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 650;
+}
+.split-own p b {
+  padding-right: 14px;
+  text-align: right;
+}
+.split-own input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: right;
+}
+.split-uneven {
+  justify-self: start;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.split-done {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding-top: 12px;
+}
+.split-done .pizza {
+  width: min(250px, 64vw);
+}
+.split-done > p {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.split-done > a {
+  width: 100%;
+  min-height: 54px;
+  font-size: 17px;
+  text-decoration: none;
+}
+.split-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+/* ---------- Har mahine: tickets with a stub that tears off ---------- */
+.tickets {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  min-height: 74px;
+}
+.ticket-main {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px 6px 6px 10px;
+  background: var(--soft);
+  color: var(--ink);
+  text-align: left;
+}
+.ticket[data-paid] .ticket-main {
+  grid-column: 1 / -1;
+  border-radius: 10px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ticket-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+.ticket[data-paid] .ticket-icon {
+  background: var(--mintSoft);
+  color: var(--getT);
+}
+.ticket-main b,
+.ticket-main small {
+  display: block;
+}
+.ticket-main > span {
+  min-width: 0;
+}
+.ticket-main > span b {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticket-main small {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.ticket[data-late] small {
+  color: var(--oweT);
+  font-weight: 700;
+}
+.ticket-sum {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ticket[data-paid] .ticket-sum {
+  color: var(--mute);
+  font-weight: 600;
+}
+.ticket-share {
+  position: absolute;
+  inset: auto 14px 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.ticket-share i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--get);
+}
+/* The stub hangs on by its perforation: a dashed edge with a bite out of each end. */
+.ticket-stub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-left: 2px dashed var(--bg);
+  border-radius: 6px 10px 10px 6px;
+  background: var(--go);
+  color: var(--onGo);
+  font-size: 16px;
+  font-weight: 800;
+  transform-origin: 0 100%;
+}
+.ticket-stub::before,
+.ticket-stub::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.ticket-stub::before {
+  top: -7px;
+}
+.ticket-stub::after {
+  bottom: -7px;
+}
+.ticket-stub.is-torn {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 84px;
+  pointer-events: none;
+  animation: stub-off 620ms var(--ease-inout) forwards;
+}
+@keyframes stub-off {
+  20% {
+    transform: rotate(9deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(6px, 2px) rotate(15deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, 88px) rotate(54deg);
+  }
+}
+.month-clear {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--getT);
+  font-size: 17px;
+  font-weight: 700;
+}
+.month-dots {
+  display: flex;
+  gap: 5px;
+  margin: -4px 0 20px;
+}
+.month-dots i {
+  flex: 1;
+  max-width: 64px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--soft);
+}
+.month-dots i[data-on] {
+  background: var(--get);
+}
+.month-layout {
+  display: grid;
+  gap: 34px;
+}
+@media (min-width: 951px) {
+  .month-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 48px;
+    align-items: start;
+  }
+}
+.month-empty {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding-top: 24px;
+}
+.month-empty h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-align: center;
+}
+.ready-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.ready-row button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 84px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.ready-row button[aria-pressed='true'] {
+  background: var(--go);
+  color: var(--onGo);
+}
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+:root:root .field-pair :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.review-field select {
+  min-height: 50px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* ---------- Committee: the big wheel ---------- */
+.circles {
+  display: grid;
+  gap: 26px;
+}
+.circle {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.circle header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.circle h3 {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+:root:root .circle .review-icon-button {
+  border: 0;
+  background: none;
+}
+.wheel {
+  display: block;
+  width: min(250px, 70%);
+  margin: 0 auto;
+  overflow: visible;
+}
+.wheel-legs {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wheel-rim {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.wheel-spoke {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-opacity: 0.3;
+}
+.wheel-hub {
+  fill: var(--ink);
+}
+.wheel text {
+  fill: var(--bg);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-anchor: middle;
+}
+.wheel-turn {
+  transform: rotate(var(--spin));
+  transform-origin: 100px 100px;
+  transition: transform 1100ms var(--ease-inout);
+}
+.wheel-cabin {
+  transform: rotate(calc(var(--spin) * -1));
+  transition: transform 1100ms var(--ease-inout);
+}
+.wheel-cabin circle {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.wheel-cabin[data-paid] circle {
+  fill: var(--get);
+}
+.wheel-cabin[data-next] circle {
+  fill: var(--go);
+}
+.wheel-cabin[data-mine] circle {
+  fill: var(--pivot);
+}
+.wheel-star {
+  fill: #fff;
+}
+.wheel-tick {
+  fill: none;
+  stroke: #17130b;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.circle dl {
+  display: grid;
+  margin: 0;
+}
+.circle dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.circle dt {
+  color: var(--mute);
+}
+.circle dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.circle-acts {
+  display: grid;
+  gap: 10px;
+}
+:root:root .circle-acts .review-btn {
+  min-height: 50px;
+  font-size: 16px;
+  white-space: normal;
+}
+.circle-over {
+  color: var(--getT);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Tareekh par yaad ---------- */
+.bell {
+  display: grid;
+  gap: 14px;
+  outline: none;
+}
+.bell h3 {
+  font-size: 17px;
+}
+.bell ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bell li > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+.bell b,
+.bell li small {
+  display: block;
+}
+.bell b {
+  font-size: 16px;
+}
+.bell li small {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.bell p {
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.bell .settings-row span small {
+  display: block;
+  margin-top: 2px;
+}
+.ok-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--getT);
+  font-size: 14px;
+  font-weight: 700;
+}
+.dost-note {
+  margin-top: 18px;
+  color: var(--mute);
+  font-size: 15px;
+  text-align: center;
+}
+:root:root .write-forms {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 @media (prefers-reduced-motion: reduce) {
   .kite,
   .kite > span,
@@ -926,6 +1526,16 @@ a.review-btn:not([class*=' ']) {
     animation: none;
   }
   .party-kite {
+    display: none;
+  }
+  .pizza > svg g,
+  .pizza > span,
+  .wheel-turn,
+  .wheel-cabin {
+    animation: none;
+    transition: none;
+  }
+  .ticket-stub.is-torn {
     display: none;
   }
 }

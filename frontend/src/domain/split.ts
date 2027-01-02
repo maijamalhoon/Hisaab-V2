@@ -66,7 +66,9 @@ export function splitBill(
   const c: Category = spendReasons[why] || (why ? 'other' : 'food'),
     spent = (from: string) =>
       mine > 0 && next.sp.push({ id: `${id}-mera`, c, a: mine, d, n: why || 'Baanta', ac: from });
-  const friends = s.heads.filter((h) => h !== ME && part[h] > 0).map((h) => ({ id: h, a: part[h] }));
+  const friends = s.heads
+    .filter((h) => h !== ME && part[h] > 0)
+    .map((h) => ({ id: h, a: part[h] }));
   if (s.payer === ME) {
     friends.forEach((f, i) =>
       next.tx.push({

@@ -15,6 +15,7 @@ import type { OpenRecord } from '../domain/records';
 import type { Rider } from '../components/Playground';
 import { TossScene, type Catcher } from '../components/Toss';
 import { savingsLast } from './Accounts';
+import { MonthlyStrip } from './Monthly';
 import { EmptyPocket, PeoplePocket, Pocket } from '../components/Pocket';
 import { ActivityRows } from '../components/Activity';
 import { Icon } from '../components/ui';
@@ -65,6 +66,7 @@ export function Overview({ open, catcher }: { open: OpenRecord; catcher?: Catche
               {data.accts.length < 2 && <EmptyPocket onClick={() => open({ type: 'account' })} />}
             </div>
           </section>
+          <MonthlyStrip />
           <section>
             <header className="overview-section-heading">
               <Link to="/app/spending">

@@ -57,12 +57,10 @@
   background: var(--card);
   box-shadow: var(--e1);
 }
+/* In the header on a computer, where it never stands on top of an amount. */
 .desktop-add {
-  position: fixed;
-  bottom: 28px;
-  right: 32px;
-  z-index: 35;
-  box-shadow: var(--e2);
+  min-height: 44px;
+  margin-right: 8px;
 }
 .review-bottom-nav a span {
   font-size: 12px;

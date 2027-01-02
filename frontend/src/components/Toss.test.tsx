@@ -126,7 +126,13 @@ describe('one plain line', () => {
     render(
       <MemoryRouter>
         <FinanceProvider>
-          <WriteSheet onToss={onToss} onHold={onHold} open={() => {}} onClose={() => {}} />
+          <WriteSheet
+            onSplit={() => {}}
+            onToss={onToss}
+            onHold={onHold}
+            open={() => {}}
+            onClose={() => {}}
+          />
         </FinanceProvider>
       </MemoryRouter>,
     );

@@ -68,7 +68,15 @@ it('counts from the last clean slate, not from the first loan ever', () => {
 });
 
 it('carries a friend’s yes home and finds whose it is', () => {
-  const shared = { name: 'Ali', from: 'Jamal', seed: 11, balance: 500000, on: '2027-01-02', due: '', rows: [] },
+  const shared = {
+      name: 'Ali',
+      from: 'Jamal',
+      seed: 11,
+      balance: 500000,
+      on: '2027-01-02',
+      due: '',
+      rows: [],
+    },
     yes = openYes(packYes(shared, '2027-01-03'))!;
   expect(yes).toEqual({ name: 'Ali', seed: 11, balance: 500000, on: '2027-01-03' });
   const people = [
@@ -78,5 +86,6 @@ it('carries a friend’s yes home and finds whose it is', () => {
   expect(whoseYes({ ...emptySnapshot(), people }, yes)?.id).toBe('b');
   expect(whoseYes({ ...emptySnapshot(), people: [people[0]] }, yes)?.id).toBe('a');
   expect(whoseYes(emptySnapshot(), yes)).toBeUndefined();
-  for (const bad of ['', 'abc', btoa('[1]'), btoa('[1,"Ali",1,"x","y"]')]) expect(openYes(bad)).toBeNull();
+  for (const bad of ['', 'abc', btoa('[1]'), btoa('[1,"Ali",1,"x","y"]')])
+    expect(openYes(bad)).toBeNull();
 });

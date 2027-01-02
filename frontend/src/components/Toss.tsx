@@ -25,6 +25,7 @@ import { Newcomer, PocketSheet, WhySheet } from './TossSheets';
 import { Paper, Thing } from './Things';
 import { FirstMinute, type First } from './FirstMinute';
 import { Kites } from './Kites';
+import { SplitSheet, type SplitStart } from './SplitSheet';
 import { Avatar, Icon } from './ui';
 
 const notes = [100, 500, 1000, 5000];
@@ -131,6 +132,7 @@ export function TossScene({
     [line, setLine] = useState(''),
     [sheet, setSheet] = useState<'why' | 'pocket' | null>(null),
     [guest, setGuest] = useState<Toss | null>(null),
+    [split, setSplit] = useState<SplitStart | null>(null),
     [thrown, setThrown] = useState(false),
     [asked, setAsked] = useState<First | null>({ name: '', rupees: '', way: 'out' });
   const root = useRef<HTMLDivElement>(null),
@@ -230,7 +232,8 @@ export function TossScene({
       home = pocket && middle(pocket);
     const done = () => {
       setAway(0);
-      if (to === 'naya' && !args.name) setGuest(args);
+      if (to === 'baanto') setSplit({ a: args.a });
+      else if (to === 'naya' && !args.name) setGuest(args);
       else land(to === 'naya' ? args : { ...args, to });
     };
     if (!there || !home) return done();
@@ -347,6 +350,7 @@ export function TossScene({
   };
   const touch = (id: string) => {
     if (held) return send(id, held);
+    if (id === 'baanto') return setSplit({});
     if (id === 'naya') return setLine('Is par koi note phenko, naya dost aa jayega');
     if (isPlace(id)) return navigate(id === 'kharcha' ? '/app/spending' : '/app/accounts');
     navigate(`/app/people/${id}`);
@@ -443,6 +447,7 @@ export function TossScene({
                 <Thing name={way === 'out' ? 'kharcha' : 'kamai'} />,
               )}
               {place('gullak', 'Gullak', saved, <Thing name="gullak" />)}
+              {way === 'out' && place('baanto', 'Baanto', null, <Thing name="baanto" />)}
               {place(
                 'naya',
                 'Naya',
@@ -573,6 +578,7 @@ export function TossScene({
           onClose={() => setSheet(null)}
         />
       )}
+      {split && <SplitSheet start={split} onClose={() => setSplit(null)} />}
       {sheet === 'pocket' && <PocketSheet onClose={() => setSheet(null)} />}
       {guest && (
         <Newcomer

@@ -19,12 +19,32 @@ export function Thing({
   name,
   size = 52,
 }: {
-  name: 'kharcha' | 'gullak' | 'kamai';
+  name: 'kharcha' | 'gullak' | 'kamai' | 'baanto' | 'main';
   size?: number;
 }) {
   return (
     <svg className="thing" viewBox="-2 -2 104 100" width={size} height={size} aria-hidden="true">
-      {name === 'kharcha' ? (
+      {name === 'baanto' ? (
+        <>
+          <path d="M6 24Q50-6 94 24L55 94q-5 7-10 0z" fill="#FFD04A" />
+          <path
+            d="M7 24Q50-5 93 24"
+            fill="none"
+            stroke="#D9813A"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          <circle cx="29" cy="31" r="6" fill="#E5483B" />
+          <circle cx="71" cy="31" r="6" fill="#E5483B" />
+          <circle cx="50" cy="76" r="5" fill="#E5483B" />
+          <Eyes y={46} />
+        </>
+      ) : name === 'main' ? (
+        <>
+          <circle cx="50" cy="48" r="45" fill="#FFF6DA" stroke="#17130B" strokeWidth="5" />
+          <Eyes y={44} />
+        </>
+      ) : name === 'kharcha' ? (
         <>
           <path
             d="M34 34V22a16 16 0 0 1 32 0v12"
