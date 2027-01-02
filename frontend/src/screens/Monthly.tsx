@@ -21,8 +21,14 @@ export function MonthlyPage() {
     pay = usePay(),
     [editing, setEditing] = useState<Editing | null>(null),
     [bell, setBell] = useState(false),
-    bills = billStates(data),
-    circles = circleStates(data),
+    // Paying changes a ticket and never its place. The order is made afresh on the next visit.
+    [order] = useState(() => [
+      ...billStates(data).map((b) => b.bill.id),
+      ...circleStates(data).map((c) => c.circle.id),
+    ]),
+    place = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length),
+    bills = billStates(data).sort((a, b) => place(a.bill.id) - place(b.bill.id)),
+    circles = circleStates(data).sort((a, b) => place(a.circle.id) - place(b.circle.id)),
     { left, waiting, done } = monthLeft(data),
     empty = !bills.length && !circles.length;
   return (

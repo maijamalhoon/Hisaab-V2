@@ -10,7 +10,7 @@ import {
   remindersOn,
   setReminders,
 } from '../data/remind';
-import { dateLabel } from '../domain/model';
+import { dateLabel, iso, today } from '../domain/model';
 import { dues } from '../domain/monthly';
 import { Dialog, Icon } from './ui';
 
@@ -19,7 +19,12 @@ export function ReminderSheet({ onClose }: { onClose: () => void }) {
     [can, setCan] = useState(false),
     [on, setOn] = useState(remindersOn),
     [note, setNote] = useState(''),
-    list = dues(data).slice(0, 12),
+    now = today(),
+    tomorrow = iso(new Date(Date.now() + 86400000)),
+    // A day that has gone by cannot remind anyone, so what is late comes up tomorrow.
+    list = dues(data)
+      .slice(0, 12)
+      .map((due) => ({ ...due, was: due.d, d: due.d < now ? tomorrow : due.d })),
     apple = appleDevice();
   useEffect(() => {
     void canRemind().then(setCan);
@@ -47,7 +52,9 @@ export function ReminderSheet({ onClose }: { onClose: () => void }) {
                     <span>
                       <b>{dueTitle(due)}</b>
                       <small>
-                        {dateLabel(due.d)}
+                        {due.was < now
+                          ? `${dateLabel(due.was)} ko tha, kal yaad aayega`
+                          : dateLabel(due.d)}
                         {(due.kind === 'bill' || due.kind === 'circle') && ', phir har mahine'}
                       </small>
                     </span>

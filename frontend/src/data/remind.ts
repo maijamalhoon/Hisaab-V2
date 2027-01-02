@@ -82,7 +82,7 @@ export const dueTitle = (due: Due) =>
   ({
     get: `${due.name} se paisa wapas lena hai`,
     owe: `${due.name} ko paisa wapas dena hai`,
-    bill: `${due.name} dena hai`,
+    bill: `${due.name} ke paise dene hain`,
     circle: `${due.name} ki qist dalni hai`,
     turn: `${due.name}: meri bari`,
   })[due.kind];
