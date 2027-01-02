@@ -441,6 +441,7 @@
 }
 :root:root .review-header h1 {
   flex: 1;
+  max-width: none;
   min-width: 0;
   overflow-wrap: anywhere;
 }
