@@ -1,0 +1,486 @@
+/* Three looks for the home screen. Preview branch only.
+   Shared rules first: colour means one thing (green comes to you, red goes back), the scene is the
+   page and not a card, one way in for a new user, and quiet cards under it. */
+:root[data-look='note'] {
+  --bg: #ffffff;
+  --canvas: #ffffff;
+  --card: #ffffff;
+  --ink: #0b2b20;
+  --mute: #4f6a5f;
+  --soft: #e8f1ec;
+  --accentSoft: #e8f1ec;
+  --line: #d3e0d8;
+  --accentInk: #0b6b4a;
+  --orchid: #0b6b4a;
+  --skyDay: #dcece2;
+  --onSky: #0b2b20;
+  --hill: #0b3d2c;
+  --heroSurface: #125240;
+  --heroMuted: #a9cdbb;
+  --beam: #0b6b4a;
+  --pivot: #0b3d2c;
+  --tone: #0b6b4a;
+  --go: #0b6b4a;
+  --onGo: #ffffff;
+  --getSky: #0b6b4a;
+  --oweSky: #b3261e;
+  --getT: #0b6b4a;
+  --oweT: #b3261e;
+  --owe: #e5484d;
+  --get: #1fa97c;
+  --sky: #3e8ede;
+  --mango: #f2b233;
+}
+:root[data-look='mela'] {
+  --bg: #ffffff;
+  --canvas: #ffffff;
+  --card: #ffffff;
+  --ink: #17130b;
+  --mute: #625c4f;
+  --soft: #f2f1ec;
+  --accentSoft: #f2f1ec;
+  --line: #dddad1;
+  --accentInk: #17130b;
+  --orchid: #17130b;
+  --skyDay: #ffd23f;
+  --onSky: #17130b;
+  --hill: #17130b;
+  --heroSurface: #2e281b;
+  --heroMuted: #cbc3b0;
+  --beam: #17130b;
+  --pivot: #e5383b;
+  --tone: #17130b;
+  --go: #ffd23f;
+  --onGo: #17130b;
+  --getSky: #08563a;
+  --oweSky: #a8171b;
+  --getT: #0a7350;
+  --oweT: #b3201f;
+  --owe: #ff5a4f;
+  --get: #18b889;
+  --sky: #3aa0ff;
+  --mango: #ffb020;
+}
+:root[data-look='raat'] {
+  --bg: #0f1318;
+  --canvas: #0f1318;
+  --card: #181e26;
+  --ink: #f4f1ea;
+  --mute: #a3abb6;
+  --soft: #232b35;
+  --accentSoft: #232b35;
+  --line: #2a333e;
+  --accentInk: #ffb020;
+  --orchid: #ffb020;
+  --skyDay: #1b2a3c;
+  --onSky: #f4f1ea;
+  --hill: #0a0e13;
+  --heroSurface: #181e26;
+  --heroMuted: #a3abb6;
+  --beam: #f4f1ea;
+  --pivot: #ffb020;
+  --tone: #ffb020;
+  --go: #ffb020;
+  --onGo: #17130b;
+  --getSky: #4fdb9c;
+  --oweSky: #ff8a7d;
+  --getT: #4fdb9c;
+  --oweT: #ff8a7d;
+  --owe: #ff6b5e;
+  --get: #35d08a;
+  --sky: #4da3ff;
+  --mango: #ffb020;
+}
+:root[data-look] {
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-control: 10px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 16px;
+  --r-panel: 14px;
+  --e1: none;
+  --e2: 0 6px 18px rgb(0 0 0 / 0.12);
+  background: var(--bg);
+}
+:root[data-look] body {
+  background: var(--bg);
+  overflow-x: clip;
+}
+:root[data-look] .demo-strip,
+:root[data-look] .toss-note[aria-label='Likho ya bolo'] {
+  display: none;
+}
+:root[data-look] .review-dialog::backdrop {
+  backdrop-filter: none;
+}
+
+/* ---------- The preview bar ---------- */
+.looks {
+  position: sticky;
+  z-index: 60;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #000;
+}
+.looks span {
+  display: flex;
+}
+.looks button {
+  min-height: 40px;
+  padding: 0 9px;
+  border-radius: 6px;
+  color: #c9c9c9;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.looks button[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+
+/* ---------- Scene ---------- */
+:root[data-look][data-home] .review-sidebar {
+  width: 100%;
+  background: var(--skyDay);
+  color: var(--onSky);
+}
+:root[data-look][data-home] .review-wordmark {
+  color: var(--onSky);
+}
+:root[data-look][data-home] .review-sidebar .review-icon-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--onSky);
+}
+:root[data-look][data-home] .review-main {
+  padding-top: 0;
+}
+:root[data-look] .play.is-scene,
+:root[data-look] .play.is-scene[data-sky] {
+  min-height: clamp(470px, calc(100svh - 196px), 640px);
+  border-radius: 0;
+  background: var(--skyDay);
+  color: var(--onSky);
+  box-shadow: none;
+}
+@media (max-width: 950px) {
+  :root[data-look] .play.is-scene {
+    margin-inline: calc(50% - 50vw);
+  }
+}
+:root[data-look] .play-light {
+  display: none;
+}
+:root[data-look] .is-scene .play-figures {
+  padding-top: 8px;
+}
+:root[data-look] .is-scene .play-figure span {
+  color: var(--onSky);
+  font-size: 15px;
+}
+:root[data-look] .is-scene .play-figure strong {
+  font-size: clamp(15px, calc(100cqi / (var(--length) * 0.53)), 36px);
+}
+:root[data-look] .play-figure:first-child strong {
+  color: var(--getSky);
+}
+:root[data-look] .play-figure:last-child strong {
+  color: var(--oweSky);
+}
+:root[data-look] .play-figure strong small {
+  color: inherit;
+}
+:root[data-look] .play-pivot {
+  background: var(--pivot);
+}
+:root[data-look] .play-tag {
+  color: var(--onHero);
+}
+:root[data-look] .play-hill {
+  color: var(--onHero);
+}
+:root[data-look] .toss-line {
+  font-size: 17px;
+}
+:root[data-look] .toss-notes {
+  justify-content: center;
+  gap: 12px;
+  height: 74px;
+}
+:root[data-look] .toss-note {
+  max-width: 76px;
+}
+:root[data-look] .toss-pocket::after {
+  border-color: color-mix(in srgb, var(--heroMuted) 35%, transparent);
+}
+:root[data-look] .toss-way button {
+  border-radius: 8px;
+}
+:root[data-look] .toss-way button[aria-pressed='true'] {
+  background: #fff;
+  color: #17130b;
+}
+
+/* Note: the scene is a rupee note, engraved and framed. */
+:root[data-look='note'] .play.is-scene::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    var(--rosette) 50% 4px / 280px 280px no-repeat,
+    var(--waves) 0 0 / 120px 60px;
+  opacity: 0.2;
+}
+:root[data-look='note'] .play-plank {
+  border-radius: 2px;
+}
+
+/* Mela: flags on a string, and everyone is a cut-out sticker. */
+:root[data-look='mela'] .play.is-scene::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 46px;
+  background: var(--bunting) 50% 0 / 192px 46px repeat-x;
+}
+:root[data-look='mela'] .is-scene .play-figures {
+  padding-top: 50px;
+}
+:root[data-look='mela'] .play-body > *,
+:root[data-look='mela'] .toss-who > span > :is(svg, .avatar) {
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff)
+    drop-shadow(0 -2.5px 0 #fff);
+}
+:root[data-look='mela'] .toss-note .paper,
+:root[data-look='mela'] .note-loose .paper {
+  box-shadow: 0 0 0 3px #fff;
+}
+:root[data-look='mela'] .play-pivot {
+  background: repeating-linear-gradient(90deg, var(--pivot) 0 10px, #fff 10px 20px);
+}
+
+/* Raat: a rooftop at night, with a string of lights. */
+:root[data-look='raat'] .play.is-scene::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--lights) 50% 0 / 200px 40px repeat-x;
+}
+:root[data-look='raat'] .play-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -22px 18px;
+  height: 90px;
+  background: var(--roofs) 50% 100% / 400px 90px repeat-x;
+}
+:root[data-look='raat'] .is-scene .play-figures {
+  padding-top: 46px;
+}
+:root[data-look='raat'] .play-hill {
+  border-top: 0;
+}
+
+/* ---------- Under the scene ---------- */
+:root[data-look] .overview-details {
+  gap: 38px;
+  margin-top: 2px;
+}
+:root[data-look] .overview-details .pockets-2 {
+  gap: 32px 10px;
+  padding-top: 4px;
+}
+:root[data-look] .pocket-front {
+  min-height: 92px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-look] .pocket-front::after,
+:root[data-look] .pocket-note {
+  display: none;
+}
+:root[data-look] .pocket-front > .icon {
+  color: var(--mute);
+}
+:root[data-look] .pocket-get .pocket-front > b {
+  color: var(--getT);
+}
+:root[data-look] .pocket-owe .pocket-front > b {
+  color: var(--oweT);
+}
+:root[data-look] .pocket-empty .pocket-front {
+  border: 2px dashed var(--line);
+}
+:root[data-look] .spend-blocks {
+  gap: 3px;
+  height: 48px;
+}
+:root[data-look] .spend-blocks i,
+:root[data-look] .spend-key i {
+  --step: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) calc(100% - var(--step) * 19%), var(--bg)) !important;
+  color: var(--bg);
+}
+:root[data-look] :is(.spend-blocks i, .spend-key > span):nth-child(2),
+:root[data-look] .spend-key > span:nth-child(2) i {
+  --step: 1;
+}
+:root[data-look] :is(.spend-blocks i, .spend-key > span):nth-child(3),
+:root[data-look] .spend-key > span:nth-child(3) i {
+  --step: 2;
+  color: var(--ink);
+}
+:root[data-look] :is(.spend-blocks i, .spend-key > span):nth-child(4),
+:root[data-look] .spend-key > span:nth-child(4) i {
+  --step: 3;
+  color: var(--ink);
+}
+:root[data-look] :is(.spend-blocks i, .spend-key > span):nth-child(n + 5),
+:root[data-look] .spend-key > span:nth-child(n + 5) i {
+  --step: 4;
+  color: var(--ink);
+}
+:root[data-look] .spend-key {
+  font-size: 15px;
+}
+:root[data-look] .review-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-look] .category-tile {
+  border-radius: 8px;
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+
+/* ---------- Menu: a plain bar that belongs to the phone ---------- */
+@media (max-width: 950px) {
+  :root[data-look] .review-bottom-nav {
+    inset: auto 0 0;
+    max-width: none;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root[data-look] .review-bottom-nav a span {
+    font-size: 12px;
+  }
+  :root[data-look] .review-bottom-nav a[aria-current='page'] .icon {
+    background: none;
+  }
+  :root[data-look] .review-bottom-nav a[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  :root[data-look] .review-add {
+    bottom: calc(11px + env(safe-area-inset-bottom, 0px));
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    border-radius: 14px;
+    background: var(--go);
+    color: var(--onGo);
+    box-shadow: none;
+  }
+}
+
+/* ---------- First minute ---------- */
+.first {
+  display: grid;
+  gap: 14px;
+  padding: 2px 18px 20px;
+}
+.first h2 {
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+.first-way {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--heroSurface);
+}
+.first-way button {
+  min-height: 44px;
+  border-radius: 7px;
+  color: var(--onHero);
+  font-size: 15px;
+  font-weight: 700;
+}
+.first-way button[aria-pressed='true'] {
+  background: #fff;
+  color: #17130b;
+}
+.first-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+.first-row label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.first-row span {
+  color: var(--heroMuted);
+  font-size: 14px;
+}
+.first-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #17130b;
+  font-size: 20px;
+  font-weight: 700;
+}
+.first-row input::placeholder {
+  color: #8b8b85;
+  font-weight: 500;
+}
+.first-go {
+  min-height: 54px;
+  border-radius: 10px;
+  background: var(--mango);
+  color: #17130b;
+  font-size: 17px;
+  font-weight: 800;
+  transition: transform 120ms var(--ease-out);
+}
+.first-go:disabled {
+  background: var(--heroSurface);
+  color: var(--heroMuted);
+}
+.first-go:active {
+  transform: scale(0.98);
+}
+.first-skip {
+  min-height: 44px;
+  color: var(--heroMuted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

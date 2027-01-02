@@ -24,6 +24,7 @@ import { nickname, Playground, SEATS, short, type Rider } from './Playground';
 import { Newcomer, PocketSheet, WhySheet } from './TossSheets';
 import { Paper, Thing } from './Things';
 import { Avatar, Icon } from './ui';
+import { FirstMinute, type First } from './Looks';
 
 const notes = [100, 500, 1000, 5000];
 /** Two notes on the same person within this time are one record, the way you count out money. */
@@ -131,7 +132,10 @@ export function TossScene({
     [line, setLine] = useState(''),
     [sheet, setSheet] = useState<'why' | 'pocket' | null>(null),
     [guest, setGuest] = useState<Toss | null>(null),
-    [thrown, setThrown] = useState(false);
+    [thrown, setThrown] = useState(false),
+    [first, setFirst] = useState<First | null>(() =>
+      demo || hasRecords(data) ? null : { name: '', rupees: '', way: 'out' },
+    );
   const root = useRef<HTMLDivElement>(null),
     now = useRef({ data, save, last }),
     mine = useRef(false);
@@ -350,6 +354,25 @@ export function TossScene({
     if (isPlace(id)) return navigate(id === 'kharcha' ? '/app/spending' : '/app/accounts');
     navigate(`/app/people/${id}`);
   };
+  const firstSeed = [...(first?.name || '')].reduce((n, c) => (n * 7 + c.charCodeAt(0)) % 997, 3),
+    firstPaisa = Math.round(Number(first?.rupees || 0) * 100),
+    firstSide = first?.way === 'in' ? -1 : 1;
+  const begin = () => {
+    if (!first) return;
+    // An old loan left the pocket long ago, so today’s cash does not pay for it.
+    const before = {
+      ...now.current.data,
+      accts: now.current.data.accts.map((a) =>
+        a.id === account?.id && first.way === 'out' ? { ...a, open: a.open + firstPaisa } : a,
+      ),
+    };
+    setFirst(null);
+    write(
+      before,
+      { way: first.way, a: firstPaisa, name: first.name.trim(), seed: firstSeed },
+      crypto.randomUUID(),
+    );
+  };
   const place = (id: string, label: string, amount: number | null, art: React.ReactNode) => (
     <button
       key={id}
@@ -383,142 +406,166 @@ export function TossScene({
     >
       <Playground
         scene
-        riders={riders}
-        get={get}
-        owe={owe}
+        riders={
+          first?.name.trim()
+            ? [
+                {
+                  id: 'pehla',
+                  name: first.name,
+                  seed: firstSeed,
+                  balance: firstSide * Math.max(firstPaisa, 1),
+                },
+              ]
+            : riders
+        }
+        get={first && firstSide > 0 ? firstPaisa : get}
+        owe={first && firstSide < 0 ? firstPaisa : owe}
         hit={hit}
         onRider={held ? (r) => send(r.id, held) : undefined}
       >
-        <div className="toss-bench">
-          {place(
-            'kharcha',
-            way === 'out' ? 'Kharcha' : 'Kamai',
-            way === 'out' ? spendingTotal(data, month) : incomeTotal(data, month),
-            <Thing name={way === 'out' ? 'kharcha' : 'kamai'} />,
-          )}
-          {place('gullak', 'Gullak', saved, <Thing name="gullak" />)}
-          {place(
-            'naya',
-            'Naya',
-            null,
-            <i className="toss-new">
-              <Icon name="plus" size={24} />
-            </i>,
-          )}
-          {bench.map((p) =>
-            place(
-              p.id,
-              nickname(p.name, names),
-              p.rider ? p.rider.balance : null,
-              <Avatar seed={p.seed} size={48} mood={hit?.id === p.id ? 'happy' : 'ok'} />,
-            ),
-          )}
-        </div>
-        <div className="toss-line" role="status">
-          {said ? (
-            <p key={`${last.id}-${last.landed.a}-${last.landed.why}`}>
-              {tossLine(last.landed, last.name)}
-            </p>
-          ) : line ? (
-            <p key={line}>{line}</p>
-          ) : held ? (
-            <p>
-              {way === 'out'
-                ? 'Ab jahan gaya, us par tap karo'
-                : 'Ab jahan se aaya, us par tap karo'}
-            </p>
-          ) : late.length && !fresh ? (
-            <Link to={late.length === 1 ? `/app/people/${late[0].id}` : '/app/people?filter=late'}>
-              {late.length === 1
-                ? `${late[0].name.split(' ')[0]} late hai`
-                : `${late.length} log late hain`}
-              <Icon name="chevron" size={16} />
-            </Link>
-          ) : (
-            <p>
-              {way === 'out'
-                ? 'Paisa jahan gaya, note wahan phenko'
-                : 'Paisa jahan se aaya, note us par rakho'}
-            </p>
-          )}
-          {said && (
-            <>
-              <button onClick={() => setSheet('why')}>
-                {last.landed.why || last.args.d
-                  ? 'Badlo'
-                  : isPlace(last.landed.to) && last.landed.to === 'gullak'
-                    ? 'Kahan?'
-                    : last.landed.draft.type === 'income'
-                      ? 'Kahan se?'
-                      : 'Kis liye?'}
+        {first ? (
+          <FirstMinute
+            first={first}
+            onChange={setFirst}
+            onDone={begin}
+            onSkip={() => setFirst(null)}
+          />
+        ) : (
+          <>
+            <div className="toss-bench">
+              {place(
+                'kharcha',
+                way === 'out' ? 'Kharcha' : 'Kamai',
+                way === 'out' ? spendingTotal(data, month) : incomeTotal(data, month),
+                <Thing name={way === 'out' ? 'kharcha' : 'kamai'} />,
+              )}
+              {place('gullak', 'Gullak', saved, <Thing name="gullak" />)}
+              {place(
+                'naya',
+                'Naya',
+                null,
+                <i className="toss-new">
+                  <Icon name="plus" size={24} />
+                </i>,
+              )}
+              {bench.map((p) =>
+                place(
+                  p.id,
+                  nickname(p.name, names),
+                  p.rider ? p.rider.balance : null,
+                  <Avatar seed={p.seed} size={48} mood={hit?.id === p.id ? 'happy' : 'ok'} />,
+                ),
+              )}
+            </div>
+            <div className="toss-line" role="status">
+              {said ? (
+                <p key={`${last.id}-${last.landed.a}-${last.landed.why}`}>
+                  {tossLine(last.landed, last.name)}
+                </p>
+              ) : line ? (
+                <p key={line}>{line}</p>
+              ) : held ? (
+                <p>
+                  {way === 'out'
+                    ? 'Ab jahan gaya, us par tap karo'
+                    : 'Ab jahan se aaya, us par tap karo'}
+                </p>
+              ) : late.length && !fresh ? (
+                <Link
+                  to={late.length === 1 ? `/app/people/${late[0].id}` : '/app/people?filter=late'}
+                >
+                  {late.length === 1
+                    ? `${late[0].name.split(' ')[0]} late hai`
+                    : `${late.length} log late hain`}
+                  <Icon name="chevron" size={16} />
+                </Link>
+              ) : (
+                <p>
+                  {way === 'out'
+                    ? 'Paisa jahan gaya, note wahan phenko'
+                    : 'Paisa jahan se aaya, note us par rakho'}
+                </p>
+              )}
+              {said && (
+                <>
+                  <button onClick={() => setSheet('why')}>
+                    {last.landed.why || last.args.d
+                      ? 'Badlo'
+                      : isPlace(last.landed.to) && last.landed.to === 'gullak'
+                        ? 'Kahan?'
+                        : last.landed.draft.type === 'income'
+                          ? 'Kahan se?'
+                          : 'Kis liye?'}
+                  </button>
+                  <button onClick={undo}>Undo</button>
+                </>
+              )}
+            </div>
+            <div className={`toss-notes ${calling ? 'is-calling' : ''}`}>
+              {notes.map((rupees) => (
+                <button
+                  key={rupees}
+                  className={`toss-note ${away === rupees ? 'is-away' : ''}`}
+                  data-note={rupees}
+                  aria-pressed={held === rupees}
+                  aria-label={`${rupees.toLocaleString('en-IN')} ka note`}
+                  onPointerDown={(e) => down(e, rupees)}
+                  onPointerMove={move}
+                  onPointerUp={up}
+                  onPointerCancel={up}
+                  onClick={() => pick(rupees)}
+                >
+                  <Paper rupees={rupees} />
+                </button>
+              ))}
+              {custom ? (
+                <button
+                  className={`toss-note ${away === custom ? 'is-away' : ''}`}
+                  data-note={custom}
+                  aria-pressed={held === custom}
+                  aria-label={`${custom.toLocaleString('en-IN')} ka note`}
+                  onPointerDown={(e) => down(e, custom)}
+                  onPointerMove={move}
+                  onPointerUp={up}
+                  onPointerCancel={up}
+                  onClick={() => (held === custom ? (setHeld(0), setCustom(0)) : pick(custom))}
+                >
+                  <Paper rupees={custom} />
+                </button>
+              ) : (
+                <button className="toss-note" aria-label="Likho ya bolo" onClick={onWrite}>
+                  <Paper />
+                </button>
+              )}
+            </div>
+            <div className="toss-pocket">
+              <div className="toss-way" role="group" aria-label="Paisa kis taraf gaya">
+                {(
+                  [
+                    ['out', 'Maine diye', 'up'],
+                    ['in', 'Mujhe mile', 'down'],
+                  ] as const
+                ).map(([id, label, icon]) => (
+                  <button
+                    key={id}
+                    aria-pressed={way === id}
+                    onClick={() => {
+                      setWay(id);
+                      setLine('');
+                    }}
+                  >
+                    <Icon name={icon} size={18} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button className="toss-cash" onClick={() => setSheet('pocket')}>
+                <small>{account?.name || 'Cash'}</small>
+                <b>{told ? money(balance) : 'Kitna hai?'}</b>
               </button>
-              <button onClick={undo}>Undo</button>
-            </>
-          )}
-        </div>
-        <div className={`toss-notes ${calling ? 'is-calling' : ''}`}>
-          {notes.map((rupees) => (
-            <button
-              key={rupees}
-              className={`toss-note ${away === rupees ? 'is-away' : ''}`}
-              data-note={rupees}
-              aria-pressed={held === rupees}
-              aria-label={`${rupees.toLocaleString('en-IN')} ka note`}
-              onPointerDown={(e) => down(e, rupees)}
-              onPointerMove={move}
-              onPointerUp={up}
-              onPointerCancel={up}
-              onClick={() => pick(rupees)}
-            >
-              <Paper rupees={rupees} />
-            </button>
-          ))}
-          {custom ? (
-            <button
-              className={`toss-note ${away === custom ? 'is-away' : ''}`}
-              data-note={custom}
-              aria-pressed={held === custom}
-              aria-label={`${custom.toLocaleString('en-IN')} ka note`}
-              onPointerDown={(e) => down(e, custom)}
-              onPointerMove={move}
-              onPointerUp={up}
-              onPointerCancel={up}
-              onClick={() => (held === custom ? (setHeld(0), setCustom(0)) : pick(custom))}
-            >
-              <Paper rupees={custom} />
-            </button>
-          ) : (
-            <button className="toss-note" aria-label="Likho ya bolo" onClick={onWrite}>
-              <Paper />
-            </button>
-          )}
-        </div>
-        <div className="toss-pocket">
-          <div className="toss-way" role="group" aria-label="Paisa kis taraf gaya">
-            {(
-              [
-                ['out', 'Maine diye', 'up'],
-                ['in', 'Mujhe mile', 'down'],
-              ] as const
-            ).map(([id, label, icon]) => (
-              <button
-                key={id}
-                aria-pressed={way === id}
-                onClick={() => {
-                  setWay(id);
-                  setLine('');
-                }}
-              >
-                <Icon name={icon} size={18} />
-                {label}
-              </button>
-            ))}
-          </div>
-          <button className="toss-cash" onClick={() => setSheet('pocket')}>
-            <small>{account?.name || 'Cash'}</small>
-            <b>{told ? money(balance) : 'Kitna hai?'}</b>
-          </button>
-        </div>
+            </div>
+          </>
+        )}
       </Playground>
       {sheet === 'why' && last && (
         <WhySheet

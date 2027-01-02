@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { design } from './design';
 import { useFinance } from './data/context';
 import type { Draft } from './domain/records';
@@ -20,6 +20,7 @@ import { SyncBanner } from './data/SyncProvider';
 import { Settings, Recovery } from './screens/Settings';
 import { Landing } from './screens/Landing';
 import { AuthPage } from './screens/Auth';
+import { Looks } from './components/Looks';
 
 const destinations = [
   ['/app', 'Home', 'home'],
@@ -47,6 +48,8 @@ export function App() {
       finance.data.theme === 'auto' ? (dark ? 'dark' : 'light') : finance.data.theme;
   }, [finance.data.theme, dark]);
   useEffect(() => {
+    setAdd(false);
+    setDraft(null);
     main.current?.focus();
     scrollTo({ top: 0, behavior: 'instant' });
     document.title = inApp ? 'Hisaab · Aap ka paisa' : 'Hisaab';
@@ -92,6 +95,7 @@ export function App() {
         <>
           {inApp ? (
             <>
+              <Looks />
               <a
                 href="#main"
                 className="review-skip"
@@ -173,6 +177,7 @@ export function App() {
           ) : (
             <Routes>
               <Route path="/auth/:mode" element={<AuthPage />} />
+              <Route path="/" element={<Navigate to="/app" replace />} />
               <Route path="*" element={<Landing />} />
             </Routes>
           )}

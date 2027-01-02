@@ -5,6 +5,7 @@ import './design';
 import '../../design-system/components.css';
 import './styles.css';
 import './play.css';
+import './look.css';
 import { FinanceProvider } from './data/context';
 import { App } from './App';
 import { PwaProvider } from './components/Pwa';
