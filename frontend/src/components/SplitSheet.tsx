@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { useFinance } from '../data/context';
-import { money, parseAmount } from '../domain/model';
+import { money, parseAmount, personBalance } from '../domain/model';
 import { whatsapp } from '../domain/share';
 import { ME, shares, splitBill, type Split } from '../domain/split';
 import { spendReasons } from '../domain/toss';
@@ -185,7 +185,11 @@ export function SplitSheet({ start = {}, onClose }: { start?: SplitStart; onClos
     try {
       parseAmount(amount);
       const result = splitBill(data, split),
-        owed = payer === ME;
+        owed = payer === ME,
+        // Someone I owed already: their share comes off that, so there is nothing to ask them for.
+        less = owed ? friends.filter((id) => personBalance(data, id) < 0) : [],
+        ask = theirs - less.reduce((sum, id) => sum + (part[id] || 0), 0),
+        tight = (text: string) => text.replace(/Rs /g, 'Rs\u00a0');
       save(
         result.next,
         owed
@@ -194,16 +198,31 @@ export function SplitSheet({ start = {}, onClose }: { start?: SplitStart; onClos
       );
       setDone({
         owed,
-        text: owed
-          ? `Doston se ${money(theirs)} lena hai. Aap ka hissa ${money(mine)}.`
-          : `${nameOf(payer)} ko ${money(mine)} dena hai.`,
+        text: tight(
+          owed
+            ? [
+                ask && `Doston se ${money(ask)} lena hai.`,
+                ...less.map(
+                  (id) => `${nameOf(id)} ke ${money(part[id] || 0)} purane udhaar se kat gaye.`,
+                ),
+                mine && `Aap ka hissa ${money(mine)}.`,
+              ]
+                .filter(Boolean)
+                .join(' ')
+            : `${nameOf(payer)} ko ${money(mine)} dena hai.`,
+        ),
         told: [
           `${why}: ${money(total)}, ${heads.length} logon mein baanta.`,
-          ...(equal
+          ...(equal && !less.length
             ? [`${friends.map(nameOf).join(', ')}: ${money(part[friends[0]])} har ek`]
-            : friends.map((id) => `${nameOf(id)}: ${money(part[id] || 0)}`)),
-          'Mujhe bhej dena, shukriya!',
-        ].join('\n'),
+            : friends.map(
+                (id) =>
+                  `${nameOf(id)}: ${money(part[id] || 0)}${less.includes(id) ? ', purane hisaab se kat gaye' : ''}`,
+              )),
+          ask ? 'Mujhe bhej dena, shukriya!' : '',
+        ]
+          .join('\n')
+          .trim(),
       });
     } catch (e) {
       setError((e as Error).message);
