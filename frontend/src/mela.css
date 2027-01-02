@@ -78,11 +78,18 @@
 :root:root .is-scene .play-figure strong {
   font-size: clamp(15px, calc(100cqi / (var(--length) * 0.53)), 36px);
 }
-:root:root .play-figure:first-child strong {
+:root:root .is-scene .play-figure:first-child strong {
   color: var(--getSky);
 }
-:root:root .play-figure:last-child strong {
+:root:root .is-scene .play-figure:last-child strong {
   color: var(--oweSky);
+}
+/* On the front page the figures stand on the dark ground, not on the sky. */
+:root:root .play:not(.is-scene) .play-figure:first-child strong {
+  color: #4fdb9c;
+}
+:root:root .play:not(.is-scene) .play-figure:last-child strong {
+  color: #ff8a7d;
 }
 :root:root .play-figure strong small {
   color: inherit;
@@ -423,6 +430,21 @@
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
 }
+:root:root .review-spending-layout .review-total {
+  margin-bottom: 18px;
+}
+:root:root .review-spending-layout .spend-pace {
+  margin-top: -12px;
+  margin-bottom: 18px;
+}
+:root:root .review-spending-layout > section + section {
+  margin-top: 18px;
+}
+@media (min-width: 951px) {
+  :root:root .review-spending-layout > section + section {
+    margin-top: 0;
+  }
+}
 :root:root .review-category .category-tile {
   border-radius: 8px;
 }
@@ -484,4 +506,16 @@
 :root:root .wallet-wallet {
   background: var(--pink);
   color: var(--onMango);
+}
+:root:root .landing h1 {
+  letter-spacing: -0.045em;
+}
+
+/* One shape for everything that is pressed: a painted board, not a pill. */
+:root:root .review-btn,
+:root:root .install-action,
+:root:root .pwa-update,
+:root:root .amount-quick button,
+:root:root .play .play-more {
+  border-radius: 10px;
 }
