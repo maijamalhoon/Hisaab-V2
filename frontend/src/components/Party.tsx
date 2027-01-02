@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useFinance } from '../data/context';
+import { Kite } from './Kites';
 import { Avatar } from './ui';
 
 const colors = ['mango', 'get', 'owe', 'sky', 'pink', 'orchid'];
@@ -27,6 +28,9 @@ export function Party({ seed, line }: { seed?: number; line: string }) {
         <div className="party-hero">
           <Avatar seed={seed} size={148} happy />
         </div>
+        <span className="party-kite">
+          <Kite seed={seed} size={64} />
+        </span>
         <div className="party-sign">
           <b>Hisaab barabar!</b>
           <span>{line}</span>
@@ -44,5 +48,7 @@ export function Celebration() {
     const timer = setTimeout(() => setShown(null), 2900);
     return () => clearTimeout(timer);
   }, [celebration]);
-  return shown ? <Party seed={shown.seed} line={`${shown.name} ka hisaab saaf`} /> : null;
+  return shown ? (
+    <Party seed={shown.seed} line={`${shown.name.split(' ')[0]} ki patang ur gayi`} />
+  ) : null;
 }

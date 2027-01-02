@@ -24,6 +24,7 @@ import { nickname, Playground, SEATS, short, type Rider } from './Playground';
 import { Newcomer, PocketSheet, WhySheet } from './TossSheets';
 import { Paper, Thing } from './Things';
 import { FirstMinute, type First } from './FirstMinute';
+import { Kites } from './Kites';
 import { Avatar, Icon } from './ui';
 
 const notes = [100, 500, 1000, 5000];
@@ -423,6 +424,7 @@ export function TossScene({
         owe={first && !lent ? firstPaisa : owe}
         hit={hit}
         onRider={held ? (r) => send(r.id, held) : undefined}
+        above={!first && <Kites data={data} />}
       >
         {first ? (
           <FirstMinute

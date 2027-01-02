@@ -1,30 +1,23 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import { personBalance, dueDate, dueLabel, money, today } from '../domain/model';
 import type { OpenRecord } from '../domain/records';
 import { Button, Empty, Icon } from '../components/ui';
 import { PaybackPath } from '../components/PaybackPath';
+import { RemindSheet } from '../components/RemindSheet';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ActivityRows } from '../components/Activity';
 
 export function PersonPage({ open }: { open: OpenRecord }) {
   const { id } = useParams(),
-    { data, announce } = useFinance(),
+    { data } = useFinance(),
+    [asking, setAsking] = useState(false),
     p = data.people.find((p) => p.id === id);
   if (!p) return <Empty title="Yeh banda nahi mila" action={<Link to="/app">Sab log</Link>} />;
   const balance = personBalance(data, p.id),
     history = data.tx.filter((t) => t.pid === p.id),
     due = dueDate(data, p.id);
-  const reminder = async () => {
-    const text = `${p.name}, hamare hisaab mein ${money(balance)} baqi hain. Jab aasani ho bhej dena. Shukriya!`;
-    try {
-      await navigator.clipboard.writeText(text);
-      announce('Message copy ho gaya. Jahan chaho wahan bhejo.');
-    } catch {
-      announce('Copy nahi hua. Browser mein copy ki ijazat dekho.');
-    }
-  };
   return (
     <>
       <ScreenHeader
@@ -80,7 +73,7 @@ export function PersonPage({ open }: { open: OpenRecord }) {
               Naya likho
             </Button>
             {balance > 0 && (
-              <Button tone="quiet" icon="bell" onClick={reminder}>
+              <Button tone="quiet" icon="bell" onClick={() => setAsking(true)}>
                 Yaad dilao
               </Button>
             )}
@@ -100,6 +93,9 @@ export function PersonPage({ open }: { open: OpenRecord }) {
           )}
         </section>
       </div>
+      {asking && (
+        <RemindSheet person={p} balance={balance} due={due} onClose={() => setAsking(false)} />
+      )}
     </>
   );
 }

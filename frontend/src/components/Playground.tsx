@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import { defaultFeedback, playFeedback } from '../data/feedback';
@@ -56,6 +56,7 @@ export function Playground({
   onRider,
   scene = false,
   hit,
+  above,
   children,
 }: {
   riders: Rider[];
@@ -70,6 +71,8 @@ export function Playground({
   scene?: boolean;
   /** The rider something just landed on. A new count repeats the hop. */
   hit?: { id: string; count: number } | null;
+  /** What floats above the seesaw. */
+  above?: ReactNode;
   children?: React.ReactNode;
 }) {
   const { data } = useFinance(),
@@ -210,6 +213,7 @@ export function Playground({
         )}
       </div>
       <div className="play-stage">
+        {above}
         <div className="play-beam" style={{ transform: `rotate(${tilt}deg)` }}>
           {/* Two identical keyframes take turns so a repeated tap restarts without remounting the riders. */}
           <div className="play-plank" data-bump={hop ? `${hop.side}-${hop.count % 2}` : undefined}>

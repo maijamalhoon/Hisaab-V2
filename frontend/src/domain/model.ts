@@ -68,6 +68,8 @@ export interface Snapshot extends Record<string, unknown> {
   ps: string;
   onboarded: boolean;
   feedback?: { sound: boolean; haptics: boolean };
+  /** The name a friend sees on a link. Asked for only when one is sent. */
+  me?: string;
 }
 export const kinds: Record<Kind, { sign: number; label: string; icon: string }> = {
   lent: { sign: 1, label: 'Maine diya', icon: 'up' },

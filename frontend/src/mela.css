@@ -441,6 +441,7 @@
 }
 :root:root .review-header h1 {
   flex: 1;
+  max-width: none;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -557,5 +558,374 @@
     background: var(--go);
     color: var(--onGo);
     box-shadow: none;
+  }
+}
+
+/* ---------- Patang: whoever is even flies over the seesaw ---------- */
+.kites {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+.play-stage {
+  isolation: isolate;
+}
+.kite {
+  position: absolute;
+  top: -58px;
+  left: 50%;
+  width: 52px;
+  height: 72px;
+  margin-left: -26px;
+  padding: 0;
+  pointer-events: auto;
+  animation: kite-up 900ms calc(var(--i) * 90ms) var(--ease-out) both;
+}
+.kite > span {
+  display: grid;
+  justify-items: center;
+  transform-origin: 50% 34%;
+  animation: kite-sway 5.5s calc(var(--i) * -1.3s) ease-in-out infinite alternate;
+}
+.kite > span[data-spin='true'] {
+  animation: kite-loop 900ms var(--ease-out);
+}
+.kite svg,
+.party-kite svg {
+  display: block;
+  overflow: visible;
+}
+.kite-edge {
+  stroke: #17130b;
+  stroke-opacity: 0.35;
+}
+.kite-tail {
+  stroke: var(--onSky);
+  stroke-opacity: 0.55;
+}
+/* The rest need open sky, so a short phone keeps only the newest. */
+.kite-1,
+.kite-2,
+.kite-3,
+.kite-4 {
+  display: none;
+}
+@container (min-height: 215px) {
+  .kite-1,
+  .kite-2 {
+    display: block;
+    top: 0;
+    left: 29%;
+  }
+  .kite-2 {
+    left: 72%;
+    top: -6px;
+  }
+}
+@container (min-height: 280px) {
+  .kite-3,
+  .kite-4 {
+    display: block;
+    top: 30px;
+    left: 9%;
+  }
+  .kite-4 {
+    left: 92%;
+    top: 26px;
+  }
+}
+.kite-say {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  pointer-events: auto;
+  translate: -50% 0;
+  animation: say 260ms var(--ease-spring);
+}
+@keyframes kite-up {
+  from {
+    opacity: 0;
+    transform: translateY(120px) scale(0.5) rotate(-24deg);
+  }
+}
+@keyframes kite-sway {
+  from {
+    transform: rotate(-7deg) translateY(2px);
+  }
+  to {
+    transform: rotate(8deg) translateY(-4px);
+  }
+}
+@keyframes kite-loop {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.party-kite {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 50%;
+  margin-left: -32px;
+  animation: party-kite 2300ms 500ms var(--ease-inout) both;
+}
+@keyframes party-kite {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(70px, -130px) scale(1) rotate(14deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-20px, -78vh) scale(0.8) rotate(-10deg);
+  }
+}
+
+/* ---------- Yaad dilao ---------- */
+.remind {
+  display: grid;
+  gap: 16px;
+}
+.remind-words {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+  align-items: end;
+}
+.remind-words textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.45;
+  resize: none;
+  field-sizing: content;
+}
+.remind-link {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 44px;
+  cursor: pointer;
+}
+:root:root .remind-link input {
+  flex: none;
+  appearance: auto;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--tone);
+}
+.remind-link b,
+.remind-link small {
+  display: block;
+}
+.remind-link b {
+  font-size: 16px;
+}
+.remind-link small {
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.remind-me {
+  display: grid;
+  gap: 6px;
+}
+.remind-me span {
+  color: var(--mute);
+  font-size: 14px;
+}
+.remind-me input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.remind-send {
+  min-height: 54px;
+  font-size: 17px;
+  text-decoration: none;
+}
+
+/* ---------- Dost ka link ---------- */
+.dost {
+  max-width: 560px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+.dost .public-header {
+  height: 76px;
+  padding: 24px 0 0;
+}
+a.review-btn:not([class*=' ']) {
+  color: var(--onPrimary);
+  text-decoration: none;
+}
+:root:root .dost .review-wordmark {
+  color: var(--onSky);
+}
+.dost-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: -76px;
+  padding: 112px 0 62px;
+  background: var(--skyDay);
+  box-shadow: 0 0 0 100vmax var(--skyDay);
+  clip-path: inset(0 -100vmax);
+  color: var(--onSky);
+  text-align: center;
+}
+.dost-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw) auto;
+  height: 46px;
+  background: var(--bunting) 50% 0 / 158px 38px repeat-x;
+}
+:root[data-theme='dark'] .dost-scene::before {
+  background: var(--lights) 50% 0 / 200px 40px repeat-x;
+}
+.dost-scene::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  height: 30px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--hill);
+  translate: -50% 0;
+}
+.dost-scene p {
+  font-size: 17px;
+  font-weight: 600;
+}
+.dost-scene h1 {
+  font-size: clamp(40px, 14vw, 68px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.dost-scene .due-chip {
+  margin-top: 6px;
+}
+.dost-me {
+  z-index: 1;
+  margin: 22px 0 -50px;
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff)
+    drop-shadow(0 -2.5px 0 #fff);
+}
+.dost-me .avs {
+  display: block;
+}
+.dost-acts {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.dost-acts .review-btn {
+  min-height: 54px;
+  font-size: 17px;
+  text-decoration: none;
+}
+.dost-rows {
+  margin-top: 34px;
+}
+.dost-rows h2 {
+  margin-bottom: 6px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.dost-rows > div {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dost-rows small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.dost-rows > p {
+  margin-top: 16px;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dost-own {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+.dost-own b,
+.dost-own small {
+  display: block;
+}
+.dost-own b {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.dost-own small {
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kite,
+  .kite > span,
+  .kite > span[data-spin='true'],
+  .party-kite {
+    animation: none;
+  }
+  .party-kite {
+    display: none;
   }
 }

@@ -9,7 +9,11 @@ declare global {
       ic: (name: string, size?: number) => string;
       cssVariables: (theme: string) => string;
     };
-    HisaabAvatars: { av: (seed: number, size?: number, mood?: string) => string };
+    HisaabAvatars: {
+      av: (seed: number, size?: number, mood?: string) => string;
+      parts: (seed: number) => { c: number };
+      PAL: [string, string][];
+    };
     HisaabCharts: {
       monthly: (points: { label: string; value: number; selected?: boolean }[]) => string;
     };
