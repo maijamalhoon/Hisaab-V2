@@ -1328,6 +1328,33 @@ a.review-btn:not([class*=' ']) {
   font-size: 16px;
 }
 
+/* A small phone: everything a little closer, so a name keeps its whole word. */
+@media (max-width: 400px) {
+  .ticket {
+    grid-template-columns: minmax(0, 1fr) 68px;
+  }
+  .ticket-main {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 12px 11px;
+  }
+  .ticket-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .ticket-main > span b,
+  .ticket-sum {
+    font-size: 15px;
+  }
+  .ticket-main small {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .ready-row button {
+    font-size: 13px;
+  }
+}
+
 /* ---------- Committee: the big wheel ---------- */
 .circles {
   display: grid;
