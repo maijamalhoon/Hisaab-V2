@@ -139,7 +139,7 @@ export function BillTicket({
   onOpen: () => void;
 }) {
   const { bill } = s,
-    steps = bill.of ? `${s.given} / ${bill.of} qist` : '';
+    steps = bill.of ? `${s.given}/${bill.of}` : '';
   return (
     <Ticket
       icon={billIcon(bill.name)}
@@ -173,7 +173,7 @@ export function CircleTicket({
     <Ticket
       icon="wheel"
       name={s.circle.name}
-      small={`${s.paid} / ${s.circle.n} · ${s.clear ? 'Is mahine ki ho gayi' : when(s.due, s.late)}`}
+      small={`${s.paid}/${s.circle.n} · ${s.clear ? 'Is mahine ki ho gayi' : when(s.due, s.late)}`}
       a={s.circle.a}
       paid={s.clear}
       late={s.late}
