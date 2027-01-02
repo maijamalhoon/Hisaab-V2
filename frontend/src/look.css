@@ -1,7 +1,7 @@
 /* Three looks for the home screen. Preview branch only.
    Shared rules first: colour means one thing (green comes to you, red goes back), the scene is the
    page and not a card, one way in for a new user, and quiet cards under it. */
-:root[data-look='note'] {
+:root[data-look='note'][data-look] {
   --bg: #ffffff;
   --canvas: #ffffff;
   --card: #ffffff;
@@ -31,7 +31,7 @@
   --sky: #3e8ede;
   --mango: #f2b233;
 }
-:root[data-look='mela'] {
+:root[data-look='mela'][data-look] {
   --bg: #ffffff;
   --canvas: #ffffff;
   --card: #ffffff;
@@ -61,7 +61,7 @@
   --sky: #3aa0ff;
   --mango: #ffb020;
 }
-:root[data-look='raat'] {
+:root[data-look='raat'][data-look] {
   --bg: #0f1318;
   --canvas: #0f1318;
   --card: #181e26;
@@ -202,6 +202,9 @@
 :root[data-look] .play-figure strong small {
   color: inherit;
 }
+:root[data-look] .is-scene .play-body {
+  width: calc(min(130%, 94px) * var(--weight));
+}
 :root[data-look] .play-pivot {
   background: var(--pivot);
 }
@@ -273,7 +276,7 @@
   z-index: -1;
   inset: 0 0 auto;
   height: 46px;
-  background: var(--bunting) 50% 0 / 192px 46px repeat-x;
+  background: var(--bunting) 50% 0 / 158px 38px repeat-x;
 }
 :root[data-look='mela'][data-home] .review-sidebar,
 :root[data-look='raat'][data-home] .review-sidebar {
