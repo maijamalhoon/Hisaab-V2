@@ -4,13 +4,14 @@ import type { Income, Spending, Transfer } from './model';
 /** Where all of it is: in the pockets, put aside, with people. What is owed is not yours. */
 export function whereIsIt(data: Snapshot) {
   const { get, owe } = totals(data),
-    sum = (saved: boolean) =>
-      data.accts
-        .filter((a) => !!a.gullak === saved)
-        .reduce((total, a) => total + accountBalance(data, a.id), 0),
-    pockets = sum(false),
-    saved = sum(true);
-  return { pockets, saved, get, owe, mine: pockets + saved + get - owe };
+    of = (gullak: boolean) =>
+      data.accts.filter((a) => !!a.gullak === gullak).map((a) => accountBalance(data, a.id)),
+    add = (values: number[]) => values.reduce((total, value) => total + value, 0),
+    pockets = add(of(false)),
+    saved = add(of(true).filter((value) => value > 0)),
+    // A committee taken early still has to be paid, so that gullak stands below zero.
+    ahead = Math.abs(add(of(true).filter((value) => value < 0)));
+  return { pockets, saved, get, owe, ahead, mine: pockets + saved + get - owe - ahead };
 }
 
 export type Move = Entry | Spending | Transfer | Income;

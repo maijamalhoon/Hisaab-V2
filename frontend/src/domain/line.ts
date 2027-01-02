@@ -9,6 +9,8 @@ export interface Heard {
   to?: string;
   /** More than one person carries this name, so the reader has to choose. */
   choices?: string[];
+  /** Friends this bill was shared with. */
+  split?: string[];
   name?: string;
   why?: string;
   /** Days back, from “kal” or “parson”. */
@@ -54,6 +56,9 @@ const earn: Record<string, string> = {
   Freelance: 'freelance client fiverr upwork',
   Tohfa: 'eidi tohfa gift عیدی',
 };
+const together = list(
+  'saath sath sth baanto banto baanta banta baanti banti baant bant split share milkar milke ساتھ بانٹو',
+);
 const filler = list(
   'aaj aj kal parson maine mainy mene main mein mai aur phir yaar آج کل پرسوں میں اور',
 );
@@ -121,6 +126,18 @@ export function hear(text: string, people: Person[]): Heard {
   const why = find(spend, t),
     put = find(save, t),
     came = find(earn, t);
+  if (has(together)) {
+    // “Khana 3000 Ali aur Sara ke saath”: each friend is found by the longest part of the name that was said.
+    const said = (p: Person) => split(p.name).filter((w) => w.length > 1 && t.includes(w)).length,
+      with_ = people.filter((p) => {
+        const mine = said(p);
+        return (
+          mine &&
+          !people.some((o) => o !== p && split(o.name)[0] === split(p.name)[0] && said(o) > mine)
+        );
+      });
+    return { a, way: 'out', split: with_.map((p) => p.id), why, ago };
+  }
   // The whole name wins over a shared first name, so “Ali Raza” is not “Ali Khan”.
   const whole = people.filter((p) => split(p.name).every((w) => t.includes(w))),
     part = people.filter((p) => split(p.name).some((w) => w.length > 1 && t.includes(w))),

@@ -45,6 +45,19 @@ export interface Shared {
   due: string;
   rows: { k: Kind; a: number; d: string }[];
 }
+const encode = (value: unknown) =>
+    btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, ''),
+  read = (code: string) =>
+    JSON.parse(
+      new TextDecoder('utf-8', { fatal: true }).decode(
+        Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), (c) =>
+          c.codePointAt(0)!,
+        ),
+      ),
+    );
 const ROWS = 12,
   order: Kind[] = ['lent', 'borrowed', 'received', 'paid'],
   DAY = 86400000,
@@ -62,7 +75,7 @@ export function packShare(data: Snapshot, person: Person, from: string): string 
       .sort((a, b) => b.d.localeCompare(a.d))
       .slice(0, ROWS)
       .map((t) => `${order.indexOf(t.k)}${t.a.toString(36)}.${days(t.d)}`);
-  const text = JSON.stringify([
+  return encode([
     1,
     person.name.slice(0, 40),
     from.trim().slice(0, 40),
@@ -72,20 +85,11 @@ export function packShare(data: Snapshot, person: Person, from: string): string 
     due && days(due),
     rows.join(' '),
   ]);
-  return btoa(String.fromCharCode(...new TextEncoder().encode(text)))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/, '');
 }
 /** Anyone can write a link, so everything in it is checked before it is shown. */
 export function openShare(code: string): Shared | null {
   try {
-    const bytes = Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), (c) =>
-        c.codePointAt(0)!,
-      ),
-      [version, name, from, seed, balance, on, due, packed] = JSON.parse(
-        new TextDecoder('utf-8', { fatal: true }).decode(bytes),
-      );
+    const [version, name, from, seed, balance, on, due, packed] = read(code);
     const rows = String(packed)
       .split(' ')
       .filter(Boolean)
@@ -119,6 +123,43 @@ export function openShare(code: string): Shared | null {
   }
 }
 export const shareLink = (code: string) => `${location.origin}/#/dost/${code}`;
+
+/* ---------- Dost ki haan: the friend’s answer, carried home by a second link ---------- */
+export interface Yes {
+  name: string;
+  seed: number;
+  /** What they agreed to, seen from the book’s owner, and the day. */
+  balance: number;
+  on: string;
+}
+export const packYes = (shared: Shared, on = today()) =>
+  encode([1, shared.name, shared.seed, shared.balance, days(on)]);
+export function openYes(code: string): Yes | null {
+  try {
+    const [version, name, seed, balance, on] = read(code);
+    if (
+      version !== 1 ||
+      typeof name !== 'string' ||
+      !name.trim() ||
+      !Number.isSafeInteger(seed) ||
+      !Number.isSafeInteger(balance) ||
+      typeof on !== 'string' ||
+      !date(on)
+    )
+      return null;
+    return { name: name.slice(0, 40), seed, balance, on: date(on) };
+  } catch {
+    return null;
+  }
+}
+export const yesLink = (code: string) => `${location.origin}/#/haan/${code}`;
+/** Whose yes it is. The face settles it when two friends share a name. */
+export function whoseYes(data: Snapshot, yes: Yes): Person | undefined {
+  const same = data.people.filter(
+    (p) => p.name.trim().slice(0, 40).toLowerCase() === yes.name.trim().toLowerCase(),
+  );
+  return same.find((p) => (p.seed || 7) === yes.seed) || (same.length === 1 ? same[0] : undefined);
+}
 
 /* ---------- Patang: everyone who is even flies over the seesaw ---------- */
 export interface KiteOf {

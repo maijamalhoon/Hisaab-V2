@@ -9,6 +9,8 @@ export interface Person {
   name: string;
   rel?: string;
   seed?: number;
+  /** The balance this person last agreed to, and the day they did. */
+  ok?: { a: number; d: string };
 }
 export interface Account {
   id: string;
@@ -43,6 +45,9 @@ export interface Spending {
   d: string;
   n?: string;
   ac?: string;
+  /** The monthly bill this paid, and the month it was for. */
+  h?: string;
+  hm?: string;
 }
 /** Money that came in and is nobody’s loan: a salary, a sale, a gift. */
 export interface Income {
@@ -52,6 +57,34 @@ export interface Income {
   n?: string;
   ac?: string;
 }
+/** Something that comes round every month: electricity, rent, an instalment. */
+export interface Bill {
+  id: string;
+  name: string;
+  /** Paisa. Zero when it is different each time. */
+  a: number;
+  day: number;
+  c: Category;
+  /** The first month it counts for, as YYYY-MM. */
+  since: string;
+  /** Instalments end. How many there are, and how many were paid before it was written here. */
+  of?: number;
+  done?: number;
+}
+/** A savings circle: everyone pays each month and one person takes the lot. */
+export interface Committee {
+  id: string;
+  name: string;
+  a: number;
+  /** How many people, which is also how many months. */
+  n: number;
+  day: number;
+  from: string;
+  /** Which month is mine. */
+  turn?: number;
+  /** The gullak account that holds what was paid in. */
+  gid: string;
+}
 export interface Snapshot extends Record<string, unknown> {
   people: Person[];
   tx: Entry[];
@@ -60,6 +93,8 @@ export interface Snapshot extends Record<string, unknown> {
   sp: Spending[];
   /** Absent until the first income, so copies made before it existed stay byte-for-byte the same. */
   inc?: Income[];
+  har?: Bill[];
+  com?: Committee[];
   la: string;
   theme: 'auto' | 'light' | 'dark';
   v: number;
@@ -224,6 +259,8 @@ export const hasRecords = (data: Snapshot) =>
     data.sp.length ||
     data.xf.length ||
     data.inc?.length ||
+    data.har?.length ||
+    data.com?.length ||
     data.accts.length > 1 ||
     data.accts.some((a) => a.open || a.name !== 'Cash' || a.type !== 'cash')
   );

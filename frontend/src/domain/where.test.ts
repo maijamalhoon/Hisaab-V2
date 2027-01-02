@@ -24,6 +24,7 @@ it('adds up where the money is, and takes off what is owed', () => {
   expect(whereIsIt(data)).toEqual({
     pockets: 1000000 - 200000 + 50000 - 10000 - 300000 + 4500000,
     saved: 300000,
+    ahead: 0,
     get: 200000,
     owe: 50000,
     mine: 5490000,

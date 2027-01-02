@@ -109,6 +109,8 @@ export function deleteRecord(data: Snapshot, type: RecordType, id: string): Snap
       throw new Error('Pehle is bande ki entries mitao, warna jeb ka hisaab samajh nahi aayega.');
     next.people = next.people.filter((p) => p.id !== id);
   } else if (type === 'account') {
+    const circle = next.com?.find((c) => c.gid === id);
+    if (circle) throw new Error(`Yeh ${circle.name} ka gullak hai. Pehle committee hatao.`);
     if (
       next.tx.some((t) => t.ac === id) ||
       next.sp.some((t) => t.ac === id) ||

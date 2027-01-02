@@ -1,8 +1,18 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { sample } from '../data/sample';
-import { personBalance, today } from './model';
-import { kiteLine, kites, openShare, packShare, reminder, whatsapp } from './share';
+import { emptySnapshot, personBalance, today } from './model';
+import {
+  kiteLine,
+  kites,
+  openShare,
+  openYes,
+  packShare,
+  packYes,
+  reminder,
+  whatsapp,
+  whoseYes,
+} from './share';
 
 const data = sample(),
   person = (id: string) => data.people.find((p) => p.id === id)!;
@@ -55,4 +65,18 @@ it('counts from the last clean slate, not from the first loan ever', () => {
     on: '2026-03-04',
     took: 3,
   });
+});
+
+it('carries a friend’s yes home and finds whose it is', () => {
+  const shared = { name: 'Ali', from: 'Jamal', seed: 11, balance: 500000, on: '2027-01-02', due: '', rows: [] },
+    yes = openYes(packYes(shared, '2027-01-03'))!;
+  expect(yes).toEqual({ name: 'Ali', seed: 11, balance: 500000, on: '2027-01-03' });
+  const people = [
+    { id: 'a', name: 'Ali', seed: 5 },
+    { id: 'b', name: 'ali ', seed: 11 },
+  ];
+  expect(whoseYes({ ...emptySnapshot(), people }, yes)?.id).toBe('b');
+  expect(whoseYes({ ...emptySnapshot(), people: [people[0]] }, yes)?.id).toBe('a');
+  expect(whoseYes(emptySnapshot(), yes)).toBeUndefined();
+  for (const bad of ['', 'abc', btoa('[1]'), btoa('[1,"Ali",1,"x","y"]')]) expect(openYes(bad)).toBeNull();
 });

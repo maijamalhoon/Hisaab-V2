@@ -49,3 +49,18 @@ describe('one plain line', () => {
     expect(hear('', people)).toEqual({ a: 0, way: '' });
   });
 });
+
+it('hears a bill that was shared', () => {
+  const friends = [
+    { id: 'ali', name: 'Ali Raza' },
+    { id: 'khan', name: 'Ali Khan' },
+    { id: 'sara', name: 'Sara' },
+  ];
+  expect(hear('Khana 3000 Ali Raza aur Sara ke saath', friends)).toMatchObject({
+    a: 300000,
+    way: 'out',
+    why: 'Khana',
+    split: ['ali', 'sara'],
+  });
+  expect(hear('petrol 2000 baanto', friends)).toMatchObject({ a: 200000, split: [], why: 'Petrol' });
+});

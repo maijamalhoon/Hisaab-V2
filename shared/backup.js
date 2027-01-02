@@ -38,6 +38,8 @@ const backup = (() => {
     const xf = rows(value.xf, 'Transfers', true);
     const sp = rows(value.sp, 'Spending', true);
     const inc = rows(value.inc, 'Income', true);
+    const har = rows(value.har, 'Monthly bills', true);
+    const com = rows(value.com, 'Committees', true);
     const peopleIds = new Set(people.map(row => row.id));
     const accountIds = new Set(accts.map(row => row.id));
     const accountRef = (id, name) => {
@@ -83,6 +85,24 @@ const backup = (() => {
       if (row.n !== undefined) text(row.n, 'Income note');
       // An older copy of the app keeps income but cannot see that it uses an account, so a missing one is not an error.
       if (row.ac !== undefined) text(row.ac, 'Income account');
+    }
+    const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+    const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
+    for (const row of har) {
+      text(row.name, 'Bill name');
+      if (!row.name.trim() || !categories.has(row.c)) fail('A monthly bill has an invalid name or category.');
+      amount(row.a, 'Bill amount', true);
+      if (!whole(row.day, 1, 31) || !month(row.since)) fail('A monthly bill has an invalid date.');
+      if (row.of !== undefined && !whole(row.of, 1, 600)) fail('A monthly bill has an invalid number of instalments.');
+      if (row.done !== undefined && !whole(row.done, 0, 600)) fail('A monthly bill has an invalid number of instalments.');
+    }
+    for (const row of com) {
+      text(row.name, 'Committee name');
+      amount(row.a, 'Committee amount');
+      // A missing account is not an error: an older copy of the app cannot see that a committee uses it.
+      text(row.gid, 'Committee account');
+      if (!row.name.trim() || !whole(row.n, 2, 60) || !whole(row.day, 1, 31) || !month(row.from)) fail('A committee has invalid details.');
+      if (row.turn !== undefined && !whole(row.turn, 1, row.n)) fail('A committee has an invalid turn.');
     }
     if (value.la !== undefined) accountRef(value.la, 'Last-used account');
     if (value.theme !== undefined && !['auto', 'light', 'dark'].includes(value.theme)) fail('The theme setting is invalid.');
