@@ -1033,6 +1033,13 @@ a.review-btn:not([class*=' ']) {
 }
 .split-own {
   display: grid;
+  min-width: 0;
+  border: 0;
+}
+.split-own legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 650;
 }
 .split-own label,
 .split-own p {
@@ -1051,6 +1058,7 @@ a.review-btn:not([class*=' ']) {
 }
 .split-own input {
   width: 100%;
+  scroll-margin-block: 90px 150px;
   min-height: 46px;
   padding: 0 14px;
   border: 0;

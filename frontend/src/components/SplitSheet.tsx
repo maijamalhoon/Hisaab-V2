@@ -155,7 +155,7 @@ export function SplitSheet({ start = {}, onClose }: { start?: SplitStart; onClos
       : wrong ||
         (payer !== ME
           ? `${nameOf(payer)} ko ${money(mine)} dena hai`
-          : equal
+          : equal || friends.length === 1
             ? `${friends.length > 1 ? 'Har dost' : nameOf(friends[0])} se ${money(part[friends[0]])} lena hai`
             : `Doston se kul ${money(theirs)} lena hai`);
   const toggle = (id: string) => {
@@ -377,13 +377,14 @@ export function SplitSheet({ start = {}, onClose }: { start?: SplitStart; onClos
               </div>
             </fieldset>
             {own ? (
-              <fieldset className="pick split-own">
+              <fieldset className="split-own">
                 <legend>Kis ka kitna</legend>
-                {friends.map((id) => (
+                {friends.map((id, i) => (
                   <label key={id}>
                     {face(id, 36)}
                     <span>{nameOf(id)}</span>
                     <input
+                      autoFocus={i === 0}
                       inputMode="decimal"
                       autoComplete="off"
                       placeholder="0"
