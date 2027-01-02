@@ -51,6 +51,18 @@ export function App() {
     scrollTo({ top: 0, behavior: 'instant' });
     document.title = inApp ? 'Hisaab · Aap ka paisa' : 'Hisaab';
   }, [location.pathname]);
+  const atHome = location.pathname === '/app';
+  useEffect(() => {
+    // On the home screen the scene reaches the top of the phone, so the phone’s own bar takes its colour.
+    const night = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.toggleAttribute('data-home', atHome);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        'content',
+        design.TOK.color[night ? 'dark' : 'light'][atHome ? 'skyDay' : 'bg'],
+      );
+  }, [atHome, dark, finance.data.theme]);
   const open = (d: Draft) => {
     setAdd(false);
     setDraft(d);
@@ -67,7 +79,7 @@ export function App() {
       finance.announce(e instanceof Error ? e.message : 'Save nahi hua. Dobara koshish karein.');
     }
   };
-  const home = <Overview open={open} onWrite={() => setAdd(true)} catcher={catcher} />;
+  const home = <Overview open={open} catcher={catcher} />;
   const nav = (mobile = false) => (
     <nav className={mobile ? 'review-bottom-nav' : ''} aria-label="Menu">
       {destinations.map(([url, label, icon]) => (
@@ -102,6 +114,12 @@ export function App() {
               >
                 Seedha andar jao
               </a>
+              {finance.demo && (
+                <div className="demo-strip">
+                  <span>Demo · kuch save nahi hota</span>
+                  <button onClick={finance.leaveDemo}>Demo band karo</button>
+                </div>
+              )}
               <header className="review-sidebar">
                 <Wordmark />
                 {nav()}
@@ -118,15 +136,6 @@ export function App() {
                 tabIndex={-1}
                 aria-label="Aap ka paisa"
               >
-                {finance.demo && (
-                  <div className="demo-strip">
-                    <span>
-                      <Icon name="people" size={16} />
-                      Demo · kuch save nahi hota
-                    </span>
-                    <button onClick={finance.leaveDemo}>Demo band karo</button>
-                  </div>
-                )}
                 {!finance.demo && <SyncBanner />}
                 {finance.external && !finance.demo && (
                   <p role="alert" className="review-state-banner">

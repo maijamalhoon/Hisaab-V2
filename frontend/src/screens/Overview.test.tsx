@@ -13,7 +13,7 @@ it('shows reconciled money summaries and who stands behind them', () => {
   render(
     <MemoryRouter>
       <FinanceProvider>
-        <Overview open={() => {}} onWrite={() => {}} />
+        <Overview open={() => {}} />
       </FinanceProvider>
     </MemoryRouter>,
   );

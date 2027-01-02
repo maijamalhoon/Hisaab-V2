@@ -24,7 +24,7 @@ test('token CSS includes complete light/dark roles, spacing, type and motion', (
     assert.ok(css.includes(`--canvas:${TOK.color[theme].canvas}`));
     assert.ok(css.includes('--space-1:4px'));
     assert.ok(css.includes('--type-body-size:16px'));
-    assert.ok(css.includes('--r-control:12px'));
+    assert.ok(css.includes('--r-control:10px'));
     assert.ok(css.includes('--d-fast:150ms'));
     assert.ok(css.includes('--ease-out:cubic-bezier'));
   }

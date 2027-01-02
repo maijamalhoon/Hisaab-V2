@@ -19,9 +19,9 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'Hisaab',
           short_name: 'Hisaab',
-          description: 'Your everyday money companion',
-          theme_color: '#1B1235',
-          background_color: '#F4EFFF',
+          description: 'Kis se lena hai, kis ko dena hai, aur paisa kahan gaya',
+          theme_color: '#FFD23F',
+          background_color: '#FFFFFF',
           display: 'standalone',
           start_url: '/#/app',
           scope: '/',

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import { defaultAccount, money } from '../domain/model';
@@ -22,7 +22,6 @@ export function Landing() {
     [settled, setSettled] = useState<string[]>([]),
     [party, setParty] = useState<Rider | null>(null),
     [selected, setSelected] = useState('cash');
-  const page = useRef<HTMLDivElement>(null);
   const riders = friends.filter((f) => !settled.includes(f.id)),
     sum = (sign: number) =>
       riders.reduce((total, r) => (r.balance * sign > 0 ? total + r.balance * sign : total), 0);
@@ -38,28 +37,6 @@ export function Landing() {
     const timer = setTimeout(() => setParty(null), 2900);
     return () => clearTimeout(timer);
   }, [party]);
-  useEffect(() => {
-    if (
-      matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      !('IntersectionObserver' in window)
-    )
-      return;
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.12 },
-    );
-    page.current?.querySelectorAll('section:not(.landing-opening)').forEach((section) => {
-      section.classList.add('reveal-on-scroll');
-      observer.observe(section);
-    });
-    return () => observer.disconnect();
-  }, []);
   const start = () => {
     if (!finance.data.onboarded && !finance.recovery) {
       try {
@@ -72,8 +49,8 @@ export function Landing() {
     navigate('/app');
   };
   return (
-    <div className="landing" ref={page}>
-      {party && <Party seed={party.seed} line="Everyone is settled" />}
+    <div className="landing">
+      {party && <Party seed={party.seed} line="Sab ka hisaab barabar" />}
       <header className="public-header">
         <Wordmark />
         <nav aria-label="Menu">

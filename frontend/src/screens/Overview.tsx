@@ -19,15 +19,7 @@ import { EmptyPocket, PeoplePocket, Pocket } from '../components/Pocket';
 import { ActivityRows } from '../components/Activity';
 import { Icon } from '../components/ui';
 
-export function Overview({
-  open,
-  onWrite,
-  catcher,
-}: {
-  open: OpenRecord;
-  onWrite: () => void;
-  catcher?: Catcher;
-}) {
+export function Overview({ open, catcher }: { open: OpenRecord; catcher?: Catcher }) {
   const { data } = useFinance(),
     { get, owe } = totals(data),
     month = today().slice(0, 7),
@@ -53,7 +45,7 @@ export function Overview({
       <h1 className="sr-only">Home</h1>
       <div className="overview-layout">
         <div className="overview-balance">
-          <TossScene riders={riders} get={get} owe={owe} onWrite={onWrite} catcher={catcher} />
+          <TossScene riders={riders} get={get} owe={owe} catcher={catcher} />
         </div>
         <div className="overview-details">
           <section>

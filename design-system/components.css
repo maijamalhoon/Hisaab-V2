@@ -251,7 +251,7 @@ button.review-row:hover .review-row-main>b{text-decoration:underline;text-underl
 .review-setting-row>span{flex:1}.review-setting-row b{font-size:14px;font-weight:550;display:block}
 .review-setting-row small{font-size:12px;display:block;margin-top:3px}
 .review-dialog{position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 40px));max-height:calc(100dvh - 64px);border:1px solid var(--line);border-radius:var(--r-hero);background:var(--card);color:var(--ink);padding:0;overflow:auto;overscroll-behavior:contain;box-shadow:var(--e3)}
-.review-dialog::backdrop{background:var(--overlay);backdrop-filter:blur(3px)}
+.review-dialog::backdrop{background:var(--overlay);}
 .review-dialog[open]{animation:review-dialog-in 200ms var(--ease-out)}
 .review-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px 12px}
 .review-dialog-header h2{font-size:22px}.review-dialog-header .review-icon-button{width:36px;height:36px;background:var(--canvas);border:0}

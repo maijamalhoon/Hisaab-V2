@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useFinance } from '../data/context';
 import { categories, iso, money, today } from '../domain/model';
 import type { OpenRecord } from '../domain/records';
@@ -55,11 +54,7 @@ export function When({ open }: { open: OpenRecord }) {
   );
   return (
     <div className="when-screen">
-      <ScreenHeader title="Kab gaya" />
-      <Link className="review-back" to="/app">
-        <Icon name="back" size={16} />
-        Home
-      </Link>
+      <ScreenHeader title="Kab gaya" back={['/app', 'Home']} />
       {all.length > 0 && (
         <>
           <p className="where-sum">
